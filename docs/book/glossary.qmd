@@ -1,0 +1,7 @@
+# Glossary
+
+- **Belief state:** an internal state summarizing what an agent currently knows or estimates.
+- **Communication representation:** the payload selected for another agent; it need not equal the sender's world-model state.
+- **Partial observability:** each agent receives an incomplete view of the environment.
+- **Predictive representation:** a representation trained or designed to retain information useful for predicting relevant future states.
+- **World model:** an internal predictive representation of environment state or dynamics.

@@ -1,0 +1,17 @@
+# Initial deterministic vector-observation smoke environment.
+environment:
+  name: cooperative_tracking_v0
+  max_cycles: 50
+  sensor_range: 1.25
+  dt: 0.1
+  world_limit: 2.0
+seed: 0
+data:
+  episodes: 16
+  horizon: 32
+  output: experiments/artifacts/tracking_trajectories.npz
+# External integration smoke path (MPE2 1.1.0): simple_reference_v3.
+# It is not yet the project benchmark; the adapter keeps this dependency
+# replaceable while trajectory instrumentation is designed.
+# Observation: [agent_xy, agent_velocity_xy, relative_target_xy, visible]
+# Action: velocity command in [-1, 1]^2

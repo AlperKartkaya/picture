@@ -1,0 +1,3 @@
+# JEPA and predictive representations (planned)
+
+JEPA is a specific joint-embedding predictive objective, not a synonym for every encoder. This project may later compare a JEPA-like predictor with a simpler recurrent state model. The comparison will be justified by a concrete hypothesis rather than by the name of the architecture.

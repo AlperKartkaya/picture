@@ -1,0 +1,3 @@
+# Representations and resource use (planned)
+
+Dimensionality is only one possible proxy for cost. Later experiments will record bytes, precision, frequency, latency, reliability, recipients, and encoder/decoder compute separately where possible.

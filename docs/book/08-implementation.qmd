@@ -1,0 +1,69 @@
+# Implementation: M0 contracts and the M1 predictor
+
+M0 has two deliberately separate simulator surfaces:
+
+1. `CooperativeTrackingEnv` in `src/predictive_comm/envs/tracking.py` is a deterministic contract fixture. It makes the data contract easy to inspect and test; it is **not** a realistic physics simulator.
+2. `make_mpe2_reference_env` in `src/predictive_comm/envs/mpe2_adapter.py` is a thin boundary around MPE2's maintained `simple_reference_v3` environment. MPE2 owns its dynamics, spaces, and episode semantics.
+
+## Tensor/data shapes
+
+At reset, observations are a dictionary with one entry per live agent:
+
+```text
+observations: dict[str, np.ndarray]
+observations[agent]: [7] float32
+```
+
+The seven values are:
+
+```text
+[agent_x, agent_y, velocity_x, velocity_y,
+ relative_target_x, relative_target_y, target_visible]
+```
+
+The relative target vector is zero when the target is outside that agent's sensor range. This is the deliberate partial-observability boundary.
+
+Actions are passed simultaneously:
+
+```text
+actions: dict[str, np.ndarray]
+actions[agent]: [2] float32 in [-1, 1]
+```
+
+The environment's private target/agent state is eight `float32` values in diagnostic info only:
+
+```text
+[target_x, target_y, target_velocity_x, target_velocity_y,
+ agent_0_x, agent_0_y, agent_1_x, agent_1_y]
+```
+
+The hidden state is useful for trajectory collection and evaluation; exposing it in `info` does not make it part of the local observation.
+
+## Fixture timestep and scope
+
+For the contract fixture, one `step` advances one tick of `dt=0.1`: each action updates an agent's point position and a constant-velocity target advances. Episodes truncate after `max_cycles`; `reset(seed=...)` restores fixed agent positions and deterministically samples the target position. The fixture simulates only 2-D point motion and a range-based visibility flag. It does not simulate collisions, occlusion geometry, sensor noise, vehicle dynamics, packet loss, latency, airtime, or rendering.
+
+## External MPE2 smoke contract
+
+With locked MPE2 `1.1.0`, `simple_reference_v3` exposes two agents, `float32` observations of shape `[21]`, and discrete action spaces with 50 actions. These dimensions belong to MPE2 and are checked through the adapter without copying its dynamics into this repository. The adapter test verifies that reset/step outputs satisfy the advertised spaces and the PettingZoo parallel lifecycle.
+
+## What PettingZoo hides
+
+PettingZoo provides the multi-agent lifecycle, action/observation-space conventions, and API validation. It does not provide this task's dynamics, sensor visibility rule, reward, or ground-truth data contract. Those are project-owned and therefore testable here.
+
+## M1 trajectory collector
+
+`collect_tracking_trajectories` in `src/predictive_comm/data.py` runs a deterministic scripted pursuit policy. The policy uses only each agent's seven-value local observation: it pursues the relative target vector when visible and otherwise executes a phase-shifted sweep. It does not read `ground_truth_state`, the other agent's observation, or any message. Each environment tick records the current observation, action, next observation, diagnostic ground truth, and visibility flag. `TrajectoryBatch.save` uses a compressed named-array `.npz`; it is an artifact format, not a framework-specific replay buffer.
+
+This gives M1 a reproducible supervised dataset without introducing reinforcement learning. The default configuration collects 16 episodes × 32 transitions × 2 agents. Generated data and checkpoints are ignored by Git; the configuration and code are the reproducible source of truth.
+
+## M1 predictor boundary
+
+`LocalPredictiveGRU` owns the project-specific predictive model. PyTorch owns the `Linear`, `GRU`, MSE, Adam, and autograd implementations. The model consumes `[B,T,A,7]` observations and `[B,T,A,2]` actions and returns `[B,T,A,7]` predictions plus `[B,T,A,64]` latent states. `train_world_model` splits by episode, so validation transitions never come from an episode used for optimization. The rollout path is separate from the training path and feeds predictions back into the model.
+
+The model's 19,911 parameters are all trainable. Nothing is pretrained or frozen. This is intentionally a local predictor: no tensor in M1 crosses from agent A's recurrent stream into agent B's stream. The future communication component will have to demonstrate a measurable receiver improvement against no-communication and structured-state baselines.
+
+The choice to predict before adding reinforcement learning is recorded in
+[`docs/adr/0002-predict-before-rl.md`](../adr/0002-predict-before-rl.md). It keeps
+control learning and communication learning from becoming confounded at this
+milestone.

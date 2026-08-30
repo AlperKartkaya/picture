@@ -1,0 +1,34 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Predictive Communication Between Distributed World Models"
+  author: "Alper Kartkaya"
+  date: today
+  chapters:
+    - index.qmd
+    - 01-project-question.qmd
+    - 02-multi-agent-setting.qmd
+    - 03-world-models.qmd
+    - 04-jepa.qmd
+    - 05-communication.qmd
+    - 06-representations.qmd
+    - 07-experimental-design.qmd
+    - 08-implementation.qmd
+    - 09-interpretability.qmd
+    - 10-results.qmd
+    - 11-failures-and-lessons.qmd
+    - 12-related-work.qmd
+    - glossary.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    toc: true
+    theme: cosmo
+  pdf:
+    documentclass: scrreprt
+    toc: true
+    pdf-engine: tectonic

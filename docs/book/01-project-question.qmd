@@ -1,0 +1,7 @@
+# The project question
+
+**Established concept.** Autonomous systems often maintain only partial views of a shared physical world. The project asks what information one system should communicate so another system can predict that world better.
+
+**Project decision.** We start with cooperative dynamic tracking because it is visually understandable, transferable to inspection/search/monitoring, and small enough to test on a CPU.
+
+**Hypothesis.** Communication should be evaluated by predictive improvement per measured resource, not by latent dimensionality alone.

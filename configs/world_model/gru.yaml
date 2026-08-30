@@ -1,0 +1,15 @@
+# M1 CPU-friendly recurrent predictor settings.
+model:
+  observation_dim: 7
+  action_dim: 2
+  encoder_dim: 32
+  latent_dim: 64
+training:
+  epochs: 20
+  learning_rate: 0.001
+data:
+  path: experiments/artifacts/tracking_trajectories.npz
+  episodes: 16
+  horizon: 32
+  seed: 0
+validation_fraction: 0.25

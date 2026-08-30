@@ -1,0 +1,5 @@
+# A living textbook for predictive communication
+
+This book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.
+
+M1 now documents a deterministic trajectory collector and a small supervised local GRU predictor. No communication policy or reinforcement-learning policy has been trained yet; M2 will first establish that communication is needed and measurable.

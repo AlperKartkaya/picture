@@ -1,0 +1,11 @@
+# Failures and lessons
+
+The lab notebook records failed hypotheses and implementation surprises. This chapter will summarize them without rewriting history.
+
+## M1 lessons
+
+- A learned embedding is not automatically a world model. The M1 model earns that label by predicting a defined next observation from history and actions.
+- Teacher-forced loss and autoregressive rollout are different measurements; both are now exposed in code.
+- The contract fixture is useful for tensor/API learning but is not evidence of realistic vehicle or channel behavior.
+- Keeping diagnostics (`ground_truth_state`, `visibility`) outside the model input makes the information boundary testable.
+- Communication has not been added yet, so no M1 result can support a claim about message efficiency.

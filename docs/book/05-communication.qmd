@@ -1,0 +1,3 @@
+# Communication (planned)
+
+A communication representation $m_{i\rightarrow j}$ need not be a compressed copy of the sender's state. It could be an innovation, selected tokens, structured tracks, uncertainty, or a receiver-conditioned summary. Baselines B0–B3 precede any learned message policy.

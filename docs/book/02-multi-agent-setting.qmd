@@ -1,0 +1,5 @@
+# The multi-agent setting
+
+Each agent receives a local observation $o_{i,t}$, maintains an internal state $z_{i,t}$, and may send a message $m_{i\rightarrow j,t}$. The initial environment exposes two agents and a moving target through the PettingZoo `ParallelEnv` API.
+
+The API advances all live agents at once. The exact observation/action tensors are documented in [Implementation](08-implementation.qmd) and enforced by tests.

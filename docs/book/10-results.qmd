@@ -1,0 +1,18 @@
+# Results
+
+## M1 CPU smoke run {#sec-m1-smoke}
+
+The first end-to-end run uses the checked-in `configs/world_model/gru.yaml`, seed `0`, 16 scripted episodes, 32 transitions per episode, a 75/25 episode split, and 20 Adam epochs on CPU. It is a pipeline smoke result, not a tuned benchmark:
+
+| quantity | value |
+|---|---:|
+| train loss, epoch 1 | 0.268926 |
+| train loss, epoch 20 | 0.090047 |
+| validation loss, epoch 20 | 0.088521 |
+| model parameters | 19,911 |
+| held-out agent 0 position rollout MAE, step 1 | 0.410 |
+| held-out agent 0 position rollout MAE, step 32 | 0.191 |
+| communication | none |
+| reinforcement learning | none |
+
+The scripts print the losses and write `gru_rollout.png`. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout's final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. M2 adds complementary observations and a no-communication comparison.

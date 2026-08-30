@@ -1,0 +1,3 @@
+# Experimental design (planned)
+
+Every result should state its hypothesis, variable, baseline, metric, seed, and failure criteria. Report error and communication cost together; lower error at unbounded cost is not efficiency.

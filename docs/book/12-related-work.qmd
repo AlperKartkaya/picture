@@ -1,0 +1,3 @@
+# Related work
+
+The maintained starting list is in [`docs/research/related_work.md`](../research/related_work.md). It is a research map, not an exhaustive survey or a novelty claim.
