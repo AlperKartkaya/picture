@@ -1,3 +1,10 @@
 # Experimental design (planned)
 
 Every result should state its hypothesis, variable, baseline, metric, seed, and failure criteria. Report error and communication cost together; lower error at unbounded cost is not efficiency.
+
+The developer workbench is an experiment control and inspection surface, not a
+new evidence category. A successful UI action has exactly the status of the
+underlying local API/command: it does not by itself establish generalization,
+physical realism, communication usefulness, HIL acceptance, or live-system
+behavior. The UI must expose the seed, artifact path, configuration, and errors
+needed to reproduce and interpret the result.

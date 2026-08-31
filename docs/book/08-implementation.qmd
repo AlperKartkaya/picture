@@ -67,3 +67,32 @@ The choice to predict before adding reinforcement learning is recorded in
 [`docs/adr/0002-predict-before-rl.md`](../adr/0002-predict-before-rl.md). It keeps
 control learning and communication learning from becoming confounded at this
 milestone.
+
+## M1.5 developer workbench
+
+`src/predictive_comm/ui/app.py` defines a local Streamlit workbench with five
+surfaces: status/results (including the fixed simulator smoke test), trajectory
+simulation, data and model controls, pipeline visualization, and documentation output. It launches through
+`uv run predictive-comm-ui` and is intended to remove command memorization from
+ordinary local development.
+
+The UI does not own the scientific implementation. Reusable operations live in
+`src/predictive_comm/ui/services.py`, which calls `collect_tracking_trajectories`,
+`train_world_model`, `LocalPredictiveGRU`, and the project visualization
+functions. Streamlit owns widget rendering, browser transport, reruns, and
+session interaction. All model parameters remain trainable exactly as in the
+CLI path; the UI freezes or alters nothing.
+
+The latest workbench training action writes named trajectory, checkpoint,
+rollout, and JSON-metrics artifacts under `experiments/artifacts/`. The JSON
+records seed, configuration, parameter count, dependency/platform context,
+loss histories, validation split, and held-out rollout error. Generated
+experiment artifacts remain ignored by Git; code, configs, tests, notebook
+entries, and the compiled book are the reproducible repository record.
+
+The **Docs** surface invokes the pinned Quarto renderer, captures stdout/stderr,
+and exposes the canonical HTML/PDF paths. Unlike experiment artifacts, the
+`docs/book/_book/` output is deliberately visible in version control so the
+author can inspect compiled documentation without reconstructing the toolchain.
+This decision is recorded in
+[`docs/adr/0003-local-developer-workbench.md`](../adr/0003-local-developer-workbench.md).

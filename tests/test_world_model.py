@@ -3,7 +3,7 @@ import pytest
 import torch
 
 from predictive_comm.data import collect_tracking_trajectories
-from predictive_comm.visualization import plot_rollout
+from predictive_comm.visualization import plot_rollout, tracking_scene_figure
 from predictive_comm.world_models import LocalPredictiveGRU, prediction_loss
 
 
@@ -50,6 +50,15 @@ def test_rollout_plot_is_written(tmp_path) -> None:
     )
     assert output.exists()
     assert output.stat().st_size > 0
+
+
+def test_tracking_scene_figure_has_one_axis_per_scene() -> None:
+    observations = np.zeros((4, 2, 7), dtype=np.float32)
+    ground_truth = np.zeros((4, 8), dtype=np.float32)
+
+    figure = tracking_scene_figure(observations, ground_truth)
+
+    assert len(figure.axes) == 1
 
 
 def test_short_training_reduces_teacher_forced_loss() -> None:

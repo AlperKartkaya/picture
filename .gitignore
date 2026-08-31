@@ -16,3 +16,6 @@ wheels/
 
 # Generated experiment artifacts
 experiments/artifacts/
+
+# Agent skills
+.agents/

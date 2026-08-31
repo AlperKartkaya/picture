@@ -11,6 +11,7 @@ This list is intentionally short while the project is bootstrapped. Versions are
 | [PyTorch](https://pytorch.org/) | 2.13.0 | BSD-3-Clause | Tensor operations, automatic differentiation, GRU, Adam | `nn.Linear`, `nn.GRU`, autograd, optimizer | Model architecture, target, training split, and rollout protocol | PyTorch project |
 | [Matplotlib](https://matplotlib.org/) | 3.11.1 | PSF | Static rollout figures | Figure primitives and rasterization | Which quantities are plotted and how they are interpreted | Matplotlib project |
 | [PyYAML](https://pyyaml.org/) | 6.0.3 | MIT | Small experiment/configuration files | YAML parsing | Configuration schema and defaults | PyYAML project |
+| [Streamlit](https://streamlit.io/) | 1.62.0 | Apache-2.0 | Local developer workbench | Browser UI server, widgets, charts, and interaction lifecycle | Workbench layout, safe actions, service boundary, evidence labels, and artifact semantics | Streamlit project |
 | [uv](https://docs.astral.sh/uv/) | 0.10.11 | MIT/Apache-2.0 | Reproducible environments and lockfile | Resolution, sync, and script execution | Project code and experiment semantics | Astral |
 | [Ruff](https://docs.astral.sh/ruff/) | 0.16.5 | MIT | Formatting and linting | Static checks and formatter | Code quality policy | Astral |
 | [Pytest](https://docs.pytest.org/) | 8.4.2 | MIT | Test runner | Test discovery/assertion machinery | Behavioral tests and acceptance criteria | Pytest project |

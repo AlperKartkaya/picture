@@ -30,6 +30,10 @@ Success means:
 6. a technically literate visitor can understand the project within ~20 seconds of opening the README;
 7. the repository becomes a reusable OSS artifact rather than a one-off training script;
 8. the project doubles as a continuously evolving textbook for the author.
+9. the author can run experiments, inspect results, and rebuild documentation
+   from a local developer workbench instead of memorizing terminal commands;
+10. every documentation change leaves freshly rendered, discoverable HTML and
+    PDF outputs at documented repository paths.
 
 The current working title is:
 
@@ -131,6 +135,12 @@ When the next implementation step is clear:
 - inspect the result;
 - update documentation;
 - explain what changed and why.
+
+For experiment and documentation workflows, also provide a browser-based path
+through the local developer workbench. The workbench is an interaction surface,
+not a second implementation: buttons must call project-owned services, show
+captured output and errors, and expose the same config/seed/artifact paths that
+the reproducible CLI commands use.
 
 Do **not** repeatedly ask the author to implement pieces as homework.
 
@@ -607,6 +617,26 @@ Add:
 
 Do not add heavy infrastructure without need.
 
+## Phase 0.5 — Developer workbench
+
+Before the project grows beyond a small experiment, provide a local browser
+workbench that makes the current pipeline operable by the author:
+
+- launch with `uv run predictive-comm-ui`;
+- generate trajectories and train the current model through controls rather
+  than copied shell commands;
+- show simulation/trajectory views, metrics, rollout figures, and pipeline
+  boundaries;
+- rebuild the living book and expose the resulting HTML/PDF paths and downloads;
+- keep orchestration in thin UI services so the scientific modules remain
+  importable and testable without a browser;
+- capture command output and failures instead of hiding them behind a spinner.
+
+The initial workbench may use a restrained Python dashboard framework. It must
+not add cloud services, credentials, opaque code generation, or a second source
+of scientific truth. Terminal commands remain supported for automation and CI;
+the UI is the convenient local control surface layered over them.
+
 ## Phase 1 — Understand the simulator interface
 
 Prefer reusing a mature lightweight multi-agent environment such as:
@@ -894,6 +924,28 @@ These are stages, not promises.
 
 This project must be demonstrable.
 
+## 12.1 Local developer workbench
+
+The primary local interaction surface is a small browser workbench launched by
+`uv run predictive-comm-ui`. It should make the safe, reversible operations a
+developer otherwise performs in a terminal directly available as controls:
+
+- run simulator/data smoke checks;
+- generate or reload trajectory artifacts;
+- choose bounded experiment parameters and start training;
+- inspect metrics, losses, rollout plots, and simulation trajectories;
+- see the current pipeline boundary and which milestone is active;
+- render and download the current HTML/PDF book outputs.
+
+The workbench must show the exact artifact paths, seeds, configs, and captured
+errors. It must not imply that a successful button click proves physical,
+hardware-in-the-loop, live, or scientific acceptance. A UI result is the same
+evidence as the underlying command/API result and must carry the same caveats.
+
+Keep UI code thin. Put reusable actions in project-owned services, keep model
+and environment modules independent of Streamlit, and test the app's initial
+render without requiring a human-operated browser.
+
 The README should eventually contain a short visual that makes the system understandable in seconds.
 
 Ideal demo UI:
@@ -1076,6 +1128,8 @@ Recommended defaults:
 - type hints;
 - optional `pyright`/`mypy`;
 - Matplotlib for core plots;
+- Streamlit (or an equally restrained local dashboard) for the developer
+  workbench;
 - W&B/TensorBoard only if experiment volume justifies them.
 
 Do not add a framework because it is fashionable.
@@ -1093,6 +1147,7 @@ src/
     probes/
     evaluation/
     visualization/
+    ui/
     utils/
 
 tests/
@@ -1135,6 +1190,15 @@ At minimum test:
 - training smoke tests.
 
 A learned system still needs ordinary software tests.
+
+## 15.4 Developer workbench boundary
+
+The workbench belongs at the application boundary. It may read configs and
+artifacts, call safe project services, invoke the pinned documentation renderer,
+and display captured output. It must not duplicate model equations, mutate
+scientific state invisibly, shell-interpolate user text, or require a hosted
+service for local use. Every UI action should have a corresponding direct
+Python/CLI path for CI and reproducibility.
 
 ---
 
@@ -1234,6 +1298,18 @@ Configure the book to render:
 
 The source remains modular; the rendered output is holistic.
 
+The canonical generated outputs are checked into the repository at:
+
+```text
+docs/book/_book/index.html
+docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf
+```
+
+These are intentionally visible deliverables, not hidden CI-only artifacts.
+After changing any `.qmd`, bibliography, book configuration, or documentation
+dependency, freshly render both formats and verify that both files are non-empty.
+The local workbench exposes the same render action and download paths.
+
 If Quarto becomes a practical obstacle, another toolchain may be chosen, but do not churn documentation frameworks casually.
 
 ## 17.3 Documentation must evolve with the code
@@ -1300,11 +1376,11 @@ Do not let jargon accumulate faster than understanding.
 
 ## 17.6 Build documentation continuously
 
-Add CI that renders the book on meaningful changes.
-
-The PDF should be available as a build artifact or release asset when practical.
-
-Do not commit generated build directories unless the deployment strategy requires it.
+Add CI that renders the book on meaningful changes, including both HTML and PDF.
+The checked-in outputs must be refreshed locally by the workbench or equivalent
+reproducible command before a documentation change is considered complete. CI
+should also publish the rendered directory/PDF as workflow artifacts when
+available, so a visitor is not forced to reconstruct the build.
 
 ---
 
@@ -1362,6 +1438,9 @@ The two or three core concepts introduced.
 ### Where to inspect
 
 Exact paths, functions, tests, figures.
+
+When UI or documentation changed, include the workbench launch path and the
+freshly rendered HTML/PDF paths, not only the `.qmd` source locations.
 
 ### What the evidence says
 
@@ -1541,6 +1620,19 @@ Definition of done:
 - no communication exists yet;
 - book explains every tensor.
 
+## M1.5 — Developer workbench and published documentation
+
+Definition of done:
+
+- `uv run predictive-comm-ui` opens a local workbench;
+- safe data, training, simulation, and inspection actions are available without
+  copying terminal commands;
+- the workbench shows metrics, plots, pipeline boundaries, and captured errors;
+- a documentation action freshly renders and exposes both the HTML directory
+  entry point and PDF output;
+- the rendered outputs are present at the canonical paths in §17.2 and are
+  checked for non-empty content.
+
 ## M2 — Communication need demonstrated
 
 Definition of done:
@@ -1695,11 +1787,16 @@ uv run python scripts/generate_data.py --config configs/tracking.yaml
 uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml
 uv run python scripts/evaluate_communication.py --config configs/comm/full_latent.yaml
 quarto render docs/book
+uv run predictive-comm-ui
 ```
 
 Do not force these exact commands if the implementation evolves, but preserve the principle:
 
 > a new contributor should not need tribal knowledge to reproduce a figure.
+
+The workbench is the convenient human-facing equivalent: its controls must use
+the same project-owned services and write the same artifacts as these commands.
+It does not replace the commands in CI or make a result less reproducible.
 
 ---
 
@@ -1851,6 +1948,10 @@ If this repository contains only `AGENTS.md`, the agent should proceed in this o
 11. stop before introducing a learned model and report the bootstrap state to the author.
 
 The next milestone after bootstrap is a minimal local predictive world model.
+As soon as the first data/model path exists, add the developer workbench from
+Phase 0.5 before expanding into communication research. After every book-source
+change, freshly render and verify the canonical HTML and PDF outputs rather than
+leaving only `.qmd` source files visible.
 
 ---
 

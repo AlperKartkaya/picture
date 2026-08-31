@@ -1,0 +1,292 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Predictive Communication Between Distributed World Models",
+    "section": "",
+    "text": "1 A living textbook for predictive communication\nThis book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.\nM1 now documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. No communication policy or reinforcement-learning policy has been trained yet; M2 will first establish that communication is needed and measurable.\nThe compiled deliverables are kept at docs/book/_book/index.html and docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf. They are freshly regenerated whenever the book source changes.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>A living textbook for predictive communication</span>"
+    ]
+  },
+  {
+    "objectID": "01-project-question.html",
+    "href": "01-project-question.html",
+    "title": "2  The project question",
+    "section": "",
+    "text": "Established concept. Autonomous systems often maintain only partial views of a shared physical world. The project asks what information one system should communicate so another system can predict that world better.\nProject decision. We start with cooperative dynamic tracking because it is visually understandable, transferable to inspection/search/monitoring, and small enough to test on a CPU.\nHypothesis. Communication should be evaluated by predictive improvement per measured resource, not by latent dimensionality alone.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>The project question</span>"
+    ]
+  },
+  {
+    "objectID": "02-multi-agent-setting.html",
+    "href": "02-multi-agent-setting.html",
+    "title": "3  The multi-agent setting",
+    "section": "",
+    "text": "Each agent receives a local observation \\(o_{i,t}\\), maintains an internal state \\(z_{i,t}\\), and may send a message \\(m_{i\\rightarrow j,t}\\). The initial environment exposes two agents and a moving target through the PettingZoo ParallelEnv API.\nThe API advances all live agents at once. The exact observation/action tensors are documented in Implementation and enforced by tests.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The multi-agent setting</span>"
+    ]
+  },
+  {
+    "objectID": "03-world-models.html",
+    "href": "03-world-models.html",
+    "title": "4  World models",
+    "section": "",
+    "text": "4.1 Problem\nA single observation is not necessarily a sufficient description of the world. An agent may have seen a target one step ago, may be moving toward it, or may be uncertain because it is outside the sensor range. A world model is useful here only if it turns observation/action history into a state that predicts something about the future.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>World models</span>"
+    ]
+  },
+  {
+    "objectID": "03-world-models.html#m1-intuition",
+    "href": "03-world-models.html#m1-intuition",
+    "title": "4  World models",
+    "section": "4.2 M1 intuition",
+    "text": "4.2 M1 intuition\nM1 uses a small recurrent predictor as a deliberately inspectable learning instrument:\nobs_t --encoder--+\n                 +--&gt; GRU h_t --&gt; obs_hat_t+1\nact_t -----------+\nThe GRU hidden state is the model’s predictive state for one agent. The same parameters are reused for both agents, but their hidden states are separate. There is no communication path in M1, so this experiment cannot silently prove that communication helps.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>World models</span>"
+    ]
+  },
+  {
+    "objectID": "03-world-models.html#formal-objective",
+    "href": "03-world-models.html#formal-objective",
+    "title": "4  World models",
+    "section": "4.3 Formal objective",
+    "text": "4.3 Formal objective\nFor each agent, the model receives the local sequence (o_{1:T}) and actions (a_{1:T}). The recurrent update is:\n\\[\ne_t = \\operatorname{ReLU}(W_e o_t + b_e),\\qquad\nh_t = \\operatorname{GRU}([e_t, a_t], h_{t-1}),\n\\]\nand the one-step prediction is:\n\\[\n\\hat{o}_{t+1} = W_p h_t + b_p.\n\\]\nTraining minimizes mean-squared error over the teacher-forced sequence:\n\\[\n\\mathcal{L}_{\\mathrm{M1}} = \\frac{1}{BTAO}\n\\sum_{b,t,a,k}(\\hat{o}_{b,t,a,k} - o_{b,t+1,a,k})^2.\n\\]\nThe target is the next observation, not the hidden ground-truth state. Ground truth remains a diagnostic so that later experiments can measure task-relevant prediction separately.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>World models</span>"
+    ]
+  },
+  {
+    "objectID": "03-world-models.html#repository-mapping-and-tensor-flow",
+    "href": "03-world-models.html#repository-mapping-and-tensor-flow",
+    "title": "4  World models",
+    "section": "4.4 Repository mapping and tensor flow",
+    "text": "4.4 Repository mapping and tensor flow\nsrc/predictive_comm/data.py collects fixed-length trajectories. A batch has:\nobservations          [episodes, time, agents, 7] float32\nactions               [episodes, time, agents, 2] float32\nnext_observations     [episodes, time, agents, 7] float32\nground_truth_state    [episodes, time, 8]         float32 (diagnostic)\nvisibility             [episodes, time, agents]    bool    (diagnostic)\nLocalPredictiveGRU in src/predictive_comm/world_models/gru.py encodes the first three arrays as:\nobs                  [B, T, A, 7]\nencoded              [B, T, A, 32]\nencoded + action     [B, T, A, 34]\nper-agent GRU input   [B*A, T, 34]\nlatent h              [B, T, A, 64]\nprediction            [B, T, A, 7]\nThe implementation flattens only the batch and agent axes for the GRU. That makes the independence assumption explicit: no agent can see another agent’s observation until a communication module is added. The model has 19,911 trainable parameters with the default configuration (7→32 encoder, 34→64 GRU, 64→7 head); there are no frozen parameters or pretrained checkpoints.\nprediction_loss is ordinary PyTorch MSE. train_world_model uses the first 75% of episodes for optimization and the remaining episodes for validation, without shuffling across time. predict_rollout carries the GRU hidden state forward while feeding each predicted observation back as the next input, which exposes compounding error that teacher-forced loss can hide.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>World models</span>"
+    ]
+  },
+  {
+    "objectID": "03-world-models.html#what-the-framework-hides",
+    "href": "03-world-models.html#what-the-framework-hides",
+    "title": "4  World models",
+    "section": "4.5 What the framework hides",
+    "text": "4.5 What the framework hides\nPyTorch supplies tensor operations, automatic differentiation, the GRU gate equations, and the Adam optimizer. Project-owned code chooses the feature layout, parameter sizes, target, episode split, and rollout protocol. If PyTorch did not provide nn.GRU, we would need to implement update/reset gates, recurrent matrix multiplications, hidden-state initialization, and their backward pass; none of those are the research question here.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>World models</span>"
+    ]
+  },
+  {
+    "objectID": "03-world-models.html#failure-modes-and-limits",
+    "href": "03-world-models.html#failure-modes-and-limits",
+    "title": "4  World models",
+    "section": "4.6 Failure modes and limits",
+    "text": "4.6 Failure modes and limits\n\nNext-observation MSE is not a complete world-model evaluation: low loss can coexist with poor long-horizon tracking.\nTeacher forcing trains on true observations, while deployment-style rollout consumes predictions; the two distributions differ.\nThe contract fixture has simple deterministic point dynamics and no sensor noise, occlusion geometry, delay, or packet loss.\nThe predictor only models local observations. It has no receiver context, message budget, or communication decision.\n\nThese limitations are intentional. M1 establishes that trajectories and predictive state are real, measurable software objects before M2 asks whether one agent should transmit anything to another.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>World models</span>"
+    ]
+  },
+  {
+    "objectID": "03-world-models.html#experiment",
+    "href": "03-world-models.html#experiment",
+    "title": "4  World models",
+    "section": "4.7 Experiment",
+    "text": "4.7 Experiment\nRun:\nuv run python scripts/generate_data.py --config configs/tracking.yaml\nuv run python scripts/train_world_model.py --config configs/world_model/gru.yaml\nThe second command writes ignored artifacts under experiments/artifacts/, prints train/validation loss, and produces gru_rollout.png comparing actual and autoregressive agent position. The run is CPU-friendly and deterministic under the configured seed.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>World models</span>"
+    ]
+  },
+  {
+    "objectID": "04-jepa.html",
+    "href": "04-jepa.html",
+    "title": "5  JEPA and predictive representations (planned)",
+    "section": "",
+    "text": "JEPA is a specific joint-embedding predictive objective, not a synonym for every encoder. This project may later compare a JEPA-like predictor with a simpler recurrent state model. The comparison will be justified by a concrete hypothesis rather than by the name of the architecture.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>JEPA and predictive representations (planned)</span>"
+    ]
+  },
+  {
+    "objectID": "05-communication.html",
+    "href": "05-communication.html",
+    "title": "6  Communication (planned)",
+    "section": "",
+    "text": "A communication representation \\(m_{i\\rightarrow j}\\) need not be a compressed copy of the sender’s state. It could be an innovation, selected tokens, structured tracks, uncertainty, or a receiver-conditioned summary. Baselines B0–B3 precede any learned message policy.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Communication (planned)</span>"
+    ]
+  },
+  {
+    "objectID": "06-representations.html",
+    "href": "06-representations.html",
+    "title": "7  Representations and resource use (planned)",
+    "section": "",
+    "text": "Dimensionality is only one possible proxy for cost. Later experiments will record bytes, precision, frequency, latency, reliability, recipients, and encoder/decoder compute separately where possible.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Representations and resource use (planned)</span>"
+    ]
+  },
+  {
+    "objectID": "07-experimental-design.html",
+    "href": "07-experimental-design.html",
+    "title": "8  Experimental design (planned)",
+    "section": "",
+    "text": "Every result should state its hypothesis, variable, baseline, metric, seed, and failure criteria. Report error and communication cost together; lower error at unbounded cost is not efficiency.\nThe developer workbench is an experiment control and inspection surface, not a new evidence category. A successful UI action has exactly the status of the underlying local API/command: it does not by itself establish generalization, physical realism, communication usefulness, HIL acceptance, or live-system behavior. The UI must expose the seed, artifact path, configuration, and errors needed to reproduce and interpret the result.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Experimental design (planned)</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html",
+    "href": "08-implementation.html",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "",
+    "text": "9.1 Tensor/data shapes\nM0 has two deliberately separate simulator surfaces:\nAt reset, observations are a dictionary with one entry per live agent:\nThe seven values are:\nThe relative target vector is zero when the target is outside that agent’s sensor range. This is the deliberate partial-observability boundary.\nActions are passed simultaneously:\nThe environment’s private target/agent state is eight float32 values in diagnostic info only:\nThe hidden state is useful for trajectory collection and evaluation; exposing it in info does not make it part of the local observation.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html#tensordata-shapes",
+    "href": "08-implementation.html#tensordata-shapes",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "",
+    "text": "observations: dict[str, np.ndarray]\nobservations[agent]: [7] float32\n\n[agent_x, agent_y, velocity_x, velocity_y,\n relative_target_x, relative_target_y, target_visible]\n\n\nactions: dict[str, np.ndarray]\nactions[agent]: [2] float32 in [-1, 1]\n\n[target_x, target_y, target_velocity_x, target_velocity_y,\n agent_0_x, agent_0_y, agent_1_x, agent_1_y]",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html#fixture-timestep-and-scope",
+    "href": "08-implementation.html#fixture-timestep-and-scope",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.2 Fixture timestep and scope",
+    "text": "9.2 Fixture timestep and scope\nFor the contract fixture, one step advances one tick of dt=0.1: each action updates an agent’s point position and a constant-velocity target advances. Episodes truncate after max_cycles; reset(seed=...) restores fixed agent positions and deterministically samples the target position. The fixture simulates only 2-D point motion and a range-based visibility flag. It does not simulate collisions, occlusion geometry, sensor noise, vehicle dynamics, packet loss, latency, airtime, or rendering.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html#external-mpe2-smoke-contract",
+    "href": "08-implementation.html#external-mpe2-smoke-contract",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.3 External MPE2 smoke contract",
+    "text": "9.3 External MPE2 smoke contract\nWith locked MPE2 1.1.0, simple_reference_v3 exposes two agents, float32 observations of shape [21], and discrete action spaces with 50 actions. These dimensions belong to MPE2 and are checked through the adapter without copying its dynamics into this repository. The adapter test verifies that reset/step outputs satisfy the advertised spaces and the PettingZoo parallel lifecycle.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html#what-pettingzoo-hides",
+    "href": "08-implementation.html#what-pettingzoo-hides",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.4 What PettingZoo hides",
+    "text": "9.4 What PettingZoo hides\nPettingZoo provides the multi-agent lifecycle, action/observation-space conventions, and API validation. It does not provide this task’s dynamics, sensor visibility rule, reward, or ground-truth data contract. Those are project-owned and therefore testable here.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html#m1-trajectory-collector",
+    "href": "08-implementation.html#m1-trajectory-collector",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.5 M1 trajectory collector",
+    "text": "9.5 M1 trajectory collector\ncollect_tracking_trajectories in src/predictive_comm/data.py runs a deterministic scripted pursuit policy. The policy uses only each agent’s seven-value local observation: it pursues the relative target vector when visible and otherwise executes a phase-shifted sweep. It does not read ground_truth_state, the other agent’s observation, or any message. Each environment tick records the current observation, action, next observation, diagnostic ground truth, and visibility flag. TrajectoryBatch.save uses a compressed named-array .npz; it is an artifact format, not a framework-specific replay buffer.\nThis gives M1 a reproducible supervised dataset without introducing reinforcement learning. The default configuration collects 16 episodes × 32 transitions × 2 agents. Generated data and checkpoints are ignored by Git; the configuration and code are the reproducible source of truth.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html#m1-predictor-boundary",
+    "href": "08-implementation.html#m1-predictor-boundary",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.6 M1 predictor boundary",
+    "text": "9.6 M1 predictor boundary\nLocalPredictiveGRU owns the project-specific predictive model. PyTorch owns the Linear, GRU, MSE, Adam, and autograd implementations. The model consumes [B,T,A,7] observations and [B,T,A,2] actions and returns [B,T,A,7] predictions plus [B,T,A,64] latent states. train_world_model splits by episode, so validation transitions never come from an episode used for optimization. The rollout path is separate from the training path and feeds predictions back into the model.\nThe model’s 19,911 parameters are all trainable. Nothing is pretrained or frozen. This is intentionally a local predictor: no tensor in M1 crosses from agent A’s recurrent stream into agent B’s stream. The future communication component will have to demonstrate a measurable receiver improvement against no-communication and structured-state baselines.\nThe choice to predict before adding reinforcement learning is recorded in docs/adr/0002-predict-before-rl.md. It keeps control learning and communication learning from becoming confounded at this milestone.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "08-implementation.html#m1.5-developer-workbench",
+    "href": "08-implementation.html#m1.5-developer-workbench",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.7 M1.5 developer workbench",
+    "text": "9.7 M1.5 developer workbench\nsrc/predictive_comm/ui/app.py defines a local Streamlit workbench with five surfaces: status/results (including the fixed simulator smoke test), trajectory simulation, data and model controls, pipeline visualization, and documentation output. It launches through uv run predictive-comm-ui and is intended to remove command memorization from ordinary local development.\nThe UI does not own the scientific implementation. Reusable operations live in src/predictive_comm/ui/services.py, which calls collect_tracking_trajectories, train_world_model, LocalPredictiveGRU, and the project visualization functions. Streamlit owns widget rendering, browser transport, reruns, and session interaction. All model parameters remain trainable exactly as in the CLI path; the UI freezes or alters nothing.\nThe latest workbench training action writes named trajectory, checkpoint, rollout, and JSON-metrics artifacts under experiments/artifacts/. The JSON records seed, configuration, parameter count, dependency/platform context, loss histories, validation split, and held-out rollout error. Generated experiment artifacts remain ignored by Git; code, configs, tests, notebook entries, and the compiled book are the reproducible repository record.\nThe Docs surface invokes the pinned Quarto renderer, captures stdout/stderr, and exposes the canonical HTML/PDF paths. Unlike experiment artifacts, the docs/book/_book/ output is deliberately visible in version control so the author can inspect compiled documentation without reconstructing the toolchain. This decision is recorded in docs/adr/0003-local-developer-workbench.md.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
+    "objectID": "09-interpretability.html",
+    "href": "09-interpretability.html",
+    "title": "10  Interpreting messages (planned)",
+    "section": "",
+    "text": "Message probes, ablations, blocking, swapping, and controlled interventions will test what information is preserved. Human-readable labels will not be assigned to arbitrary latent dimensions without evidence.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Interpreting messages (planned)</span>"
+    ]
+  },
+  {
+    "objectID": "10-results.html",
+    "href": "10-results.html",
+    "title": "11  Results",
+    "section": "",
+    "text": "11.1 M1 CPU smoke run\nThe first end-to-end run uses the checked-in configs/world_model/gru.yaml, seed 0, 16 scripted episodes, 32 transitions per episode, a 75/25 episode split, and 20 Adam epochs on CPU. It is a pipeline smoke result, not a tuned benchmark:\nThe scripts print the losses and write gru_rollout.png. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout’s final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. M2 adds complementary observations and a no-communication comparison.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Results</span>"
+    ]
+  },
+  {
+    "objectID": "10-results.html#sec-m1-smoke",
+    "href": "10-results.html#sec-m1-smoke",
+    "title": "11  Results",
+    "section": "",
+    "text": "quantity\nvalue\n\n\n\n\ntrain loss, epoch 1\n0.268926\n\n\ntrain loss, epoch 20\n0.090047\n\n\nvalidation loss, epoch 20\n0.088521\n\n\nmodel parameters\n19,911\n\n\nheld-out agent 0 position rollout MAE, step 1\n0.410\n\n\nheld-out agent 0 position rollout MAE, step 32\n0.191\n\n\ncommunication\nnone\n\n\nreinforcement learning\nnone",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Results</span>"
+    ]
+  },
+  {
+    "objectID": "11-failures-and-lessons.html",
+    "href": "11-failures-and-lessons.html",
+    "title": "12  Failures and lessons",
+    "section": "",
+    "text": "12.1 M1 lessons\nThe lab notebook records failed hypotheses and implementation surprises. This chapter will summarize them without rewriting history.",
+    "crumbs": [
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Failures and lessons</span>"
+    ]
+  },
+  {
+    "objectID": "11-failures-and-lessons.html#m1-lessons",
+    "href": "11-failures-and-lessons.html#m1-lessons",
+    "title": "12  Failures and lessons",
+    "section": "",
+    "text": "A learned embedding is not automatically a world model. The M1 model earns that label by predicting a defined next observation from history and actions.\nTeacher-forced loss and autoregressive rollout are different measurements; both are now exposed in code.\nThe contract fixture is useful for tensor/API learning but is not evidence of realistic vehicle or channel behavior.\nKeeping diagnostics (ground_truth_state, visibility) outside the model input makes the information boundary testable.\nCommunication has not been added yet, so no M1 result can support a claim about message efficiency.",
+    "crumbs": [
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Failures and lessons</span>"
+    ]
+  },
+  {
+    "objectID": "12-related-work.html",
+    "href": "12-related-work.html",
+    "title": "13  Related work",
+    "section": "",
+    "text": "The maintained starting list is in docs/research/related_work.md. It is a research map, not an exhaustive survey or a novelty claim.",
+    "crumbs": [
+      "<span class='chapter-number'>13</span>  <span class='chapter-title'>Related work</span>"
+    ]
+  },
+  {
+    "objectID": "glossary.html",
+    "href": "glossary.html",
+    "title": "14  Glossary",
+    "section": "",
+    "text": "Belief state: an internal state summarizing what an agent currently knows or estimates.\nCommunication representation: the payload selected for another agent; it need not equal the sender’s world-model state.\nPartial observability: each agent receives an incomplete view of the environment.\nPredictive representation: a representation trained or designed to retain information useful for predicting relevant future states.\nWorld model: an internal predictive representation of environment state or dynamics.",
+    "crumbs": [
+      "<span class='chapter-number'>14</span>  <span class='chapter-title'>Glossary</span>"
+    ]
+  }
+]

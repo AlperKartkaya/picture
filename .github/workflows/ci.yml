@@ -27,6 +27,12 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: 1.10.18
-      # HTML is rendered in CI without requiring a LaTeX installation. The
-      # same project declares a PDF target for local/release documentation.
+          # Keep the published HTML and PDF outputs on the same fresh build
+          # path as local development. TinyTeX supplies xelatex on runners.
+          tinytex: true
       - run: quarto render docs/book --to html
+      - run: quarto render docs/book --to pdf --pdf-engine xelatex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: predictive-communication-book
+          path: docs/book/_book/

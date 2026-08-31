@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
 
@@ -61,3 +62,42 @@ def plot_rollout(
     figure.savefig(output, dpi=140)
     plt.close(figure)
     return output
+
+
+def tracking_scene_figure(
+    observations: NDArray[np.float32],
+    ground_truth_state: NDArray[np.float32],
+) -> Figure:
+    """Render one collected episode as a target/agent trajectory scene."""
+    if observations.ndim != 3 or observations.shape[-1] < 2:
+        raise ValueError("observations must have shape [time, agents, features]")
+    if ground_truth_state.ndim != 2 or ground_truth_state.shape[-1] < 2:
+        raise ValueError("ground_truth_state must have shape [time, state]")
+
+    figure, axis = plt.subplots(figsize=(7, 5), constrained_layout=True)
+    axis.plot(
+        ground_truth_state[:, 0],
+        ground_truth_state[:, 1],
+        color="black",
+        linewidth=2,
+        label="target",
+    )
+    for agent_index in range(observations.shape[1]):
+        axis.plot(
+            observations[:, agent_index, 0],
+            observations[:, agent_index, 1],
+            label=f"agent {agent_index}",
+        )
+    axis.scatter(
+        ground_truth_state[0, 0],
+        ground_truth_state[0, 1],
+        color="black",
+        marker="o",
+        zorder=3,
+    )
+    axis.set_title("Collected tracking episode")
+    axis.set_xlabel("x")
+    axis.set_ylabel("y")
+    axis.axis("equal")
+    axis.legend(frameon=False)
+    return figure

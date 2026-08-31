@@ -1,0 +1,288 @@
+"""Application services shared by the local workbench and future frontends."""
+
+from __future__ import annotations
+
+import json
+import platform
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+
+from predictive_comm.data import TrajectoryBatch, collect_tracking_trajectories
+from predictive_comm.training import TrainingResult, set_seed, train_world_model
+from predictive_comm.world_models import LocalPredictiveGRU
+
+
+@dataclass(frozen=True)
+class WorkbenchPaths:
+    """Repository-relative locations surfaced by the developer workbench."""
+
+    root: Path
+
+    @property
+    def artifact_dir(self) -> Path:
+        return self.root / "experiments" / "artifacts"
+
+    @property
+    def trajectory_path(self) -> Path:
+        return self.artifact_dir / "tracking_trajectories.npz"
+
+    @property
+    def metrics_path(self) -> Path:
+        return self.artifact_dir / "m1_metrics.json"
+
+    @property
+    def checkpoint_path(self) -> Path:
+        return self.artifact_dir / "gru_world_model.pt"
+
+    @property
+    def rollout_plot_path(self) -> Path:
+        return self.artifact_dir / "gru_rollout.png"
+
+    @property
+    def docs_html_path(self) -> Path:
+        return self.root / "docs" / "book" / "_book" / "index.html"
+
+    @property
+    def docs_pdf_path(self) -> Path:
+        return (
+            self.root
+            / "docs"
+            / "book"
+            / "_book"
+            / "Predictive-Communication-Between-Distributed-World-Models.pdf"
+        )
+
+
+@dataclass(frozen=True)
+class TrainingSummary:
+    """Serializable summary of one workbench training action."""
+
+    result: TrainingResult
+    metrics_path: Path
+    checkpoint_path: Path
+    rollout_plot_path: Path
+    rollout_episode: int
+    position_mae_first: float
+    position_mae_last: float
+
+
+@dataclass(frozen=True)
+class DocumentationBuild:
+    """Captured output from a fresh Quarto build."""
+
+    command: tuple[str, ...]
+    returncode: int
+    stdout: str
+    stderr: str
+
+    @property
+    def succeeded(self) -> bool:
+        return self.returncode == 0
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    """Captured result for a fixed, reproducible project command."""
+
+    command: tuple[str, ...]
+    returncode: int
+    stdout: str
+    stderr: str
+
+    @property
+    def succeeded(self) -> bool:
+        return self.returncode == 0
+
+
+def generate_trajectories(
+    paths: WorkbenchPaths,
+    *,
+    episodes: int,
+    horizon: int,
+    seed: int,
+    environment: dict[str, Any] | None = None,
+) -> TrajectoryBatch:
+    """Generate and persist trajectories through the project-owned API."""
+    trajectories = collect_tracking_trajectories(
+        episodes=episodes,
+        horizon=horizon,
+        seed=seed,
+        environment=environment,
+    )
+    paths.trajectory_path.parent.mkdir(parents=True, exist_ok=True)
+    trajectories.save(paths.trajectory_path)
+    return trajectories
+
+
+def train_m1(
+    paths: WorkbenchPaths,
+    trajectories: TrajectoryBatch,
+    *,
+    seed: int,
+    observation_dim: int,
+    action_dim: int,
+    encoder_dim: int,
+    latent_dim: int,
+    epochs: int,
+    learning_rate: float,
+    validation_fraction: float,
+    device: str = "cpu",
+) -> TrainingSummary:
+    """Train M1 and persist metrics, checkpoint, and held-out rollout figure."""
+    from predictive_comm.visualization import plot_rollout
+
+    set_seed(seed)
+    model_config = {
+        "observation_dim": observation_dim,
+        "action_dim": action_dim,
+        "encoder_dim": encoder_dim,
+        "latent_dim": latent_dim,
+    }
+    model = LocalPredictiveGRU(**model_config)
+    result = train_world_model(
+        model,
+        trajectories,
+        epochs=epochs,
+        learning_rate=learning_rate,
+        validation_fraction=validation_fraction,
+        device=device,
+    )
+
+    paths.artifact_dir.mkdir(parents=True, exist_ok=True)
+    torch.save(
+        {
+            "model_config": model_config,
+            "state_dict": model.state_dict(),
+            "train_losses": result.train_losses,
+            "validation_losses": result.validation_losses,
+        },
+        paths.checkpoint_path,
+    )
+    rollout_episode = result.validation_start
+    model.eval()
+    initial_observations = torch.from_numpy(
+        trajectories.observations[rollout_episode : rollout_episode + 1, 0]
+    ).to(device)
+    actions = torch.from_numpy(
+        trajectories.actions[rollout_episode : rollout_episode + 1]
+    ).to(device)
+    with torch.no_grad():
+        predicted = (
+            model.predict_rollout(initial_observations, actions)[0].cpu().numpy()
+        )
+    actual = trajectories.next_observations[rollout_episode]
+    position_mae = np.mean(
+        np.abs(predicted[:, 0, :2] - actual[:, 0, :2]),
+        axis=1,
+    )
+    plot_rollout(
+        initial_observation=trajectories.observations[rollout_episode, 0],
+        actions=trajectories.actions[rollout_episode],
+        actual_next_observations=actual,
+        predicted_next_observations=predicted,
+        output_path=paths.rollout_plot_path,
+    )
+
+    metrics: dict[str, Any] = {
+        "run_at_utc": datetime.now(UTC).isoformat(),
+        "git_commit": _git_commit(paths.root),
+        "platform": platform.platform(),
+        "torch_version": torch.__version__,
+        "seed": seed,
+        "episodes": trajectories.num_episodes,
+        "horizon": trajectories.horizon,
+        "model": model_config,
+        "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        "epochs": epochs,
+        "learning_rate": learning_rate,
+        "validation_fraction": validation_fraction,
+        "validation_start": result.validation_start,
+        "train_losses": list(result.train_losses),
+        "validation_losses": list(result.validation_losses),
+        "rollout_episode": rollout_episode,
+        "position_mae_first": float(position_mae[0]),
+        "position_mae_last": float(position_mae[-1]),
+        "communication": "none",
+    }
+    paths.metrics_path.write_text(json.dumps(metrics, indent=2) + "\n")
+    return TrainingSummary(
+        result=result,
+        metrics_path=paths.metrics_path,
+        checkpoint_path=paths.checkpoint_path,
+        rollout_plot_path=paths.rollout_plot_path,
+        rollout_episode=rollout_episode,
+        position_mae_first=float(position_mae[0]),
+        position_mae_last=float(position_mae[-1]),
+    )
+
+
+def load_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
+    """Load the latest metrics artifact, if one exists."""
+    if not paths.metrics_path.exists():
+        return None
+    return json.loads(paths.metrics_path.read_text())
+
+
+def run_simulator_smoke(paths: WorkbenchPaths, *, timeout: int = 60) -> CommandResult:
+    """Run the same fixed simulator smoke command used by CI."""
+    command = (sys.executable, "scripts/smoke_test.py")
+    completed = subprocess.run(
+        command,
+        cwd=paths.root,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    return CommandResult(
+        command=command,
+        returncode=completed.returncode,
+        stdout=completed.stdout,
+        stderr=completed.stderr,
+    )
+
+
+def build_documentation(
+    paths: WorkbenchPaths, *, timeout: int = 300
+) -> DocumentationBuild:
+    """Freshly render the tracked HTML and PDF book outputs."""
+    quarto = shutil.which("quarto")
+    command = (
+        [quarto, "render", "docs/book"]
+        if quarto
+        else ["uvx", "--from", "quarto-cli==1.10.18", "quarto", "render", "docs/book"]
+    )
+    completed = subprocess.run(
+        command,
+        cwd=paths.root,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    return DocumentationBuild(
+        command=tuple(command),
+        returncode=completed.returncode,
+        stdout=completed.stdout,
+        stderr=completed.stderr,
+    )
+
+
+def _git_commit(root: Path) -> str:
+    """Return the current commit without treating an unborn branch as an error."""
+    completed = subprocess.run(
+        ["git", "rev-parse", "--verify", "HEAD"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return completed.stdout.strip() if completed.returncode == 0 else "uncommitted"
