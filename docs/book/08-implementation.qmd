@@ -122,3 +122,56 @@ The workbench service `run_m2_structured_comparison` writes a separate
 M1 training artifact. The CLI script and UI both call the same evaluator and
 visualization function. No model parameters are learned in M2; its purpose is
 to establish the phenomenon that a future communicator must explain.
+
+## M3 baseline implementation boundary
+
+`evaluate_m3_baselines` in `src/predictive_comm/evaluation/m3_baselines.py`
+reuses the trajectory contract and adds only the components needed to compare
+message representations. It deliberately does **not** add a new simulator,
+reinforcement-learning loop, packet channel, or large pretrained encoder.
+
+The data flow is:
+
+```text
+TrajectoryBatch [E,T,A,F]
+    ├─ sender/receiver visibility masks
+    ├─ B0/B1/B2 causal NumPy estimators
+    └─ frozen LocalPredictiveGRU
+           ├─ sender latent z_i [E,T,L]
+           └─ receiver context [E,T,9]
+                  ↓
+        B3 fusion head (message L)
+        B4 projection (L → 7) + fusion head (message 7)
+                  ↓
+        next target position [E,T,2]
+```
+
+`LocalPredictiveGRU.forward` still receives observations `[B,T,A,7]` and
+actions `[B,T,A,2]`, returning latent states `[B,T,A,L]`. M3 selects only the
+sender stream, so no sender-to-receiver information is accidentally introduced
+inside the world model. The receiver context is `[agent_x, agent_y, velocity_x,
+velocity_y, relative_target_x, relative_target_y, target_visible,
+last_target_x, last_target_y]`, a nine-value tensor built causally from the
+receiver observation. Each fusion head concatenates that context with its
+message and maps it to a two-value next-position estimate.
+
+The training boundary is explicit:
+
+1. train the local GRU with the existing M1 teacher-forced next-observation MSE;
+2. set every world-model parameter to `requires_grad=False` and switch it to
+   evaluation mode;
+3. train B3's receiver head, or B4's projection plus receiver head, with the
+   same supervised next-target-position label;
+4. evaluate all baselines on the held-out episode split.
+
+PyTorch owns `Linear`, `GRU`, MSE, Adam, and autograd. Project-owned code owns
+the sender-local track estimator, message dimensions, payload byte accounting,
+the complementary visibility mask, and the fusion boundary. The checkpoint
+contains the frozen world-model state and both fusion states so a result can be
+inspected without retraining. The metrics JSON records model dimensions,
+training losses, parameter counts, seed, split, and payload calculations.
+
+The fixed bottleneck is intentionally a single linear projection. It is not
+called a JEPA, vector-quantizer, entropy coder, or receiver-conditioned policy:
+those names would imply objectives or channel behavior that M3 does not yet
+implement.

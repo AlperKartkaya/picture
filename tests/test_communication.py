@@ -2,7 +2,10 @@ import numpy as np
 import pytest
 
 from predictive_comm.data import TrajectoryBatch, collect_tracking_trajectories
-from predictive_comm.evaluation import evaluate_structured_communication
+from predictive_comm.evaluation import (
+    evaluate_m3_baselines,
+    evaluate_structured_communication,
+)
 
 
 def test_structured_baseline_has_zero_error_and_explicit_payload_cost() -> None:
@@ -51,3 +54,60 @@ def test_communication_comparison_validates_agent_indices() -> None:
 
     with pytest.raises(ValueError, match="at least two agents"):
         evaluate_structured_communication(trajectories)
+
+
+def test_m3_baselines_use_sender_local_inputs_and_measure_equal_cost() -> None:
+    trajectories = collect_tracking_trajectories(
+        episodes=32,
+        horizon=16,
+        seed=0,
+        environment={"sensor_range": 0.6},
+    )
+
+    evaluation = evaluate_m3_baselines(
+        trajectories,
+        encoder_dim=8,
+        latent_dim=8,
+        world_model_epochs=2,
+        fusion_epochs=10,
+        seed=0,
+    )
+    comparison = evaluation.comparison
+
+    assert comparison.validation_sender_only_steps > 0
+    assert comparison.baseline("B1 raw observation sharing").message_bytes == 28
+    assert comparison.baseline("B2 sender structured state").message_bytes == 16
+    assert comparison.baseline("B3 full world representation").message_bytes == 32
+    assert comparison.baseline("B4 fixed learned bottleneck").message_bytes == 28
+    assert comparison.to_dict()["equal_cost"]["matches"] is True
+    assert all(
+        np.isfinite(baseline.complementary_position_mae)
+        for baseline in comparison.baselines
+    )
+
+
+def test_m3_evaluation_is_deterministic() -> None:
+    first = collect_tracking_trajectories(
+        episodes=32,
+        horizon=16,
+        seed=3,
+        environment={"sensor_range": 0.6},
+    )
+    second = collect_tracking_trajectories(
+        episodes=32,
+        horizon=16,
+        seed=3,
+        environment={"sensor_range": 0.6},
+    )
+    kwargs = {
+        "encoder_dim": 8,
+        "latent_dim": 8,
+        "world_model_epochs": 2,
+        "fusion_epochs": 10,
+        "seed": 3,
+    }
+
+    first_result = evaluate_m3_baselines(first, **kwargs)
+    second_result = evaluate_m3_baselines(second, **kwargs)
+
+    assert first_result.comparison.to_dict() == second_result.comparison.to_dict()

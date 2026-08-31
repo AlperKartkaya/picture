@@ -12,7 +12,10 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from predictive_comm.evaluation import CommunicationComparison
+from predictive_comm.evaluation import (
+    CommunicationComparison,
+    M3CommunicationComparison,
+)
 
 
 def plot_rollout(
@@ -106,21 +109,27 @@ def tracking_scene_figure(
 
 
 def communication_tradeoff_figure(
-    comparison: CommunicationComparison,
+    comparison: CommunicationComparison | M3CommunicationComparison,
     output_path: str | Path,
 ) -> Path:
-    """Plot M2 prediction quality against measured payload cost."""
+    """Plot prediction quality against measured payload cost for B0--B4."""
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     baselines = comparison.baselines
     names = [baseline.name for baseline in baselines]
-    labels = [name.removeprefix("B0 ").removeprefix("B2 ") for name in names]
+    labels = (
+        [name.split(" ", maxsplit=1)[0] for name in names]
+        if len(names) > 2
+        else [name.split(" ", maxsplit=1)[1] for name in names]
+    )
     costs = [baseline.bytes_per_evaluated_step for baseline in baselines]
     complementary_mae = [baseline.complementary_position_mae for baseline in baselines]
     overall_mae = [baseline.position_mae for baseline in baselines]
 
-    figure, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
-    axes[0].scatter(costs, complementary_mae, s=90, color=["#2f6f9f", "#c45a32"])
+    colors = ["#2f6f9f", "#c45a32", "#3f8f6b", "#7a5aa6", "#c28b2c"]
+    colors = [colors[index % len(colors)] for index in range(len(labels))]
+    figure, axes = plt.subplots(1, 2, figsize=(11, 4), constrained_layout=True)
+    axes[0].scatter(costs, complementary_mae, s=90, color=colors)
     for x_value, y_value, label in zip(costs, complementary_mae, labels, strict=True):
         axes[0].annotate(
             label, (x_value, y_value), xytext=(6, 6), textcoords="offset points"
@@ -130,11 +139,14 @@ def communication_tradeoff_figure(
     axes[0].set_ylabel("Target position MAE")
     axes[0].set_xlim(left=-1)
 
-    axes[1].bar(labels, overall_mae, color=["#2f6f9f", "#c45a32"])
+    axes[1].bar(labels, overall_mae, color=colors)
     axes[1].set_title("All evaluated steps")
     axes[1].set_ylabel("Target position MAE")
     axes[1].tick_params(axis="x", rotation=15)
-    figure.suptitle("M2: communication need before learned messages")
+    title = "M2: communication need before learned messages"
+    if len(baselines) > 2:
+        title = "M3: communication baselines at measured payload costs"
+    figure.suptitle(title)
     figure.savefig(output, dpi=140)
     plt.close(figure)
     return output

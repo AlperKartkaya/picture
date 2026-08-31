@@ -6,8 +6,10 @@ from predictive_comm.ui.services import (
     WorkbenchPaths,
     generate_trajectories,
     load_m2_metrics,
+    load_m3_metrics,
     load_metrics,
     run_m2_structured_comparison,
+    run_m3_baseline_suite,
     run_simulator_smoke,
     train_m1,
 )
@@ -72,3 +74,29 @@ def test_workbench_persists_m2_comparison_artifacts(tmp_path) -> None:
     assert metrics is not None
     assert metrics["visibility"]["sender_only_steps"] > 0
     assert metrics["baselines"][1]["complementary_position_mae"] == 0.0
+
+
+def test_workbench_persists_m3_baseline_suite_artifacts(tmp_path) -> None:
+    paths = WorkbenchPaths(tmp_path)
+
+    summary = run_m3_baseline_suite(
+        paths,
+        episodes=32,
+        horizon=16,
+        seed=0,
+        sensor_range=0.6,
+        encoder_dim=8,
+        latent_dim=8,
+        world_model_epochs=2,
+        fusion_epochs=10,
+    )
+
+    assert summary.trajectory_path.exists()
+    assert summary.metrics_path.exists()
+    assert summary.checkpoint_path.exists()
+    assert summary.plot_path.exists()
+    metrics = load_m3_metrics(paths)
+    assert metrics is not None
+    assert metrics["visibility"]["validation_sender_only_steps"] > 0
+    assert metrics["equal_cost"]["matches"] is True
+    assert metrics["baselines"][1]["message_bytes"] == 28

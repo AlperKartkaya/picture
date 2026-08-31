@@ -14,8 +14,10 @@ from predictive_comm.ui.services import (
     build_documentation,
     generate_trajectories,
     load_m2_metrics,
+    load_m3_metrics,
     load_metrics,
     run_m2_structured_comparison,
+    run_m3_baseline_suite,
     run_simulator_smoke,
     train_m1,
 )
@@ -38,12 +40,16 @@ def main() -> None:
         "living book without assembling terminal commands."
     )
     st.info(
-        "M2 now compares causal no-communication with an ideal structured-state "
-        "upper bound. Learned communication remains deliberately out of scope."
+        "M3 compares sender-local raw/structured messages with a frozen GRU latent "
+        "and an equal-cost learned bottleneck. M2's oracle remains available as a "
+        "historical reference."
     )
 
     m2_defaults = _load_config(
         paths.root / "configs" / "communication" / "m2_structured.yaml"
+    )
+    m3_defaults = _load_config(
+        paths.root / "configs" / "communication" / "m3_baselines.yaml"
     )
     tabs = st.tabs(
         ["Dashboard", "Simulation", "Data & model", "Communication", "Pipeline", "Docs"]
@@ -55,7 +61,7 @@ def main() -> None:
     with tabs[2]:
         _render_data_and_model(paths, defaults)
     with tabs[3]:
-        _render_communication(paths, m2_defaults)
+        _render_communication(paths, m3_defaults, m2_defaults)
     with tabs[4]:
         _render_pipeline()
     with tabs[5]:
@@ -73,7 +79,7 @@ def _render_dashboard(paths: WorkbenchPaths) -> None:
             st.error(f"Simulator smoke test failed with exit code {smoke.returncode}.")
         with st.expander("Smoke-test output"):
             st.code((smoke.stdout + "\n" + smoke.stderr).strip())
-    columns = st.columns(5)
+    columns = st.columns(6)
     columns[0].metric(
         "Trajectories", "ready" if paths.trajectory_path.exists() else "not generated"
     )
@@ -88,6 +94,10 @@ def _render_dashboard(paths: WorkbenchPaths) -> None:
     columns[4].metric(
         "M2 comparison",
         "ready" if paths.m2_metrics_path.exists() else "not evaluated",
+    )
+    columns[5].metric(
+        "M3 suite",
+        "ready" if paths.m3_metrics_path.exists() else "not evaluated",
     )
 
     metrics = load_metrics(paths)
@@ -142,6 +152,37 @@ def _render_dashboard(paths: WorkbenchPaths) -> None:
         )
         if paths.m2_plot_path.exists():
             st.image(str(paths.m2_plot_path), caption="M2 measured trade-off")
+    m3_metrics = load_m3_metrics(paths)
+    if m3_metrics is not None:
+        st.subheader("Latest M3 baseline suite")
+        m3_baselines = m3_metrics["baselines"]
+        b0 = next(
+            baseline
+            for baseline in m3_baselines
+            if baseline["name"] == "B0 no communication"
+        )
+        b4 = next(
+            baseline
+            for baseline in m3_baselines
+            if baseline["name"] == "B4 fixed learned bottleneck"
+        )
+        m3_columns = st.columns(4)
+        m3_columns[0].metric(
+            "Validation sender-only steps",
+            f"{m3_metrics['visibility']['validation_sender_only_steps']:,}",
+        )
+        m3_columns[1].metric(
+            "B0 complementary MAE", f"{b0['complementary_position_mae']:.4f}"
+        )
+        m3_columns[2].metric(
+            "B4 complementary MAE", f"{b4['complementary_position_mae']:.4f}"
+        )
+        m3_columns[3].metric(
+            "Equal-cost payload",
+            "yes" if m3_metrics.get("equal_cost", {}).get("matches") else "no",
+        )
+        if paths.m3_plot_path.exists():
+            st.image(str(paths.m3_plot_path), caption="M3 measured trade-off")
 
 
 def _render_simulation(paths: WorkbenchPaths) -> None:
@@ -264,16 +305,144 @@ def _render_data_and_model(paths: WorkbenchPaths, defaults: dict[str, Any]) -> N
     )
 
 
-def _render_communication(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None:
-    """Render the M2 communication-need experiment controls and evidence."""
-    st.subheader("M2: establish a communication need")
+def _render_communication(
+    paths: WorkbenchPaths,
+    defaults: dict[str, Any],
+    m2_defaults: dict[str, Any],
+) -> None:
+    """Render M3 controls plus the historical M2 comparison."""
+    st.subheader("M3: communication baseline suite")
     st.write(
-        "The receiver predicts the target's next position. B0 keeps its last "
-        "locally observed position; B2 sends an ideal four-float structured track."
+        "Compare five explicit baselines on held-out sender-visible / receiver-blind "
+        "steps: no communication, raw observations, a sender-local structured track, "
+        "the full frozen GRU representation, and a fixed learned bottleneck."
     )
     st.caption(
-        "B2 reads diagnostic ground truth to form an explicit upper bound. It is "
-        "not a deployable sensor path or a learned message policy."
+        "B1 and B2 are causal sender-local messages. B3 and B4 freeze the local GRU "
+        "before training receiver fusion heads; B4 defaults to the same 28-byte cost "
+        "as B1. Ground truth is an offline training/evaluation target, not a message."
+    )
+    data_defaults = defaults.get("data", {})
+    environment_defaults = defaults.get("environment", {})
+    communication_defaults = defaults.get("communication", {})
+    model_defaults = defaults.get("model", {})
+    training_defaults = defaults.get("training", {})
+    with st.form("m3-comparison-form", border=True):
+        left, right = st.columns(2)
+        with left:
+            episodes = st.number_input(
+                "Episodes",
+                min_value=4,
+                max_value=10_000,
+                value=int(data_defaults.get("episodes", 128)),
+                key="m3_episodes",
+            )
+            horizon = st.number_input(
+                "Transitions per episode",
+                min_value=1,
+                max_value=10_000,
+                value=int(data_defaults.get("horizon", 32)),
+                key="m3_horizon",
+            )
+            seed = st.number_input(
+                "Seed", min_value=0, value=int(defaults.get("seed", 0)), key="m3_seed"
+            )
+            sensor_range = st.number_input(
+                "Sensor range",
+                min_value=0.05,
+                max_value=3.0,
+                value=float(environment_defaults.get("sensor_range", 0.6)),
+                step=0.05,
+                format="%.2f",
+                key="m3_sensor_range",
+            )
+        with right:
+            latent_dim = st.number_input(
+                "GRU latent width",
+                min_value=1,
+                max_value=1_024,
+                value=int(model_defaults.get("latent_dim", 64)),
+                key="m3_latent_dim",
+            )
+            bottleneck_dim = st.number_input(
+                "Fixed bottleneck floats",
+                min_value=1,
+                max_value=1_024,
+                value=int(communication_defaults.get("bottleneck_dim", 7)),
+                key="m3_bottleneck_dim",
+            )
+            world_model_epochs = st.number_input(
+                "World-model epochs",
+                min_value=1,
+                max_value=10_000,
+                value=int(training_defaults.get("world_model_epochs", 20)),
+                key="m3_world_model_epochs",
+            )
+            fusion_epochs = st.number_input(
+                "Fusion-head epochs",
+                min_value=1,
+                max_value=10_000,
+                value=int(training_defaults.get("fusion_epochs", 250)),
+                key="m3_fusion_epochs",
+            )
+        submitted = st.form_submit_button("Run M3 baseline suite", type="primary")
+    if submitted:
+        with st.spinner("Training the frozen-GRU comparison on CPU"):
+            summary = run_m3_baseline_suite(
+                paths,
+                episodes=int(episodes),
+                horizon=int(horizon),
+                seed=int(seed),
+                sensor_range=float(sensor_range),
+                sender_index=int(communication_defaults.get("sender_index", 0)),
+                receiver_index=int(communication_defaults.get("receiver_index", 1)),
+                dt=float(environment_defaults.get("dt", 0.1)),
+                world_limit=float(environment_defaults.get("world_limit", 2.0)),
+                float_bytes=int(communication_defaults.get("float_bytes", 4)),
+                bottleneck_dim=int(bottleneck_dim),
+                observation_dim=int(model_defaults.get("observation_dim", 7)),
+                action_dim=int(model_defaults.get("action_dim", 2)),
+                encoder_dim=int(model_defaults.get("encoder_dim", 32)),
+                latent_dim=int(latent_dim),
+                world_model_epochs=int(world_model_epochs),
+                world_model_learning_rate=float(
+                    training_defaults.get("world_model_learning_rate", 1e-3)
+                ),
+                fusion_epochs=int(fusion_epochs),
+                fusion_learning_rate=float(
+                    training_defaults.get("fusion_learning_rate", 3e-3)
+                ),
+                complementary_weight=float(
+                    training_defaults.get("complementary_weight", 8.0)
+                ),
+                validation_fraction=float(defaults.get("validation_fraction", 0.25)),
+            )
+        st.success(
+            f"Saved M3 metrics, checkpoint, and trade-off figure to `"
+            f"{summary.metrics_path.parent}`."
+        )
+
+    metrics = load_m3_metrics(paths)
+    if metrics is None:
+        st.warning("Run the suite to create M3 evidence artifacts.")
+    else:
+        st.caption(
+            f"Metrics: `{paths.m3_metrics_path}` · trajectory: "
+            f"`{paths.m3_trajectory_path}` · "
+            f"checkpoint: `{paths.m3_checkpoint_path}` · "
+            f"plot: `{paths.m3_plot_path}`"
+        )
+        _render_baseline_table(metrics, paths.m3_plot_path, "M3")
+
+    with st.expander("Historical M2 oracle comparison"):
+        _render_m2_controls(paths, m2_defaults)
+
+
+def _render_m2_controls(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None:
+    """Render the retained M2 oracle controls and evidence."""
+    st.write(
+        "M2's ideal structured track remains useful as a deliberately labeled "
+        "upper bound. It reads diagnostic ground truth and is not deployable."
     )
     data_defaults = defaults.get("data", {})
     environment_defaults = defaults.get("environment", {})
@@ -284,14 +453,18 @@ def _render_communication(paths: WorkbenchPaths, defaults: dict[str, Any]) -> No
             min_value=2,
             max_value=10_000,
             value=int(data_defaults.get("episodes", 128)),
+            key="m2_episodes",
         )
         horizon = st.number_input(
             "Transitions per episode",
             min_value=1,
             max_value=10_000,
             value=int(data_defaults.get("horizon", 32)),
+            key="m2_horizon",
         )
-        seed = st.number_input("Seed", min_value=0, value=int(defaults.get("seed", 0)))
+        seed = st.number_input(
+            "Seed", min_value=0, value=int(defaults.get("seed", 0)), key="m2_seed"
+        )
         sensor_range = st.number_input(
             "Sensor range",
             min_value=0.05,
@@ -299,8 +472,9 @@ def _render_communication(paths: WorkbenchPaths, defaults: dict[str, Any]) -> No
             value=float(environment_defaults.get("sensor_range", 0.6)),
             step=0.05,
             format="%.2f",
+            key="m2_sensor_range",
         )
-        submitted = st.form_submit_button("Run M2 comparison", type="primary")
+        submitted = st.form_submit_button("Run M2 comparison")
     if submitted:
         with st.spinner("Collecting complementary visibility trajectories"):
             summary = run_m2_structured_comparison(
@@ -318,12 +492,17 @@ def _render_communication(paths: WorkbenchPaths, defaults: dict[str, Any]) -> No
         st.success(
             f"Saved M2 metrics and trade-off figure to `{summary.metrics_path.parent}`."
         )
-
     metrics = load_m2_metrics(paths)
     if metrics is None:
-        st.warning("Run the comparison to create the M2 evidence artifacts.")
+        st.warning("Run the M2 comparison to create its evidence artifacts.")
         return
-    baselines = metrics["baselines"]
+    _render_baseline_table(metrics, paths.m2_plot_path, "M2")
+
+
+def _render_baseline_table(
+    metrics: dict[str, Any], plot_path: Path, milestone: str
+) -> None:
+    """Render a compact baseline table and the corresponding figure."""
     st.dataframe(
         [
             {
@@ -334,25 +513,35 @@ def _render_communication(paths: WorkbenchPaths, defaults: dict[str, Any]) -> No
                 "sender-only MAE": baseline["complementary_position_mae"],
                 "sender-only steps": baseline["complementary_steps"],
             }
-            for baseline in baselines
+            for baseline in metrics["baselines"]
         ],
         hide_index=True,
     )
     visibility = metrics["visibility"]
-    st.caption(
-        f"Sender-visible steps: {visibility['sender_visible_steps']:,} · "
-        f"receiver-blind steps: {visibility['receiver_blind_steps']:,} · "
-        f"sender-only steps: {visibility['sender_only_steps']:,}"
-    )
-    if paths.m2_plot_path.exists():
-        st.image(str(paths.m2_plot_path), caption="M2 prediction quality vs payload")
-    st.info(
-        metrics.get(
-            "baseline_caveat",
-            "B2 reads diagnostic ground truth and is an ideal structured-state "
-            "upper bound, not a deployable sensor or learned communicator.",
+    if milestone == "M3":
+        st.caption(
+            f"Validation sender-visible steps: "
+            f"{visibility['validation_sender_visible_steps']:,} · "
+            f"receiver-blind steps: "
+            f"{visibility['validation_receiver_blind_steps']:,} · "
+            f"sender-only steps: {visibility['validation_sender_only_steps']:,}"
         )
-    )
+        equal_cost = metrics.get("equal_cost", {})
+        st.caption(
+            f"B1/B4 equal-cost comparison: "
+            f"{equal_cost.get('raw_observation_bytes', '?')} vs "
+            f"{equal_cost.get('fixed_bottleneck_bytes', '?')} bytes · "
+            f"match={equal_cost.get('matches', False)}"
+        )
+    else:
+        st.caption(
+            f"Sender-visible steps: {visibility['sender_visible_steps']:,} · "
+            f"receiver-blind steps: {visibility['receiver_blind_steps']:,} · "
+            f"sender-only steps: {visibility['sender_only_steps']:,}"
+        )
+    if plot_path.exists():
+        st.image(str(plot_path), caption=f"{milestone} prediction quality vs payload")
+    st.info(metrics.get("baseline_caveat", ""))
 
 
 def _render_pipeline() -> None:
@@ -366,16 +555,18 @@ def _render_pipeline() -> None:
           data [label="scripted trajectories\n[E,T,A,F]"];
           model [label="MLP + per-agent GRU"];
           rollout [label="next-observation\nrollout + plot"];
-          communication [label="M2 structured\ncomparison"];
-          future [label="M3 learned\ncommunication", style="rounded,dashed"];
-          world -> data -> model -> rollout -> communication -> future;
+          communication [label="M2 oracle\nreference"];
+          baselines [label="M3 B0–B4\nbaseline suite"];
+          future [label="M4 learned\nreceiver-conditioned", style="rounded,dashed"];
+          world -> data -> model -> rollout -> communication -> baselines -> future;
         }
         """,
         width="stretch",
     )
     st.markdown(
-        "M1 predicts locally. M2 now measures the receiver's blind spots and the "
-        "payload cost of an ideal structured message; M3 will add learned messages."
+        "M1 predicts locally. M2 established that sender-only visibility can help. "
+        "M3 now compares raw, structured, full-latent, and equal-cost bottleneck "
+        "messages before any receiver-conditioned policy is introduced."
     )
 
 

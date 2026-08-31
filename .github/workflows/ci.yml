@@ -20,6 +20,7 @@ jobs:
       - run: uv run python scripts/generate_data.py --config configs/tracking.yaml --output /tmp/tracking_trajectories.npz
       - run: uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml --data /tmp/tracking_trajectories.npz --output-dir /tmp/predictive-comm-m1
       - run: uv run python scripts/evaluate_communication.py --config configs/communication/m2_structured.yaml --output-dir /tmp/predictive-comm-m2
+      - run: uv run python scripts/evaluate_communication_baselines.py --config configs/communication/m3_baselines.yaml --output-dir /tmp/predictive-comm-m3
 
   documentation:
     runs-on: ubuntu-latest

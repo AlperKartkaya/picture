@@ -39,3 +39,44 @@ diagnostic ground truth and therefore supplies an upper bound. The next fair
 comparison should derive a structured message from the sender's local sensor,
 then compare it with a learned message at equal measured cost. The generated
 JSON artifact records the full visibility counts and baseline fields.
+
+\newpage
+
+## M3 communication baseline suite {#sec-m3-communication-baselines}
+
+**Result (seed 0, 128 episodes × 32 transitions).** M3 uses the same
+`sensor_range=0.6` task but evaluates only the held-out 25% of episodes. The
+validation split contains 119 sender-visible/receiver-blind transitions. B1 and
+B2 derive their messages causally from sender observations; B3 and B4 train
+receiver fusion heads after freezing the local GRU. B4's seven-float message is
+exactly the same 28-byte payload as B1.
+
+| baseline | sender-only MAE | all-step MAE | bytes / step | total validation bytes |
+|---|---:|---:|---:|---:|
+| B0 no communication | 0.3195 | 0.2591 | 0 | 0 |
+| B1 raw observations | 0.0275 | 0.2252 | 28 | 28,672 |
+| B2 structured track | 0.0275 | 0.2252 | 16 | 16,384 |
+| B3 full representation | 0.0274 | 0.1711 | 256 | 262,144 |
+| B4 fixed bottleneck | 0.0269 | 0.1773 | 28 | 28,672 |
+
+![M3 prediction quality versus measured payload cost](figures/m3-communication-tradeoff.png){#fig-m3-tradeoff}
+
+On the focused complementary subset, every message baseline improves over B0
+in this run. B1 and B2 have identical error because they use the same causal
+sender-side estimator; B2 spends 16 bytes rather than 28, so this result favors
+the explicit structured representation at this stage. B3's full 256-byte latent
+and B4's 28-byte learned projection are close on the complementary metric;
+there is no evidence here that more latent bytes alone buy a meaningful gain.
+B4 is slightly lower than B3 in this run, but the difference is a single
+seed/configuration result, not a superiority claim. The all-step metric shows
+that the frozen latent heads generalize better outside the blind subset than
+the causal track fallback, while the focused metric remains the primary
+communication-need measure.
+
+The learned heads use ground-truth next target position as an offline label, not
+as a transmitted feature. The GRU is frozen before fusion training, and the
+messages are sent every validation transition; no learned send/no-send gate,
+quantization, packet loss, latency, or receiver-conditioned allocation is
+included. The JSON artifact records the split, visibility counts, parameter
+counts, losses, and cost-equivalence flag. These are baseline measurements, not
+evidence of a novel method or a live wireless link.

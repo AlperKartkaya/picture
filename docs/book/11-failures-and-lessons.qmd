@@ -9,3 +9,25 @@ The lab notebook records failed hypotheses and implementation surprises. This ch
 - The contract fixture is useful for tensor/API learning but is not evidence of realistic vehicle or channel behavior.
 - Keeping diagnostics (`ground_truth_state`, `visibility`) outside the model input makes the information boundary testable.
 - Communication has not been added yet, so no M1 result can support a claim about message efficiency.
+
+## M2 lessons
+
+- An ideal structured state can establish that the receiver lacks useful
+  information, but it is an oracle when formed from diagnostic ground truth.
+- The complementary sender-visible/receiver-blind mask is more informative for
+  this question than an aggregate score over easy locally visible steps.
+- Payload bytes must be reported explicitly; a four-value vector is not a
+  complete channel model, but it is a more honest first cost than latent width.
+
+## M3 lessons
+
+- Removing the M2 oracle does not remove the information gap: sender-local B1/B2
+  messages still improve held-out blind-step prediction in the first run.
+- Raw observation sharing and structured sharing use the same causal estimator
+  here, so equal behavior is expected; B2's lower byte count is the meaningful
+  distinction, not a mysterious learned advantage.
+- The 256-byte full latent does not automatically beat a 28-byte projection.
+  Latent dimensionality alone is therefore not a sufficient efficiency metric.
+- B3/B4 are supervised fusion baselines with a frozen GRU, not a learned
+  send/no-send or receiver-conditioned communication policy. Their close scores
+  should not be promoted to a superiority claim from one seed.

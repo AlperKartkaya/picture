@@ -1,0 +1,31 @@
+# M3 compares sender-local messages with a frozen local predictive state.
+# The default bottleneck has seven float32 values, matching raw observation
+# sharing (7 values) so the learned fixed-size message has an equal-cost point.
+environment:
+  name: cooperative_tracking_v0
+  max_cycles: 32
+  sensor_range: 0.6
+  dt: 0.1
+  world_limit: 2.0
+seed: 0
+data:
+  episodes: 128
+  horizon: 32
+  output: experiments/artifacts/tracking_m3_trajectories.npz
+model:
+  observation_dim: 7
+  action_dim: 2
+  encoder_dim: 32
+  latent_dim: 64
+communication:
+  sender_index: 0
+  receiver_index: 1
+  float_bytes: 4
+  bottleneck_dim: 7
+training:
+  world_model_epochs: 20
+  world_model_learning_rate: 0.001
+  fusion_epochs: 250
+  fusion_learning_rate: 0.003
+  complementary_weight: 8.0
+validation_fraction: 0.25

@@ -3,7 +3,7 @@
 A communication representation $m_{i\rightarrow j}$ need not be a compressed
 copy of the sender's state. It could be an innovation, selected tokens,
 structured tracks, uncertainty, or a receiver-conditioned summary. Baselines
-B0–B3 precede any learned message policy.
+B0–B4 precede a receiver-conditioned message policy.
 
 ## M2 project decision: demonstrate need before learning a message
 
@@ -43,5 +43,67 @@ uv run python scripts/evaluate_communication.py \
 
 The Communication tab of `uv run predictive-comm-ui` calls the same
 project-owned evaluator and displays the JSON metrics plus a prediction/cost
-figure. M2 does not yet make a claim about learned communication superiority;
-M3 will introduce a realistic sender-side message and preserve these baselines.
+figure. M2 does not make a claim about learned communication superiority; its
+oracle remains a historical control for M3.
+
+## M3 project decision: sender-local baselines before adaptive sending
+
+**Project decision.** M3 keeps the same task and visibility split but removes
+ground truth from the deployable comparison. The sender-side baselines derive
+messages from local observation histories, and the learned baselines use a
+frozen copy of the M1 local GRU. This isolates representation choice from the
+later question of whether a sender should decide *when* or *for whom* to send.
+
+The five M3 baselines are:
+
+| baseline | message construction | default payload |
+|---|---|---:|
+| **B0 no communication** | receiver keeps its last locally observed target position | 0 bytes |
+| **B1 raw observation sharing** | sender observation vector, seven `float32` values | 28 bytes |
+| **B2 sender structured state** | sender-local constant-velocity track, four `float32` values | 16 bytes |
+| **B3 full world representation** | frozen sender GRU state $z_i$ with 64 floats | 256 bytes |
+| **B4 fixed learned bottleneck** | learned linear projection of $z_i$ to seven floats | 28 bytes |
+
+B1 and B2 are causal: when the sender sees the target, they reconstruct its
+position from the sender position plus the relative target observation; between
+visible observations they extrapolate with the last estimated velocity. If the
+sender has not seen a target yet, the receiver's local estimate is retained as
+a fallback. B1 and B2 therefore deliberately share an estimator but differ in
+what the message says explicitly: the structured form uses fewer floats.
+
+B3 and B4 first train `LocalPredictiveGRU` on next-observation prediction,
+freeze every GRU/encoder parameter, and then train a small receiver fusion head
+to predict the next target position. The receiver input has shape `[9]`: its
+seven-value local observation plus a two-value causal last-known target. The
+sender message has shape `[64]` for B3 or `[7]` for B4. The fusion head maps the
+concatenated context/message to `[2]` target position. Gradients update only
+the fusion head (and B4's projection); the local world model receives no
+communication-training gradients. Ground-truth target position supplies the
+offline training label, but never enters either transmitted message.
+
+The comparison is split by episode. Fusion training uses all training
+transitions, weighting sender-visible/receiver-blind transitions eight times so
+the intended information gap is not drowned out by easy locally visible steps.
+All reported metrics are held-out transitions. The focused complementary MAE
+is the primary measure; all-step MAE shows the cost of applying the same message
+policy outside the blind subset.
+
+The default B4 width is seven floats, making its 28-byte payload exactly equal
+to B1. This does **not** make their encoders or parameter counts equal; it only
+supports a controlled communication-cost comparison. B3's larger payload is a
+useful test of whether more representation bytes automatically translate into
+better prediction (they may not).
+
+The reproducible command is:
+
+```bash
+uv run python scripts/evaluate_communication_baselines.py \
+  --config configs/communication/m3_baselines.yaml
+```
+
+The workbench's Communication tab calls the same service. It exposes episode,
+sensor, model, bottleneck, and training controls, then displays the JSON
+metrics, checkpoint path, cost table, equal-cost flag, and trade-off figure.
+This is still a fixed-message baseline suite: send/no-send gating, packet loss,
+receiver-conditioned allocation, quantization, and innovation coding remain
+later hypotheses rather than hidden assumptions.

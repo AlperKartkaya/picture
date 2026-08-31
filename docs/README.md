@@ -35,3 +35,28 @@ uv run python scripts/evaluate_communication.py \
 M2 artifacts are disposable files under `experiments/artifacts/`; the checked-in
 config, evaluator, tests, and book text are the reproducible record. B2 is
 explicitly an oracle upper bound because it reads diagnostic ground truth.
+
+## M3 baseline suite
+
+The Communication tab also runs the next milestone without requiring terminal
+commands. M3 compares B0 no communication, B1 raw observation sharing, B2 a
+sender-local structured track, B3 a frozen full GRU representation, and B4 a
+fixed learned bottleneck. The default B4 width is seven `float32` values, so it
+has the same 28-byte payload as B1. B1/B2 are causal sender-local estimators;
+B3/B4 train receiver fusion heads after freezing the local GRU.
+
+The automation path is:
+
+```bash
+uv run python scripts/evaluate_communication_baselines.py \
+  --config configs/communication/m3_baselines.yaml
+```
+
+The service writes `m3_metrics.json`, `m3_baselines.pt`,
+`tracking_m3_trajectories.npz`, and `m3_communication_tradeoff.png` under
+`experiments/artifacts/`. The JSON includes held-out visibility counts, exact
+message dimensions and bytes, all-step and complementary errors, train/validation
+losses, parameter counts, and an explicit B1/B4 equal-cost flag. The workbench
+shows the same table and figure and preserves the ground-truth-label and frozen
+world-model caveats. M3 is a fixed-message baseline suite; adaptive sending,
+channel loss, and receiver conditioning remain later experiments.

@@ -40,3 +40,37 @@ The command writes `tracking_m2_trajectories.npz`, `m2_metrics.json`, and
 `m2_communication_tradeoff.png`. The workbench Communication tab calls the same
 project-owned evaluation path and displays these artifacts, visibility counts,
 and the complementary-case prediction gap.
+
+## M3 communication baseline suite
+
+M3 replaces the oracle message with sender-local baselines and adds a frozen
+world-model comparison:
+
+```bash
+uv run python scripts/evaluate_communication_baselines.py \
+  --config configs/communication/m3_baselines.yaml
+```
+
+The suite evaluates only after an episode-level train/validation split:
+
+| baseline | transmitted representation | default payload |
+|---|---|---:|
+| B0 | no message; receiver's causal local belief | 0 bytes |
+| B1 | sender's seven raw observation floats | 28 bytes |
+| B2 | sender-local four-float constant-velocity track | 16 bytes |
+| B3 | frozen sender GRU latent (`z_i`) | 256 bytes |
+| B4 | learned fixed bottleneck of seven latent floats | 28 bytes |
+
+B1 and B2 use only the sender's observation history. B3 trains the M1-style
+local GRU first, freezes it, and trains a receiver fusion head. B4 adds one
+learned linear projection before the same kind of fusion head. Both learned
+heads use the receiver's local context plus the sender message; ground-truth
+next target position is an offline supervised label, never a transmitted input.
+
+The default B4 width is seven floats, so B1 and B4 have equal payload cost. The
+command writes `tracking_m3_trajectories.npz`, `m3_metrics.json`,
+`m3_baselines.pt`, and `m3_communication_tradeoff.png`. Metrics report all-step
+and sender-visible/receiver-blind MAE, message count, bytes per message, total
+bytes, split visibility counts, and the exact training configuration. The
+workbench Communication tab invokes this same service and shows the cost table,
+figure, equal-cost flag, checkpoint path, and caveats.

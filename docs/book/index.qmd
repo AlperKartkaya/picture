@@ -4,10 +4,11 @@ This book grows with the repository. It records established concepts, project de
 
 M1 documents a deterministic trajectory collector and a small supervised local
 GRU predictor. M1.5 adds a local developer workbench for running the pipeline,
-inspecting artifacts, and rebuilding this book. M2 now establishes a measurable
-receiver blind spot with no-communication and ideal structured-state baselines;
-no learned communication policy or reinforcement-learning policy has been
-trained yet.
+inspecting artifacts, and rebuilding this book. M2 establishes a measurable
+receiver blind spot with an ideal structured-state upper bound. M3 now compares
+sender-local raw/structured messages with a frozen full representation and an
+equal-cost learned bottleneck; receiver-conditioned sending and reinforcement
+learning remain later milestones.
 
 The compiled deliverables are kept at `docs/book/_book/index.html` and
 `docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf`.
