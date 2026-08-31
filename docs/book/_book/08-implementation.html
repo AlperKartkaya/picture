@@ -146,7 +146,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -214,6 +214,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#m1-trajectory-collector" id="toc-m1-trajectory-collector" class="nav-link" data-scroll-target="#m1-trajectory-collector"><span class="header-section-number">9.5</span> M1 trajectory collector</a></li>
   <li><a href="#m1-predictor-boundary" id="toc-m1-predictor-boundary" class="nav-link" data-scroll-target="#m1-predictor-boundary"><span class="header-section-number">9.6</span> M1 predictor boundary</a></li>
   <li><a href="#m1.5-developer-workbench" id="toc-m1.5-developer-workbench" class="nav-link" data-scroll-target="#m1.5-developer-workbench"><span class="header-section-number">9.7</span> M1.5 developer workbench</a></li>
+  <li><a href="#m2-structured-communication-evaluator" id="toc-m2-structured-communication-evaluator" class="nav-link" data-scroll-target="#m2-structured-communication-evaluator"><span class="header-section-number">9.8</span> M2 structured communication evaluator</a></li>
   </ul>
 </nav>
     </div>
@@ -290,6 +291,15 @@ actions[agent]: [2] float32 in [-1, 1]</code></pre>
 <p>The UI does not own the scientific implementation. Reusable operations live in <code>src/predictive_comm/ui/services.py</code>, which calls <code>collect_tracking_trajectories</code>, <code>train_world_model</code>, <code>LocalPredictiveGRU</code>, and the project visualization functions. Streamlit owns widget rendering, browser transport, reruns, and session interaction. All model parameters remain trainable exactly as in the CLI path; the UI freezes or alters nothing.</p>
 <p>The latest workbench training action writes named trajectory, checkpoint, rollout, and JSON-metrics artifacts under <code>experiments/artifacts/</code>. The JSON records seed, configuration, parameter count, dependency/platform context, loss histories, validation split, and held-out rollout error. Generated experiment artifacts remain ignored by Git; code, configs, tests, notebook entries, and the compiled book are the reproducible repository record.</p>
 <p>The <strong>Docs</strong> surface invokes the pinned Quarto renderer, captures stdout/stderr, and exposes the canonical HTML/PDF paths. Unlike experiment artifacts, the <code>docs/book/_book/</code> output is deliberately visible in version control so the author can inspect compiled documentation without reconstructing the toolchain. This decision is recorded in <a href="../adr/0003-local-developer-workbench.md"><code>docs/adr/0003-local-developer-workbench.md</code></a>.</p>
+</section>
+<section id="m2-structured-communication-evaluator" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="m2-structured-communication-evaluator"><span class="header-section-number">9.8</span> M2 structured communication evaluator</h2>
+<p><code>evaluate_structured_communication</code> in <code>src/predictive_comm/evaluation/communication.py</code> is deliberately independent of PyTorch. It consumes the trajectory contract:</p>
+<pre class="text"><code>observations:       [episodes, time, agents, 7]
+ground_truth_state: [episodes, time, 8]       # diagnostics only
+visibility:         [episodes, time, agents]</code></pre>
+<p>For each transition it computes the next target position from the recorded position and constant velocity. B0 maintains a causal <code>last_known</code> position from the receiver’s own seven-value observation. B2 uses the four diagnostic state values <code>[target_x, target_y, target_velocity_x, target_velocity_y]</code> as an ideal structured message. <code>CommunicationBaselineResult</code> records error, message count, bytes per message, total bytes, and the complementary visibility subset.</p>
+<p>The workbench service <code>run_m2_structured_comparison</code> writes a separate <code>tracking_m2_trajectories.npz</code>, <code>m2_metrics.json</code>, and <code>m2_communication_tradeoff.png</code>, so running M2 cannot silently overwrite the M1 training artifact. The CLI script and UI both call the same evaluator and visualization function. No model parameters are learned in M2; its purpose is to establish the phenomenon that a future communicator must explain.</p>
 
 
 </section>

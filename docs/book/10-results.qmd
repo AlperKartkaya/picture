@@ -15,4 +15,27 @@ The first end-to-end run uses the checked-in `configs/world_model/gru.yaml`, see
 | communication | none |
 | reinforcement learning | none |
 
-The scripts print the losses and write `gru_rollout.png`. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout's final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. M2 adds complementary observations and a no-communication comparison.
+The scripts print the losses and write `gru_rollout.png`. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout's final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. The M2 comparison below adds complementary observations and an explicit communication-cost baseline.
+
+## M2 communication need {#sec-m2-communication-need}
+
+**Result (seed 0, 128 episodes × 32 transitions).** With `sensor_range=0.6`,
+the evaluator recorded 496 sender-visible/receiver-blind transitions. On those
+steps, causal no communication (B0) had target-position MAE **0.3231** while
+ideal structured state sharing (B2) had MAE **0.0000**. B0 sent **0 bytes**;
+B2 sent four `float32` values, **16 bytes per step** (65,536 bytes over the
+4,096 evaluated transitions).
+
+| baseline | sender-only steps | sender-only MAE | all-step MAE | bytes / step |
+|---|---:|---:|---:|---:|
+| B0 no communication | 496 | 0.3231 | 0.2513 | 0 |
+| B2 ideal structured state | 496 | 0.0000 | 0.0000 | 16 |
+
+![M2 prediction quality versus measured payload cost](figures/m2-communication-tradeoff.png){#fig-m2-tradeoff}
+
+This is evidence that the controlled task contains information useful to the
+receiver, not evidence that a learned latent message is superior. B2 reads
+diagnostic ground truth and therefore supplies an upper bound. The next fair
+comparison should derive a structured message from the sender's local sensor,
+then compare it with a learned message at equal measured cost. The generated
+JSON artifact records the full visibility counts and baseline fields.

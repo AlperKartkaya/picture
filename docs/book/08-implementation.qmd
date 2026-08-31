@@ -96,3 +96,29 @@ and exposes the canonical HTML/PDF paths. Unlike experiment artifacts, the
 author can inspect compiled documentation without reconstructing the toolchain.
 This decision is recorded in
 [`docs/adr/0003-local-developer-workbench.md`](../adr/0003-local-developer-workbench.md).
+
+## M2 structured communication evaluator
+
+`evaluate_structured_communication` in
+`src/predictive_comm/evaluation/communication.py` is deliberately independent
+of PyTorch. It consumes the trajectory contract:
+
+```text
+observations:       [episodes, time, agents, 7]
+ground_truth_state: [episodes, time, 8]       # diagnostics only
+visibility:         [episodes, time, agents]
+```
+
+For each transition it computes the next target position from the recorded
+position and constant velocity. B0 maintains a causal `last_known` position
+from the receiver's own seven-value observation. B2 uses the four diagnostic
+state values `[target_x, target_y, target_velocity_x, target_velocity_y]` as an
+ideal structured message. `CommunicationBaselineResult` records error, message
+count, bytes per message, total bytes, and the complementary visibility subset.
+
+The workbench service `run_m2_structured_comparison` writes a separate
+`tracking_m2_trajectories.npz`, `m2_metrics.json`, and
+`m2_communication_tradeoff.png`, so running M2 cannot silently overwrite the
+M1 training artifact. The CLI script and UI both call the same evaluator and
+visualization function. No model parameters are learned in M2; its purpose is
+to establish the phenomenon that a future communicator must explain.

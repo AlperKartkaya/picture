@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Predictive Communication Between Distributed World Models",
     "section": "",
-    "text": "1 A living textbook for predictive communication\nThis book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.\nM1 now documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. No communication policy or reinforcement-learning policy has been trained yet; M2 will first establish that communication is needed and measurable.\nThe compiled deliverables are kept at docs/book/_book/index.html and docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf. They are freshly regenerated whenever the book source changes.",
+    "text": "1 A living textbook for predictive communication\nThis book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.\nM1 documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. M2 now establishes a measurable receiver blind spot with no-communication and ideal structured-state baselines; no learned communication policy or reinforcement-learning policy has been trained yet.\nThe compiled deliverables are kept at docs/book/_book/index.html and docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf. They are freshly regenerated whenever the book source changes.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>A living textbook for predictive communication</span>"
     ]
@@ -112,11 +112,21 @@
   {
     "objectID": "05-communication.html",
     "href": "05-communication.html",
-    "title": "6  Communication (planned)",
+    "title": "6  Communication: start with the information gap",
     "section": "",
-    "text": "A communication representation \\(m_{i\\rightarrow j}\\) need not be a compressed copy of the sender’s state. It could be an innovation, selected tokens, structured tracks, uncertainty, or a receiver-conditioned summary. Baselines B0–B3 precede any learned message policy.",
+    "text": "6.1 M2 project decision: demonstrate need before learning a message\nA communication representation \\(m_{i\\rightarrow j}\\) need not be a compressed copy of the sender’s state. It could be an innovation, selected tokens, structured tracks, uncertainty, or a receiver-conditioned summary. Baselines B0–B3 precede any learned message policy.\nProject decision. M2 uses the deterministic tracking fixture with a narrow sensor_range of 0.6. The resulting trajectories contain steps where agent 0 can see the target while agent 1 cannot. This is the smallest controlled setting in which communication can answer a real question rather than merely adding a network between two already-complete observations.\nThe receiver predicts the target position one step ahead. The two first baselines are:\nB2 is intentionally an oracle upper bound: the evaluator reads the diagnostic ground-truth state recorded alongside trajectories to form the structured message. It is not a deployable sensor path, and it is not a learned communicator. The boundary lets us establish whether the receiver’s blind spot is measurable before spending complexity on sender-side inference, quantization, or end-to-end learning.\nThe evaluator reports both all-step error and the complementary subset (sender visible and receiver blind). The latter is the focused evidence for the claim that the sender possesses information the receiver lacks. It also reports actual payload bytes, total messages, and visibility counts; vector dimension is not used as a proxy for link cost without stating the byte representation.\nThe reproducible command is:\nThe Communication tab of uv run predictive-comm-ui calls the same project-owned evaluator and displays the JSON metrics plus a prediction/cost figure. M2 does not yet make a claim about learned communication superiority; M3 will introduce a realistic sender-side message and preserve these baselines.",
     "crumbs": [
-      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Communication (planned)</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Communication: start with the information gap</span>"
+    ]
+  },
+  {
+    "objectID": "05-communication.html#m2-project-decision-demonstrate-need-before-learning-a-message",
+    "href": "05-communication.html#m2-project-decision-demonstrate-need-before-learning-a-message",
+    "title": "6  Communication: start with the information gap",
+    "section": "",
+    "text": "baseline\nreceiver estimate\npayload\n\n\n\n\nB0 no communication\nkeep the last target position seen locally; assume it is stationary\n0 bytes\n\n\nB2 ideal structured state\nreceive target position and velocity, then advance by \\(\\Delta t\\)\n16 bytes/step\n\n\n\n\n\n\nuv run python scripts/evaluate_communication.py \\\n  --config configs/communication/m2_structured.yaml",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Communication: start with the information gap</span>"
     ]
   },
   {
@@ -220,6 +230,16 @@
     ]
   },
   {
+    "objectID": "08-implementation.html#m2-structured-communication-evaluator",
+    "href": "08-implementation.html#m2-structured-communication-evaluator",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.8 M2 structured communication evaluator",
+    "text": "9.8 M2 structured communication evaluator\nevaluate_structured_communication in src/predictive_comm/evaluation/communication.py is deliberately independent of PyTorch. It consumes the trajectory contract:\nobservations:       [episodes, time, agents, 7]\nground_truth_state: [episodes, time, 8]       # diagnostics only\nvisibility:         [episodes, time, agents]\nFor each transition it computes the next target position from the recorded position and constant velocity. B0 maintains a causal last_known position from the receiver’s own seven-value observation. B2 uses the four diagnostic state values [target_x, target_y, target_velocity_x, target_velocity_y] as an ideal structured message. CommunicationBaselineResult records error, message count, bytes per message, total bytes, and the complementary visibility subset.\nThe workbench service run_m2_structured_comparison writes a separate tracking_m2_trajectories.npz, m2_metrics.json, and m2_communication_tradeoff.png, so running M2 cannot silently overwrite the M1 training artifact. The CLI script and UI both call the same evaluator and visualization function. No model parameters are learned in M2; its purpose is to establish the phenomenon that a future communicator must explain.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
     "objectID": "09-interpretability.html",
     "href": "09-interpretability.html",
     "title": "10  Interpreting messages (planned)",
@@ -234,7 +254,7 @@
     "href": "10-results.html",
     "title": "11  Results",
     "section": "",
-    "text": "11.1 M1 CPU smoke run\nThe first end-to-end run uses the checked-in configs/world_model/gru.yaml, seed 0, 16 scripted episodes, 32 transitions per episode, a 75/25 episode split, and 20 Adam epochs on CPU. It is a pipeline smoke result, not a tuned benchmark:\nThe scripts print the losses and write gru_rollout.png. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout’s final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. M2 adds complementary observations and a no-communication comparison.",
+    "text": "11.1 M1 CPU smoke run\nThe first end-to-end run uses the checked-in configs/world_model/gru.yaml, seed 0, 16 scripted episodes, 32 transitions per episode, a 75/25 episode split, and 20 Adam epochs on CPU. It is a pipeline smoke result, not a tuned benchmark:\nThe scripts print the losses and write gru_rollout.png. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout’s final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. The M2 comparison below adds complementary observations and an explicit communication-cost baseline.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Results</span>"
     ]
@@ -245,6 +265,16 @@
     "title": "11  Results",
     "section": "",
     "text": "quantity\nvalue\n\n\n\n\ntrain loss, epoch 1\n0.268926\n\n\ntrain loss, epoch 20\n0.090047\n\n\nvalidation loss, epoch 20\n0.088521\n\n\nmodel parameters\n19,911\n\n\nheld-out agent 0 position rollout MAE, step 1\n0.410\n\n\nheld-out agent 0 position rollout MAE, step 32\n0.191\n\n\ncommunication\nnone\n\n\nreinforcement learning\nnone",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Results</span>"
+    ]
+  },
+  {
+    "objectID": "10-results.html#sec-m2-communication-need",
+    "href": "10-results.html#sec-m2-communication-need",
+    "title": "11  Results",
+    "section": "11.2 M2 communication need",
+    "text": "11.2 M2 communication need\nResult (seed 0, 128 episodes × 32 transitions). With sensor_range=0.6, the evaluator recorded 496 sender-visible/receiver-blind transitions. On those steps, causal no communication (B0) had target-position MAE 0.3231 while ideal structured state sharing (B2) had MAE 0.0000. B0 sent 0 bytes; B2 sent four float32 values, 16 bytes per step (65,536 bytes over the 4,096 evaluated transitions).\n\n\n\n\n\n\n\n\n\n\nbaseline\nsender-only steps\nsender-only MAE\nall-step MAE\nbytes / step\n\n\n\n\nB0 no communication\n496\n0.3231\n0.2513\n0\n\n\nB2 ideal structured state\n496\n0.0000\n0.0000\n16\n\n\n\n\n\n\n\n\n\nFigure 11.1: M2 prediction quality versus measured payload cost\n\n\n\nThis is evidence that the controlled task contains information useful to the receiver, not evidence that a learned latent message is superior. B2 reads diagnostic ground truth and therefore supplies an upper bound. The next fair comparison should derive a structured message from the sender’s local sensor, then compare it with a learned message at equal measured cost. The generated JSON artifact records the full visibility counts and baseline fields.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Results</span>"
     ]

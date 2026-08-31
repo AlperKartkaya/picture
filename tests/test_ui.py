@@ -8,4 +8,12 @@ def test_workbench_renders_without_exceptions() -> None:
     result = AppTest.from_file(str(app_path)).run(timeout=30)
 
     assert not result.exception
-    assert len(result.tabs) == 5
+    assert len(result.tabs) == 6
+    assert [tab.label for tab in result.tabs] == [
+        "Dashboard",
+        "Simulation",
+        "Data & model",
+        "Communication",
+        "Pipeline",
+        "Docs",
+    ]

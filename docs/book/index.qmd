@@ -2,7 +2,12 @@
 
 This book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.
 
-M1 now documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. No communication policy or reinforcement-learning policy has been trained yet; M2 will first establish that communication is needed and measurable.
+M1 documents a deterministic trajectory collector and a small supervised local
+GRU predictor. M1.5 adds a local developer workbench for running the pipeline,
+inspecting artifacts, and rebuilding this book. M2 now establishes a measurable
+receiver blind spot with no-communication and ideal structured-state baselines;
+no learned communication policy or reinforcement-learning policy has been
+trained yet.
 
 The compiled deliverables are kept at `docs/book/_book/index.html` and
 `docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf`.

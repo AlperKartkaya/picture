@@ -13,7 +13,9 @@ from predictive_comm.ui.services import (
     WorkbenchPaths,
     build_documentation,
     generate_trajectories,
+    load_m2_metrics,
     load_metrics,
+    run_m2_structured_comparison,
     run_simulator_smoke,
     train_m1,
 )
@@ -36,11 +38,16 @@ def main() -> None:
         "living book without assembling terminal commands."
     )
     st.info(
-        "M1 currently contains local prediction only. Communication controls are "
-        "deliberately absent until M2 establishes a measurable communication need."
+        "M2 now compares causal no-communication with an ideal structured-state "
+        "upper bound. Learned communication remains deliberately out of scope."
     )
 
-    tabs = st.tabs(["Dashboard", "Simulation", "Data & model", "Pipeline", "Docs"])
+    m2_defaults = _load_config(
+        paths.root / "configs" / "communication" / "m2_structured.yaml"
+    )
+    tabs = st.tabs(
+        ["Dashboard", "Simulation", "Data & model", "Communication", "Pipeline", "Docs"]
+    )
     with tabs[0]:
         _render_dashboard(paths)
     with tabs[1]:
@@ -48,8 +55,10 @@ def main() -> None:
     with tabs[2]:
         _render_data_and_model(paths, defaults)
     with tabs[3]:
-        _render_pipeline()
+        _render_communication(paths, m2_defaults)
     with tabs[4]:
+        _render_pipeline()
+    with tabs[5]:
         _render_docs(paths)
 
 
@@ -64,7 +73,7 @@ def _render_dashboard(paths: WorkbenchPaths) -> None:
             st.error(f"Simulator smoke test failed with exit code {smoke.returncode}.")
         with st.expander("Smoke-test output"):
             st.code((smoke.stdout + "\n" + smoke.stderr).strip())
-    columns = st.columns(4)
+    columns = st.columns(5)
     columns[0].metric(
         "Trajectories", "ready" if paths.trajectory_path.exists() else "not generated"
     )
@@ -76,6 +85,10 @@ def _render_dashboard(paths: WorkbenchPaths) -> None:
         "ready" if paths.rollout_plot_path.exists() else "not available",
     )
     columns[3].metric("Book outputs", "ready" if _docs_ready(paths) else "needs render")
+    columns[4].metric(
+        "M2 comparison",
+        "ready" if paths.m2_metrics_path.exists() else "not evaluated",
+    )
 
     metrics = load_metrics(paths)
     if metrics is None:
@@ -104,6 +117,31 @@ def _render_dashboard(paths: WorkbenchPaths) -> None:
         st.image(
             str(paths.rollout_plot_path), caption="Held-out autoregressive rollout"
         )
+    m2_metrics = load_m2_metrics(paths)
+    if m2_metrics is not None:
+        structured = next(
+            baseline
+            for baseline in m2_metrics["baselines"]
+            if baseline["name"] == "B2 ideal structured state"
+        )
+        no_comm = next(
+            baseline
+            for baseline in m2_metrics["baselines"]
+            if baseline["name"] == "B0 no communication"
+        )
+        st.subheader("Latest M2 comparison")
+        m2_columns = st.columns(3)
+        m2_columns[0].metric(
+            "Sender-only steps", f"{m2_metrics['visibility']['sender_only_steps']:,}"
+        )
+        m2_columns[1].metric(
+            "B0 complementary MAE", f"{no_comm['complementary_position_mae']:.4f}"
+        )
+        m2_columns[2].metric(
+            "B2 complementary MAE", f"{structured['complementary_position_mae']:.4f}"
+        )
+        if paths.m2_plot_path.exists():
+            st.image(str(paths.m2_plot_path), caption="M2 measured trade-off")
 
 
 def _render_simulation(paths: WorkbenchPaths) -> None:
@@ -226,6 +264,97 @@ def _render_data_and_model(paths: WorkbenchPaths, defaults: dict[str, Any]) -> N
     )
 
 
+def _render_communication(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None:
+    """Render the M2 communication-need experiment controls and evidence."""
+    st.subheader("M2: establish a communication need")
+    st.write(
+        "The receiver predicts the target's next position. B0 keeps its last "
+        "locally observed position; B2 sends an ideal four-float structured track."
+    )
+    st.caption(
+        "B2 reads diagnostic ground truth to form an explicit upper bound. It is "
+        "not a deployable sensor path or a learned message policy."
+    )
+    data_defaults = defaults.get("data", {})
+    environment_defaults = defaults.get("environment", {})
+    communication_defaults = defaults.get("communication", {})
+    with st.form("m2-comparison-form", border=True):
+        episodes = st.number_input(
+            "Episodes",
+            min_value=2,
+            max_value=10_000,
+            value=int(data_defaults.get("episodes", 128)),
+        )
+        horizon = st.number_input(
+            "Transitions per episode",
+            min_value=1,
+            max_value=10_000,
+            value=int(data_defaults.get("horizon", 32)),
+        )
+        seed = st.number_input("Seed", min_value=0, value=int(defaults.get("seed", 0)))
+        sensor_range = st.number_input(
+            "Sensor range",
+            min_value=0.05,
+            max_value=3.0,
+            value=float(environment_defaults.get("sensor_range", 0.6)),
+            step=0.05,
+            format="%.2f",
+        )
+        submitted = st.form_submit_button("Run M2 comparison", type="primary")
+    if submitted:
+        with st.spinner("Collecting complementary visibility trajectories"):
+            summary = run_m2_structured_comparison(
+                paths,
+                episodes=int(episodes),
+                horizon=int(horizon),
+                seed=int(seed),
+                sensor_range=float(sensor_range),
+                sender_index=int(communication_defaults.get("sender_index", 0)),
+                receiver_index=int(communication_defaults.get("receiver_index", 1)),
+                dt=float(environment_defaults.get("dt", 0.1)),
+                world_limit=float(environment_defaults.get("world_limit", 2.0)),
+                float_bytes=int(communication_defaults.get("float_bytes", 4)),
+            )
+        st.success(
+            f"Saved M2 metrics and trade-off figure to `{summary.metrics_path.parent}`."
+        )
+
+    metrics = load_m2_metrics(paths)
+    if metrics is None:
+        st.warning("Run the comparison to create the M2 evidence artifacts.")
+        return
+    baselines = metrics["baselines"]
+    st.dataframe(
+        [
+            {
+                "baseline": baseline["name"],
+                "bytes / step": baseline["bytes_per_evaluated_step"],
+                "total bytes": baseline["total_bytes"],
+                "all-step MAE": baseline["position_mae"],
+                "sender-only MAE": baseline["complementary_position_mae"],
+                "sender-only steps": baseline["complementary_steps"],
+            }
+            for baseline in baselines
+        ],
+        hide_index=True,
+    )
+    visibility = metrics["visibility"]
+    st.caption(
+        f"Sender-visible steps: {visibility['sender_visible_steps']:,} · "
+        f"receiver-blind steps: {visibility['receiver_blind_steps']:,} · "
+        f"sender-only steps: {visibility['sender_only_steps']:,}"
+    )
+    if paths.m2_plot_path.exists():
+        st.image(str(paths.m2_plot_path), caption="M2 prediction quality vs payload")
+    st.info(
+        metrics.get(
+            "baseline_caveat",
+            "B2 reads diagnostic ground truth and is an ideal structured-state "
+            "upper bound, not a deployable sensor or learned communicator.",
+        )
+    )
+
+
 def _render_pipeline() -> None:
     st.subheader("Current pipeline")
     st.graphviz_chart(
@@ -237,15 +366,16 @@ def _render_pipeline() -> None:
           data [label="scripted trajectories\n[E,T,A,F]"];
           model [label="MLP + per-agent GRU"];
           rollout [label="next-observation\nrollout + plot"];
-          future [label="M2 communication\nnot implemented", style="rounded,dashed"];
-          world -> data -> model -> rollout -> future;
+          communication [label="M2 structured\ncomparison"];
+          future [label="M3 learned\ncommunication", style="rounded,dashed"];
+          world -> data -> model -> rollout -> communication -> future;
         }
         """,
         width="stretch",
     )
     st.markdown(
-        "The workbench intentionally shows the boundary: M1 predicts locally; "
-        "M2 will add receiver context and communication-cost accounting."
+        "M1 predicts locally. M2 now measures the receiver's blind spots and the "
+        "payload cost of an ideal structured message; M3 will add learned messages."
     )
 
 
@@ -298,7 +428,10 @@ def _load_trajectories(paths: WorkbenchPaths) -> TrajectoryBatch | None:
 
 
 def _load_defaults(root: Path) -> dict[str, Any]:
-    config_path = root / "configs" / "world_model" / "gru.yaml"
+    return _load_config(root / "configs" / "world_model" / "gru.yaml")
+
+
+def _load_config(config_path: Path) -> dict[str, Any]:
     try:
         return yaml.safe_load(config_path.read_text()) or {}
     except (OSError, yaml.YAMLError):

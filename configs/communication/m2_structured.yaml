@@ -1,0 +1,18 @@
+# M2 establishes that a receiver can benefit from information its local sensor lacks.
+# The narrow range creates complementary visibility while keeping the toy fixture
+# deterministic and CPU-friendly.
+environment:
+  name: cooperative_tracking_v0
+  max_cycles: 32
+  sensor_range: 0.6
+  dt: 0.1
+  world_limit: 2.0
+seed: 0
+data:
+  episodes: 128
+  horizon: 32
+  output: experiments/artifacts/tracking_m2_trajectories.npz
+communication:
+  sender_index: 0
+  receiver_index: 1
+  float_bytes: 4

@@ -6,7 +6,7 @@ This repository is an open-source research/engineering testbed for cooperative t
 
 ## Current status
 
-**M1.5 complete locally.** The repository contains a deterministic two-agent contract fixture, a thin adapter for the maintained MPE2 multi-agent simulator, a scripted trajectory collector, a small supervised recurrent predictor, and a local developer workbench. Communication and reinforcement learning are intentionally still out of scope.
+**M2 complete locally.** The repository contains a deterministic two-agent contract fixture, a thin adapter for the maintained MPE2 multi-agent simulator, a scripted trajectory collector, a small supervised recurrent predictor, and a local developer workbench. M2 now demonstrates a receiver blind spot with an explicit no-communication versus ideal structured-state comparison. Learned communication and reinforcement learning remain intentionally out of scope.
 
 ```text
                          moving target
@@ -24,8 +24,10 @@ This repository is an open-source research/engineering testbed for cooperative t
                    └───────┬───────────┘
                            ▼
                  future-state prediction
-                           ▼
-                 (communication is M2+)
+                           │
+                 M2 structured comparison
+                           │
+                 (learned communication is M3+)
 ```
 
 The intended experimental curve is receiver prediction quality against **measured communication cost**, with no communication, structured state, full representation, and learned messages compared fairly.
@@ -49,6 +51,7 @@ uv run pytest
 uv run python scripts/smoke_test.py
 uv run python scripts/generate_data.py --config configs/tracking.yaml
 uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml
+uv run python scripts/evaluate_communication.py --config configs/communication/m2_structured.yaml
 uvx --from quarto-cli==1.10.18 quarto render docs/book
 ```
 
@@ -77,10 +80,13 @@ directory is the freshly rendered deliverable.
 - `src/predictive_comm/world_models/gru.py` — local, per-agent GRU predictor (M1).
 - `src/predictive_comm/training.py` — deterministic teacher-forced training/validation loop.
 - `src/predictive_comm/visualization.py` — actual-vs-autoregressive rollout figure.
+- `src/predictive_comm/evaluation/communication.py` — causal B0 and ideal structured B2 comparison (M2).
 - `src/predictive_comm/ui/` — Streamlit workbench and project-owned UI services.
 - `tests/` — shape, determinism, episode, external-adapter, data, model, and API tests.
 - `configs/` — documented environment and world-model parameters.
+- `configs/communication/m2_structured.yaml` — narrow-range M2 visibility and cost settings.
 - `docs/book/` — living textbook source (Quarto; HTML and PDF targets).
+- `docs/book/figures/` — small checked-in figures used by the rendered book.
 - `docs/book/_book/` — checked-in, freshly rendered HTML/PDF book outputs.
 - `docs/research/` — non-exhaustive literature starting list and lab notebook.
 - `docs/adr/` — consequential design decisions.
@@ -95,4 +101,7 @@ directory is the freshly rendered deliverable.
 
 See [`AGENTS.md`](AGENTS.md) for the project constitution and milestone definitions.
 
-M1's model is a learning instrument, not evidence that communication is useful yet; that question starts in M2.
+M2's structured baseline is an evidence-producing comparison, not a learned
+communication result: B2 reads diagnostic ground truth to provide an ideal
+upper bound. The next question is whether realistic sender-side or learned
+messages approach that improvement at a measured cost.

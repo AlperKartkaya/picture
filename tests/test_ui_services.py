@@ -5,7 +5,9 @@ import numpy as np
 from predictive_comm.ui.services import (
     WorkbenchPaths,
     generate_trajectories,
+    load_m2_metrics,
     load_metrics,
+    run_m2_structured_comparison,
     run_simulator_smoke,
     train_m1,
 )
@@ -50,3 +52,23 @@ def test_workbench_runs_the_ci_simulator_smoke_command() -> None:
 
     assert result.succeeded
     assert "simulator smoke tests passed" in result.stdout
+
+
+def test_workbench_persists_m2_comparison_artifacts(tmp_path) -> None:
+    paths = WorkbenchPaths(tmp_path)
+
+    summary = run_m2_structured_comparison(
+        paths,
+        episodes=8,
+        horizon=12,
+        seed=2,
+        sensor_range=0.6,
+    )
+
+    assert summary.trajectory_path.exists()
+    assert summary.metrics_path.exists()
+    assert summary.plot_path.exists()
+    metrics = load_m2_metrics(paths)
+    assert metrics is not None
+    assert metrics["visibility"]["sender_only_steps"] > 0
+    assert metrics["baselines"][1]["complementary_position_mae"] == 0.0

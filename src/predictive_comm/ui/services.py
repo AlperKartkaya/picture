@@ -16,6 +16,10 @@ import numpy as np
 import torch
 
 from predictive_comm.data import TrajectoryBatch, collect_tracking_trajectories
+from predictive_comm.evaluation import (
+    CommunicationComparison,
+    evaluate_structured_communication,
+)
 from predictive_comm.training import TrainingResult, set_seed, train_world_model
 from predictive_comm.world_models import LocalPredictiveGRU
 
@@ -47,6 +51,18 @@ class WorkbenchPaths:
         return self.artifact_dir / "gru_rollout.png"
 
     @property
+    def m2_trajectory_path(self) -> Path:
+        return self.artifact_dir / "tracking_m2_trajectories.npz"
+
+    @property
+    def m2_metrics_path(self) -> Path:
+        return self.artifact_dir / "m2_metrics.json"
+
+    @property
+    def m2_plot_path(self) -> Path:
+        return self.artifact_dir / "m2_communication_tradeoff.png"
+
+    @property
     def docs_html_path(self) -> Path:
         return self.root / "docs" / "book" / "_book" / "index.html"
 
@@ -72,6 +88,16 @@ class TrainingSummary:
     rollout_episode: int
     position_mae_first: float
     position_mae_last: float
+
+
+@dataclass(frozen=True)
+class M2RunSummary:
+    """Artifacts produced by one M2 structured-baseline comparison."""
+
+    comparison: CommunicationComparison
+    trajectory_path: Path
+    metrics_path: Path
+    plot_path: Path
 
 
 @dataclass(frozen=True)
@@ -229,6 +255,78 @@ def load_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
     if not paths.metrics_path.exists():
         return None
     return json.loads(paths.metrics_path.read_text())
+
+
+def load_m2_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
+    """Load the latest M2 comparison artifact, if one exists."""
+    if not paths.m2_metrics_path.exists():
+        return None
+    return json.loads(paths.m2_metrics_path.read_text())
+
+
+def run_m2_structured_comparison(
+    paths: WorkbenchPaths,
+    *,
+    episodes: int,
+    horizon: int,
+    seed: int,
+    sensor_range: float,
+    sender_index: int = 0,
+    receiver_index: int = 1,
+    dt: float = 0.1,
+    world_limit: float = 2.0,
+    float_bytes: int = 4,
+    config_path: str = "configs/communication/m2_structured.yaml",
+) -> M2RunSummary:
+    """Collect a narrow-range dataset and persist the M2 comparison artifacts."""
+    from predictive_comm.visualization import communication_tradeoff_figure
+
+    trajectories = collect_tracking_trajectories(
+        episodes=episodes,
+        horizon=horizon,
+        seed=seed,
+        environment={
+            "sensor_range": sensor_range,
+            "dt": dt,
+            "world_limit": world_limit,
+        },
+    )
+    comparison = evaluate_structured_communication(
+        trajectories,
+        sender_index=sender_index,
+        receiver_index=receiver_index,
+        dt=dt,
+        float_bytes=float_bytes,
+    )
+    paths.artifact_dir.mkdir(parents=True, exist_ok=True)
+    trajectories.save(paths.m2_trajectory_path)
+    metrics = comparison.to_dict()
+    metrics.update(
+        {
+            "run_at_utc": datetime.now(UTC).isoformat(),
+            "git_commit": _git_commit(paths.root),
+            "platform": platform.platform(),
+            "torch_version": torch.__version__,
+            "seed": seed,
+            "episodes": trajectories.num_episodes,
+            "horizon": trajectories.horizon,
+            "sensor_range": sensor_range,
+            "config": config_path,
+            "trajectory_path": str(paths.m2_trajectory_path),
+            "baseline_caveat": (
+                "B2 reads diagnostic ground truth and is an ideal structured-state "
+                "upper bound, not a deployable sensor or learned communicator."
+            ),
+        }
+    )
+    paths.m2_metrics_path.write_text(json.dumps(metrics, indent=2) + "\n")
+    communication_tradeoff_figure(comparison, paths.m2_plot_path)
+    return M2RunSummary(
+        comparison=comparison,
+        trajectory_path=paths.m2_trajectory_path,
+        metrics_path=paths.m2_metrics_path,
+        plot_path=paths.m2_plot_path,
+    )
 
 
 def run_simulator_smoke(paths: WorkbenchPaths, *, timeout: int = 60) -> CommandResult:

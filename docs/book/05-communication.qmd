@@ -1,3 +1,47 @@
-# Communication (planned)
+# Communication: start with the information gap
 
-A communication representation $m_{i\rightarrow j}$ need not be a compressed copy of the sender's state. It could be an innovation, selected tokens, structured tracks, uncertainty, or a receiver-conditioned summary. Baselines B0–B3 precede any learned message policy.
+A communication representation $m_{i\rightarrow j}$ need not be a compressed
+copy of the sender's state. It could be an innovation, selected tokens,
+structured tracks, uncertainty, or a receiver-conditioned summary. Baselines
+B0–B3 precede any learned message policy.
+
+## M2 project decision: demonstrate need before learning a message
+
+**Project decision.** M2 uses the deterministic tracking fixture with a narrow
+`sensor_range` of `0.6`. The resulting trajectories contain steps where agent 0
+can see the target while agent 1 cannot. This is the smallest controlled setting
+in which communication can answer a real question rather than merely adding a
+network between two already-complete observations.
+
+The receiver predicts the target position one step ahead. The two first
+baselines are:
+
+| baseline | receiver estimate | payload |
+|---|---|---:|
+| **B0 no communication** | keep the last target position seen locally; assume it is stationary | 0 bytes |
+| **B2 ideal structured state** | receive target position and velocity, then advance by $\Delta t$ | 16 bytes/step |
+
+B2 is intentionally an **oracle upper bound**: the evaluator reads the
+diagnostic ground-truth state recorded alongside trajectories to form the
+structured message. It is not a deployable sensor path, and it is not a learned
+communicator. The boundary lets us establish whether the receiver's blind spot
+is measurable before spending complexity on sender-side inference, quantization,
+or end-to-end learning.
+
+The evaluator reports both all-step error and the complementary subset
+(`sender visible and receiver blind`). The latter is the focused evidence for the
+claim that the sender possesses information the receiver lacks. It also reports
+actual payload bytes, total messages, and visibility counts; vector dimension is
+not used as a proxy for link cost without stating the byte representation.
+
+The reproducible command is:
+
+```bash
+uv run python scripts/evaluate_communication.py \
+  --config configs/communication/m2_structured.yaml
+```
+
+The Communication tab of `uv run predictive-comm-ui` calls the same
+project-owned evaluator and displays the JSON metrics plus a prediction/cost
+figure. M2 does not yet make a claim about learned communication superiority;
+M3 will introduce a realistic sender-side message and preserve these baselines.

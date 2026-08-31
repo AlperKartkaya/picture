@@ -12,6 +12,8 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
+from predictive_comm.evaluation import CommunicationComparison
+
 
 def plot_rollout(
     *,
@@ -101,3 +103,38 @@ def tracking_scene_figure(
     axis.axis("equal")
     axis.legend(frameon=False)
     return figure
+
+
+def communication_tradeoff_figure(
+    comparison: CommunicationComparison,
+    output_path: str | Path,
+) -> Path:
+    """Plot M2 prediction quality against measured payload cost."""
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    baselines = comparison.baselines
+    names = [baseline.name for baseline in baselines]
+    labels = [name.removeprefix("B0 ").removeprefix("B2 ") for name in names]
+    costs = [baseline.bytes_per_evaluated_step for baseline in baselines]
+    complementary_mae = [baseline.complementary_position_mae for baseline in baselines]
+    overall_mae = [baseline.position_mae for baseline in baselines]
+
+    figure, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
+    axes[0].scatter(costs, complementary_mae, s=90, color=["#2f6f9f", "#c45a32"])
+    for x_value, y_value, label in zip(costs, complementary_mae, labels, strict=True):
+        axes[0].annotate(
+            label, (x_value, y_value), xytext=(6, 6), textcoords="offset points"
+        )
+    axes[0].set_title("Sender-visible / receiver-blind steps")
+    axes[0].set_xlabel("Payload bytes per evaluated step")
+    axes[0].set_ylabel("Target position MAE")
+    axes[0].set_xlim(left=-1)
+
+    axes[1].bar(labels, overall_mae, color=["#2f6f9f", "#c45a32"])
+    axes[1].set_title("All evaluated steps")
+    axes[1].set_ylabel("Target position MAE")
+    axes[1].tick_params(axis="x", rotation=15)
+    figure.suptitle("M2: communication need before learned messages")
+    figure.savefig(output, dpi=140)
+    plt.close(figure)
+    return output

@@ -146,7 +146,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -208,6 +208,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#sec-m1-smoke" id="toc-sec-m1-smoke" class="nav-link active" data-scroll-target="#sec-m1-smoke"><span class="header-section-number">11.1</span> M1 CPU smoke run</a></li>
+  <li><a href="#sec-m2-communication-need" id="toc-sec-m2-communication-need" class="nav-link" data-scroll-target="#sec-m2-communication-need"><span class="header-section-number">11.2</span> M2 communication need</a></li>
   </ul>
 </nav>
     </div>
@@ -278,7 +279,56 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The scripts print the losses and write <code>gru_rollout.png</code>. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout’s final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. M2 adds complementary observations and a no-communication comparison.</p>
+<p>The scripts print the losses and write <code>gru_rollout.png</code>. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout’s final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. The M2 comparison below adds complementary observations and an explicit communication-cost baseline.</p>
+</section>
+<section id="sec-m2-communication-need" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="sec-m2-communication-need"><span class="header-section-number">11.2</span> M2 communication need</h2>
+<p><strong>Result (seed 0, 128 episodes × 32 transitions).</strong> With <code>sensor_range=0.6</code>, the evaluator recorded 496 sender-visible/receiver-blind transitions. On those steps, causal no communication (B0) had target-position MAE <strong>0.3231</strong> while ideal structured state sharing (B2) had MAE <strong>0.0000</strong>. B0 sent <strong>0 bytes</strong>; B2 sent four <code>float32</code> values, <strong>16 bytes per step</strong> (65,536 bytes over the 4,096 evaluated transitions).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>baseline</th>
+<th style="text-align: right;">sender-only steps</th>
+<th style="text-align: right;">sender-only MAE</th>
+<th style="text-align: right;">all-step MAE</th>
+<th style="text-align: right;">bytes / step</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B0 no communication</td>
+<td style="text-align: right;">496</td>
+<td style="text-align: right;">0.3231</td>
+<td style="text-align: right;">0.2513</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>B2 ideal structured state</td>
+<td style="text-align: right;">496</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">0.0000</td>
+<td style="text-align: right;">16</td>
+</tr>
+</tbody>
+</table>
+<div id="fig-m2-tradeoff" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-m2-tradeoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/m2-communication-tradeoff.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-m2-tradeoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.1: M2 prediction quality versus measured payload cost
+</figcaption>
+</figure>
+</div>
+<p>This is evidence that the controlled task contains information useful to the receiver, not evidence that a learned latent message is superior. B2 reads diagnostic ground truth and therefore supplies an upper bound. The next fair comparison should derive a structured message from the sender’s local sensor, then compare it with a learned message at equal measured cost. The generated JSON artifact records the full visibility counts and baseline fields.</p>
 
 
 </section>
