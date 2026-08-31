@@ -175,3 +175,47 @@ The fixed bottleneck is intentionally a single linear projection. It is not
 called a JEPA, vector-quantizer, entropy coder, or receiver-conditioned policy:
 those names would imply objectives or channel behavior that M3 does not yet
 implement.
+
+## M4 receiver-conditioned implementation boundary
+
+`evaluate_m4_learned_communication` in
+`src/predictive_comm/evaluation/m4_learned.py` reuses the complete M3 evaluator
+before adding B5 and B6. This keeps the baseline comparison additive: a change
+to the learned message cannot silently change the no-communication, raw,
+structured, full-latent, or fixed-bottleneck rows.
+
+The B6 tensor path is:
+
+```text
+TrajectoryBatch
+  observations [E,T,A,7], actions [E,T,A,2]
+       ↓ frozen LocalPredictiveGRU
+sender latent z_i [E,T,64]
+receiver context [E,T,9]
+       ↓ ReceiverConditionedMessageModel
+message m_i→j [E,T,7]
+       ↓ receiver prediction head
+next target position [E,T,2]
+```
+
+`ReceiverConditionedMessageModel` owns two small project-specific MLPs. Its
+message projection maps `[64 + 9]` to `[64]` to `[7]`; its prediction head maps
+`[9 + 7]` to `[64]` to `[2]`. PyTorch owns the linear layers, ReLU, Adam, and
+autograd. The training labels are diagnostic next target positions, but labels
+never enter the transmitted message. `requires_grad=False` is applied to every
+GRU parameter before the communicator is trained.
+
+B5 does not use PyTorch: the causal sender track and receiver last-known target
+are NumPy arrays, and the message is their two-value difference. This makes the
+explicit residual easy to inspect and gives B6 an interpretable lower-cost
+reference. Both B5 and B6 currently receive simulator-side receiver context at
+zero measured upstream cost. This is an intentional side-information assumption,
+not a claim that a real sender knows the receiver's belief for free.
+
+The evaluator also runs two diagnostic interventions. A zero-message call
+passes an all-zero tensor through the trained receiver head. A shuffled-message
+call applies a seeded permutation over validation messages while leaving
+receiver contexts fixed. Their errors are stored under `message_analysis` rather
+than mixed into the communication trade-off baseline rows. The checkpoint stores
+the frozen M3 world-model state and B6 state dict, so the exact message path can
+be inspected without retraining.

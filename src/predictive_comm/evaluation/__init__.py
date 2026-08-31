@@ -10,6 +10,12 @@ from .m3_baselines import (
     M3Evaluation,
     evaluate_m3_baselines,
 )
+from .m4_learned import (
+    M4CommunicationComparison,
+    M4Evaluation,
+    ReceiverConditionedMessageModel,
+    evaluate_m4_learned_communication,
+)
 
 __all__ = [
     "CommunicationBaselineResult",
@@ -18,4 +24,8 @@ __all__ = [
     "M3CommunicationComparison",
     "M3Evaluation",
     "evaluate_m3_baselines",
+    "M4CommunicationComparison",
+    "M4Evaluation",
+    "ReceiverConditionedMessageModel",
+    "evaluate_m4_learned_communication",
 ]

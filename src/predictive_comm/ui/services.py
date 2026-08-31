@@ -20,7 +20,10 @@ from predictive_comm.evaluation import (
     CommunicationComparison,
     M3CommunicationComparison,
     M3Evaluation,
+    M4CommunicationComparison,
+    M4Evaluation,
     evaluate_m3_baselines,
+    evaluate_m4_learned_communication,
     evaluate_structured_communication,
 )
 from predictive_comm.training import TrainingResult, set_seed, train_world_model
@@ -82,6 +85,22 @@ class WorkbenchPaths:
         return self.artifact_dir / "m3_communication_tradeoff.png"
 
     @property
+    def m4_trajectory_path(self) -> Path:
+        return self.artifact_dir / "tracking_m4_trajectories.npz"
+
+    @property
+    def m4_metrics_path(self) -> Path:
+        return self.artifact_dir / "m4_metrics.json"
+
+    @property
+    def m4_checkpoint_path(self) -> Path:
+        return self.artifact_dir / "m4_receiver_conditioned.pt"
+
+    @property
+    def m4_plot_path(self) -> Path:
+        return self.artifact_dir / "m4_communication_tradeoff.png"
+
+    @property
     def docs_html_path(self) -> Path:
         return self.root / "docs" / "book" / "_book" / "index.html"
 
@@ -124,6 +143,17 @@ class M3RunSummary:
     """Artifacts produced by the M3 baseline suite."""
 
     comparison: M3CommunicationComparison
+    trajectory_path: Path
+    metrics_path: Path
+    checkpoint_path: Path
+    plot_path: Path
+
+
+@dataclass(frozen=True)
+class M4RunSummary:
+    """Artifacts produced by the M4 receiver-conditioned comparison."""
+
+    comparison: M4CommunicationComparison
     trajectory_path: Path
     metrics_path: Path
     checkpoint_path: Path
@@ -301,6 +331,13 @@ def load_m3_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
     return json.loads(paths.m3_metrics_path.read_text())
 
 
+def load_m4_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
+    """Load the latest M4 learned-communication artifact, if one exists."""
+    if not paths.m4_metrics_path.exists():
+        return None
+    return json.loads(paths.m4_metrics_path.read_text())
+
+
 def run_m2_structured_comparison(
     paths: WorkbenchPaths,
     *,
@@ -458,6 +495,104 @@ def run_m3_baseline_suite(
         metrics_path=paths.m3_metrics_path,
         checkpoint_path=paths.m3_checkpoint_path,
         plot_path=paths.m3_plot_path,
+    )
+
+
+def run_m4_learned_communication(
+    paths: WorkbenchPaths,
+    *,
+    episodes: int,
+    horizon: int,
+    seed: int,
+    sensor_range: float,
+    sender_index: int = 0,
+    receiver_index: int = 1,
+    dt: float = 0.1,
+    world_limit: float = 2.0,
+    float_bytes: int = 4,
+    bottleneck_dim: int = 7,
+    message_dim: int | None = None,
+    observation_dim: int = 7,
+    action_dim: int = 2,
+    encoder_dim: int = 32,
+    latent_dim: int = 64,
+    world_model_epochs: int = 20,
+    world_model_learning_rate: float = 1e-3,
+    fusion_epochs: int = 250,
+    fusion_learning_rate: float = 3e-3,
+    complementary_weight: float = 8.0,
+    validation_fraction: float = 0.25,
+    device: str = "cpu",
+    config_path: str = "configs/communication/m4_receiver_conditioned.yaml",
+) -> M4RunSummary:
+    """Collect data and persist the M4 baseline/ablation artifacts."""
+    from predictive_comm.visualization import communication_tradeoff_figure
+
+    trajectories = collect_tracking_trajectories(
+        episodes=episodes,
+        horizon=horizon,
+        seed=seed,
+        environment={
+            "sensor_range": sensor_range,
+            "dt": dt,
+            "world_limit": world_limit,
+        },
+    )
+    evaluation: M4Evaluation = evaluate_m4_learned_communication(
+        trajectories,
+        sender_index=sender_index,
+        receiver_index=receiver_index,
+        dt=dt,
+        float_bytes=float_bytes,
+        observation_dim=observation_dim,
+        action_dim=action_dim,
+        encoder_dim=encoder_dim,
+        latent_dim=latent_dim,
+        bottleneck_dim=bottleneck_dim,
+        message_dim=message_dim,
+        world_model_epochs=world_model_epochs,
+        world_model_learning_rate=world_model_learning_rate,
+        fusion_epochs=fusion_epochs,
+        fusion_learning_rate=fusion_learning_rate,
+        complementary_weight=complementary_weight,
+        validation_fraction=validation_fraction,
+        seed=seed,
+        device=device,
+    )
+    paths.artifact_dir.mkdir(parents=True, exist_ok=True)
+    trajectories.save(paths.m4_trajectory_path)
+    torch.save(evaluation.checkpoint, paths.m4_checkpoint_path)
+    metrics = evaluation.comparison.to_dict()
+    metrics.update(
+        {
+            "run_at_utc": datetime.now(UTC).isoformat(),
+            "git_commit": _git_commit(paths.root),
+            "platform": platform.platform(),
+            "torch_version": torch.__version__,
+            "seed": seed,
+            "episodes": trajectories.num_episodes,
+            "horizon": trajectories.horizon,
+            "sensor_range": sensor_range,
+            "config": config_path,
+            "trajectory_path": str(paths.m4_trajectory_path),
+            "checkpoint_path": str(paths.m4_checkpoint_path),
+            "baseline_caveat": (
+                "B5 is a causal explicit innovation computed from sender-local "
+                "tracking and receiver-side context. B6 learns the message and "
+                "receiver head while the local GRU is frozen. Both use simulator-"
+                "side receiver context as optimistic zero-cost side information; "
+                "this is not a complete network accounting."
+            ),
+        }
+    )
+    paths.m4_metrics_path.write_text(json.dumps(metrics, indent=2) + "\n")
+    communication_tradeoff_figure(evaluation.comparison, paths.m4_plot_path)
+    return M4RunSummary(
+        comparison=evaluation.comparison,
+        trajectory_path=paths.m4_trajectory_path,
+        metrics_path=paths.m4_metrics_path,
+        checkpoint_path=paths.m4_checkpoint_path,
+        plot_path=paths.m4_plot_path,
     )
 
 

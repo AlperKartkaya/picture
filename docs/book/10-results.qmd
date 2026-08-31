@@ -80,3 +80,43 @@ quantization, packet loss, latency, or receiver-conditioned allocation is
 included. The JSON artifact records the split, visibility counts, parameter
 counts, losses, and cost-equivalence flag. These are baseline measurements, not
 evidence of a novel method or a live wireless link.
+
+## M4 receiver-conditioned message {#sec-m4-receiver-conditioned}
+
+**Result (seed 0, 128 episodes × 32 transitions).** M4 keeps the M3 split and
+adds B5/B6. The validation set contains 119 sender-visible/receiver-blind
+transitions. B6 emits seven `float32` values, exactly 28 bytes per step, matching
+B4's measured cost.
+
+| baseline | sender-only MAE | all-step MAE | bytes / step |
+|---|---:|---:|---:|
+| B0 no communication | 0.3195 | 0.2591 | 0 |
+| B1 raw observations | 0.0275 | 0.2252 | 28 |
+| B2 structured track | 0.0275 | 0.2252 | 16 |
+| B3 full representation | 0.0274 | 0.1711 | 256 |
+| B4 fixed bottleneck | 0.0269 | 0.1773 | 28 |
+| B5 explicit innovation/residual | 0.0275 | 0.2252 | 8 |
+| B6 receiver-conditioned learned message | **0.0203** | 0.1715 | 28 |
+
+![M4 prediction quality versus measured payload cost](figures/m4-communication-tradeoff.png){#fig-m4-tradeoff}
+
+B5 exactly matches the sender-local B1/B2 estimate here while using only two
+floats; this is an explicit representation result, not a learned advantage.
+B6 is lower-error than B4 on the focused complementary subset in this one run,
+but the difference must be tested across seeds and task variations before any
+stronger statement. The B6 all-step error is close to B3/B4, showing why both
+focused and all-step metrics remain visible.
+
+| B6 message condition | sender-only MAE | all-step MAE |
+|---|---:|---:|
+| normal message | 0.0203 | 0.1715 |
+| zero message | 0.2725 | 0.4246 |
+| shuffled message | 0.5260 | 0.3360 |
+
+Zeroing and shuffling are diagnostic interventions at B6's 28-byte cost, not
+extra baselines. Their degradation supports the narrow claim that message
+content is used by the trained head in this run. The communicator sees
+simulator-side receiver context as zero-cost side information; this optimistic
+assumption is recorded in the JSON and is the first boundary for M5 resource
+accounting. The run still has no packet loss, latency, quantization, send/no-send
+gate, RL policy, visual perception, or physical-link evidence.

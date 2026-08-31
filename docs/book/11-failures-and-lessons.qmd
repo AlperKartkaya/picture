@@ -31,3 +31,21 @@ The lab notebook records failed hypotheses and implementation surprises. This ch
 - B3/B4 are supervised fusion baselines with a frozen GRU, not a learned
   send/no-send or receiver-conditioned communication policy. Their close scores
   should not be promoted to a superiority claim from one seed.
+
+## M4 lessons
+
+- Receiver conditioning is a distinct hypothesis from compressing a sender
+  latent. B6 receives the receiver context while B4 does not; both still use a
+  frozen local GRU and the same seven-float/28-byte default payload.
+- An explicit innovation can be cheaper than a learned message. B5 matches the
+  sender-local B1/B2 estimate at eight bytes in this fixture, so learning is not
+  justified merely because the message is called a residual.
+- Zero and shuffled message interventions are useful early observability tools:
+  B6's normal message is substantially better than both in the current run.
+  They do not replace repeated seeds, probes, or causal analysis.
+- Receiver context is currently optimistic simulator-side side information. A
+  B6 result cannot be described as a complete communication protocol until that
+  context's acquisition cost and synchronization semantics are measured.
+- The current B6 gain is one controlled result, not evidence of general
+  superiority. M5 should charge an actual resource before adding send/no-send,
+  quantization, or realistic channel machinery.

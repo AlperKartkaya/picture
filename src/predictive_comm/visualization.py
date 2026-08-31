@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Protocol
 
 import matplotlib
 
@@ -12,10 +13,13 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from predictive_comm.evaluation import (
-    CommunicationComparison,
-    M3CommunicationComparison,
-)
+from predictive_comm.evaluation import CommunicationBaselineResult
+
+
+class _CommunicationComparisonLike(Protocol):
+    """Minimal comparison interface required by the trade-off figure."""
+
+    baselines: tuple[CommunicationBaselineResult, ...]
 
 
 def plot_rollout(
@@ -109,10 +113,10 @@ def tracking_scene_figure(
 
 
 def communication_tradeoff_figure(
-    comparison: CommunicationComparison | M3CommunicationComparison,
+    comparison: _CommunicationComparisonLike,
     output_path: str | Path,
 ) -> Path:
-    """Plot prediction quality against measured payload cost for B0--B4."""
+    """Plot prediction quality against measured payload cost for a baseline suite."""
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     baselines = comparison.baselines
@@ -143,9 +147,12 @@ def communication_tradeoff_figure(
     axes[1].set_title("All evaluated steps")
     axes[1].set_ylabel("Target position MAE")
     axes[1].tick_params(axis="x", rotation=15)
-    title = "M2: communication need before learned messages"
-    if len(baselines) > 2:
+    if any(name.startswith("B6 ") for name in names):
+        title = "M4: receiver-conditioned messages at measured costs"
+    elif len(baselines) > 2:
         title = "M3: communication baselines at measured payload costs"
+    else:
+        title = "M2: communication need before learned messages"
     figure.suptitle(title)
     figure.savefig(output, dpi=140)
     plt.close(figure)

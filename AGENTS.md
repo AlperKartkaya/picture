@@ -43,6 +43,12 @@ A concise README-level description:
 
 > **Autonomous agents learn what information to exchange to improve each other's predictions of a partially observed physical world.**
 
+Current implementation status: M0–M3 are bootstrapped and verified locally;
+M4 now includes an explicit innovation baseline and a learned
+receiver-conditioned message with equal-cost and zero/shuffle evidence on the
+small vector-observation fixture. This is still a controlled software result,
+not evidence about physical vehicles, live wireless links, or generalization.
+
 Do not reduce this project to "compressing latents." Compression is only one possible mechanism and must be justified by measurements.
 
 ---
@@ -727,6 +733,13 @@ sender belief
 Train sender/receiver with the predictive objective.
 
 At this point, inspect whether learned communication beats structured baselines at equal communication cost.
+
+The current M4 implementation follows this phase narrowly. It keeps the local
+GRU frozen, conditions the sender projection on a nine-value receiver context,
+and compares B6 with M3 B4 at seven `float32` values (28 bytes). B5 is an
+explicit two-float innovation reference. The receiver context is simulator-side
+zero-cost side information for this controlled experiment and must be charged
+or otherwise justified before a deployment or realism claim.
 
 ## Phase 7 — Investigate resource-aware communication only if justified
 

@@ -107,3 +107,54 @@ metrics, checkpoint path, cost table, equal-cost flag, and trade-off figure.
 This is still a fixed-message baseline suite: send/no-send gating, packet loss,
 receiver-conditioned allocation, quantization, and innovation coding remain
 later hypotheses rather than hidden assumptions.
+
+## M4 project decision: condition the message, not the world model
+
+**Project decision.** M4 preserves B0–B4 and introduces two bounded message
+forms. B5 is an explicit innovation: the sender's causal target-track estimate
+minus the receiver's current last-known target estimate. It is a two-float
+message (8 bytes with `float32`) and reconstructs the sender track when the
+receiver adds the innovation back to its own estimate. B5 is interpretable, but
+it assumes the sender knows the receiver context.
+
+B6 is the first learned receiver-conditioned message. The frozen sender GRU
+produces a latent $z_i$ with shape `[E,T,64]`. A project-owned projection sees
+`[z_i, receiver_context]` with shape `[73]` and emits seven message floats. The
+receiver head concatenates those seven values with its nine-value context and
+predicts a two-value next target position:
+
+```text
+sender latent [64] + receiver context [9]
+                 ↓
+       message projection [7]
+                 ↓
+receiver context [9] + message [7]
+                 ↓
+       next target position [2]
+```
+
+Only the B6 message projection and receiver head receive gradients. The local
+GRU is loaded from the M3 checkpoint and frozen. Training uses the same episode
+split, supervised target, and eight-times complementary visibility weight as
+M3. The default seven-float B6 message is exactly 28 bytes, so B4/B6 form an
+equal-cost comparison.
+
+The current result is a controlled one-seed experiment, not a general
+superiority claim. On 119 held-out sender-visible/receiver-blind steps, B4 had
+MAE `0.0269` and B6 `0.0203` at 28 bytes. Zeroing B6's message raised MAE to
+`0.2725`; shuffling messages across validation steps raised it to `0.5260`.
+Those interventions are evidence that the head uses message content in this
+run, not separate baselines. The receiver context is simulator-side zero-cost
+side information for this milestone; charging it is deferred to M5.
+
+The reproducible command is:
+
+```bash
+uv run python scripts/evaluate_learned_communication.py \
+  --config configs/communication/m4_receiver_conditioned.yaml
+```
+
+The workbench runs the same service, shows the B0–B6 table and ablations, and
+surfaces the exact M4 JSON/checkpoint/figure paths. The learned message is not
+called a JEPA, quantizer, or wireless protocol: its objective is supervised
+next-position prediction with a fixed measured payload.

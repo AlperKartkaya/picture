@@ -58,5 +58,27 @@ The service writes `m3_metrics.json`, `m3_baselines.pt`,
 message dimensions and bytes, all-step and complementary errors, train/validation
 losses, parameter counts, and an explicit B1/B4 equal-cost flag. The workbench
 shows the same table and figure and preserves the ground-truth-label and frozen
-world-model caveats. M3 is a fixed-message baseline suite; adaptive sending,
-channel loss, and receiver conditioning remain later experiments.
+world-model caveats.
+
+## M4 receiver-conditioned communication
+
+The Communication tab now runs M4 as the primary comparison. It retains B0–B4,
+adds B5 (an explicit two-float innovation/residual), and trains B6 (a learned
+receiver-conditioned message) while the local GRU is frozen. B6 defaults to
+seven `float32` values, so its 28-byte payload matches B4 exactly. The workbench
+also displays deterministic zero-message and shuffled-message ablations so a
+low error cannot be explained by a receiver head that ignores the message.
+
+The automation path is:
+
+```bash
+uv run python scripts/evaluate_learned_communication.py \
+  --config configs/communication/m4_receiver_conditioned.yaml
+```
+
+M4 writes `m4_metrics.json`, `m4_receiver_conditioned.pt`,
+`tracking_m4_trajectories.npz`, and `m4_communication_tradeoff.png` under
+`experiments/artifacts/`. B5/B6 use simulator-side receiver last-known context
+as optimistic zero-cost side information. That boundary is recorded in the
+metrics and is not a complete network or deployment accounting; charging this
+context is the next resource hypothesis.

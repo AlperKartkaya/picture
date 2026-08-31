@@ -7,9 +7,11 @@ from predictive_comm.ui.services import (
     generate_trajectories,
     load_m2_metrics,
     load_m3_metrics,
+    load_m4_metrics,
     load_metrics,
     run_m2_structured_comparison,
     run_m3_baseline_suite,
+    run_m4_learned_communication,
     run_simulator_smoke,
     train_m1,
 )
@@ -100,3 +102,38 @@ def test_workbench_persists_m3_baseline_suite_artifacts(tmp_path) -> None:
     assert metrics["visibility"]["validation_sender_only_steps"] > 0
     assert metrics["equal_cost"]["matches"] is True
     assert metrics["baselines"][1]["message_bytes"] == 28
+
+
+def test_workbench_persists_m4_learned_communication_artifacts(tmp_path) -> None:
+    paths = WorkbenchPaths(tmp_path)
+
+    summary = run_m4_learned_communication(
+        paths,
+        episodes=32,
+        horizon=16,
+        seed=0,
+        sensor_range=0.6,
+        encoder_dim=8,
+        latent_dim=8,
+        world_model_epochs=2,
+        fusion_epochs=10,
+    )
+
+    assert summary.trajectory_path.exists()
+    assert summary.metrics_path.exists()
+    assert summary.checkpoint_path.exists()
+    assert summary.plot_path.exists()
+    metrics = load_m4_metrics(paths)
+    assert metrics is not None
+    assert metrics["milestone"] == "M4"
+    assert metrics["equal_cost"]["matches_b4"] is True
+    b2 = next(item for item in metrics["baselines"] if item["name"].startswith("B2"))
+    b5 = next(item for item in metrics["baselines"] if item["name"].startswith("B5"))
+    b6 = next(item for item in metrics["baselines"] if item["name"].startswith("B6"))
+    assert b5["message_bytes"] == 8
+    assert b6["message_bytes"] == 28
+    assert b5["complementary_position_mae"] == b2["complementary_position_mae"]
+    assert all(
+        np.isfinite(metrics["message_analysis"][condition]["position_mae"])
+        for condition in ("normal_message", "zero_message", "shuffled_message")
+    )

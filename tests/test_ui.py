@@ -18,4 +18,7 @@ def test_workbench_renders_without_exceptions() -> None:
         "Docs",
     ]
     assert any(button.label == "Run M3 baseline suite" for button in result.button)
+    assert any(
+        button.label == "Run M4 learned communication" for button in result.button
+    )
     assert any(button.label == "Run M2 comparison" for button in result.button)

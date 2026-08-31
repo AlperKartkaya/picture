@@ -14,8 +14,10 @@ The browser interface then provides:
 - **Simulation** — a selectable collected episode with target and agent paths;
 - **Data & model** — bounded controls for trajectory generation and M1 GRU
   training;
-- **Pipeline** — a visual boundary between the implemented local predictor and
-  unimplemented M2 communication;
+- **Communication** — M4 B0–B6 controls, equal-cost payload accounting, and
+  message ablations, with M3 and M2 retained as historical expanders;
+- **Pipeline** — a visual boundary from the local predictor through M2/M3 to
+  the implemented M4 learned message and the next M5 resource question;
 - **Docs** — a fresh Quarto HTML/PDF build, captured renderer output, canonical
   paths, downloads, and an HTML preview.
 
@@ -35,6 +37,21 @@ experiments/artifacts/gru_world_model.pt
 experiments/artifacts/gru_rollout.png
 experiments/artifacts/m1_metrics.json
 ```
+
+Communication comparisons use separate artifact names so a run never silently
+overwrites the local-model evidence:
+
+```text
+experiments/artifacts/tracking_m4_trajectories.npz
+experiments/artifacts/m4_receiver_conditioned.pt
+experiments/artifacts/m4_metrics.json
+experiments/artifacts/m4_communication_tradeoff.png
+```
+
+The M4 JSON includes all B0–B6 rows, exact bytes and message counts, the
+receiver-context side-information caveat, and normal/zero/shuffled B6 message
+ablation metrics. The seven-float B6 default is an equal-cost point with M3 B4,
+not a claim that either architecture is generally better.
 
 These generated experiment artifacts are intentionally ignored by Git. The
 configs, code, tests, lab notebook, and rendered documentation remain the

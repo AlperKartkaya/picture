@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Predictive Communication Between Distributed World Models",
     "section": "",
-    "text": "1 A living textbook for predictive communication\nThis book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.\nM1 documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. M2 establishes a measurable receiver blind spot with an ideal structured-state upper bound. M3 now compares sender-local raw/structured messages with a frozen full representation and an equal-cost learned bottleneck; receiver-conditioned sending and reinforcement learning remain later milestones.\nThe compiled deliverables are kept at docs/book/_book/index.html and docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf. They are freshly regenerated whenever the book source changes.",
+    "text": "1 A living textbook for predictive communication\nThis book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.\nM1 documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. M2 establishes a measurable receiver blind spot with an ideal structured-state upper bound. M3 compares sender-local raw/structured messages with a frozen full representation and an equal-cost learned bottleneck. M4 adds an explicit innovation and a learned receiver-conditioned message with zero/shuffle ablations; resource-aware gates and reinforcement learning remain later milestones.\nThe compiled deliverables are kept at docs/book/_book/index.html and docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf. They are freshly regenerated whenever the book source changes.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>A living textbook for predictive communication</span>"
     ]
@@ -140,6 +140,16 @@
     ]
   },
   {
+    "objectID": "05-communication.html#m4-project-decision-condition-the-message-not-the-world-model",
+    "href": "05-communication.html#m4-project-decision-condition-the-message-not-the-world-model",
+    "title": "6  Communication: start with the information gap",
+    "section": "6.3 M4 project decision: condition the message, not the world model",
+    "text": "6.3 M4 project decision: condition the message, not the world model\nProject decision. M4 preserves B0–B4 and introduces two bounded message forms. B5 is an explicit innovation: the sender’s causal target-track estimate minus the receiver’s current last-known target estimate. It is a two-float message (8 bytes with float32) and reconstructs the sender track when the receiver adds the innovation back to its own estimate. B5 is interpretable, but it assumes the sender knows the receiver context.\nB6 is the first learned receiver-conditioned message. The frozen sender GRU produces a latent \\(z_i\\) with shape [E,T,64]. A project-owned projection sees [z_i, receiver_context] with shape [73] and emits seven message floats. The receiver head concatenates those seven values with its nine-value context and predicts a two-value next target position:\nsender latent [64] + receiver context [9]\n                 ↓\n       message projection [7]\n                 ↓\nreceiver context [9] + message [7]\n                 ↓\n       next target position [2]\nOnly the B6 message projection and receiver head receive gradients. The local GRU is loaded from the M3 checkpoint and frozen. Training uses the same episode split, supervised target, and eight-times complementary visibility weight as M3. The default seven-float B6 message is exactly 28 bytes, so B4/B6 form an equal-cost comparison.\nThe current result is a controlled one-seed experiment, not a general superiority claim. On 119 held-out sender-visible/receiver-blind steps, B4 had MAE 0.0269 and B6 0.0203 at 28 bytes. Zeroing B6’s message raised MAE to 0.2725; shuffling messages across validation steps raised it to 0.5260. Those interventions are evidence that the head uses message content in this run, not separate baselines. The receiver context is simulator-side zero-cost side information for this milestone; charging it is deferred to M5.\nThe reproducible command is:\nuv run python scripts/evaluate_learned_communication.py \\\n  --config configs/communication/m4_receiver_conditioned.yaml\nThe workbench runs the same service, shows the B0–B6 table and ablations, and surfaces the exact M4 JSON/checkpoint/figure paths. The learned message is not called a JEPA, quantizer, or wireless protocol: its objective is supervised next-position prediction with a fixed measured payload.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Communication: start with the information gap</span>"
+    ]
+  },
+  {
     "objectID": "06-representations.html",
     "href": "06-representations.html",
     "title": "7  Representations and resource use (planned)",
@@ -260,6 +270,16 @@
     ]
   },
   {
+    "objectID": "08-implementation.html#m4-receiver-conditioned-implementation-boundary",
+    "href": "08-implementation.html#m4-receiver-conditioned-implementation-boundary",
+    "title": "9  Implementation: M0 contracts and the M1 predictor",
+    "section": "9.10 M4 receiver-conditioned implementation boundary",
+    "text": "9.10 M4 receiver-conditioned implementation boundary\nevaluate_m4_learned_communication in src/predictive_comm/evaluation/m4_learned.py reuses the complete M3 evaluator before adding B5 and B6. This keeps the baseline comparison additive: a change to the learned message cannot silently change the no-communication, raw, structured, full-latent, or fixed-bottleneck rows.\nThe B6 tensor path is:\nTrajectoryBatch\n  observations [E,T,A,7], actions [E,T,A,2]\n       ↓ frozen LocalPredictiveGRU\nsender latent z_i [E,T,64]\nreceiver context [E,T,9]\n       ↓ ReceiverConditionedMessageModel\nmessage m_i→j [E,T,7]\n       ↓ receiver prediction head\nnext target position [E,T,2]\nReceiverConditionedMessageModel owns two small project-specific MLPs. Its message projection maps [64 + 9] to [64] to [7]; its prediction head maps [9 + 7] to [64] to [2]. PyTorch owns the linear layers, ReLU, Adam, and autograd. The training labels are diagnostic next target positions, but labels never enter the transmitted message. requires_grad=False is applied to every GRU parameter before the communicator is trained.\nB5 does not use PyTorch: the causal sender track and receiver last-known target are NumPy arrays, and the message is their two-value difference. This makes the explicit residual easy to inspect and gives B6 an interpretable lower-cost reference. Both B5 and B6 currently receive simulator-side receiver context at zero measured upstream cost. This is an intentional side-information assumption, not a claim that a real sender knows the receiver’s belief for free.\nThe evaluator also runs two diagnostic interventions. A zero-message call passes an all-zero tensor through the trained receiver head. A shuffled-message call applies a seeded permutation over validation messages while leaving receiver contexts fixed. Their errors are stored under message_analysis rather than mixed into the communication trade-off baseline rows. The checkpoint stores the frozen M3 world-model state and B6 state dict, so the exact message path can be inspected without retraining.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Implementation: M0 contracts and the M1 predictor</span>"
+    ]
+  },
+  {
     "objectID": "09-interpretability.html",
     "href": "09-interpretability.html",
     "title": "10  Interpreting messages (planned)",
@@ -310,6 +330,16 @@
     ]
   },
   {
+    "objectID": "10-results.html#sec-m4-receiver-conditioned",
+    "href": "10-results.html#sec-m4-receiver-conditioned",
+    "title": "11  Results",
+    "section": "11.4 M4 receiver-conditioned message",
+    "text": "11.4 M4 receiver-conditioned message\nResult (seed 0, 128 episodes × 32 transitions). M4 keeps the M3 split and adds B5/B6. The validation set contains 119 sender-visible/receiver-blind transitions. B6 emits seven float32 values, exactly 28 bytes per step, matching B4’s measured cost.\n\n\n\nbaseline\nsender-only MAE\nall-step MAE\nbytes / step\n\n\n\n\nB0 no communication\n0.3195\n0.2591\n0\n\n\nB1 raw observations\n0.0275\n0.2252\n28\n\n\nB2 structured track\n0.0275\n0.2252\n16\n\n\nB3 full representation\n0.0274\n0.1711\n256\n\n\nB4 fixed bottleneck\n0.0269\n0.1773\n28\n\n\nB5 explicit innovation/residual\n0.0275\n0.2252\n8\n\n\nB6 receiver-conditioned learned message\n0.0203\n0.1715\n28\n\n\n\n\n\n\n\n\n\nFigure 11.3: M4 prediction quality versus measured payload cost\n\n\n\nB5 exactly matches the sender-local B1/B2 estimate here while using only two floats; this is an explicit representation result, not a learned advantage. B6 is lower-error than B4 on the focused complementary subset in this one run, but the difference must be tested across seeds and task variations before any stronger statement. The B6 all-step error is close to B3/B4, showing why both focused and all-step metrics remain visible.\n\n\n\nB6 message condition\nsender-only MAE\nall-step MAE\n\n\n\n\nnormal message\n0.0203\n0.1715\n\n\nzero message\n0.2725\n0.4246\n\n\nshuffled message\n0.5260\n0.3360\n\n\n\nZeroing and shuffling are diagnostic interventions at B6’s 28-byte cost, not extra baselines. Their degradation supports the narrow claim that message content is used by the trained head in this run. The communicator sees simulator-side receiver context as zero-cost side information; this optimistic assumption is recorded in the JSON and is the first boundary for M5 resource accounting. The run still has no packet loss, latency, quantization, send/no-send gate, RL policy, visual perception, or physical-link evidence.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Results</span>"
+    ]
+  },
+  {
     "objectID": "11-failures-and-lessons.html",
     "href": "11-failures-and-lessons.html",
     "title": "12  Failures and lessons",
@@ -345,6 +375,16 @@
     "title": "12  Failures and lessons",
     "section": "12.3 M3 lessons",
     "text": "12.3 M3 lessons\n\nRemoving the M2 oracle does not remove the information gap: sender-local B1/B2 messages still improve held-out blind-step prediction in the first run.\nRaw observation sharing and structured sharing use the same causal estimator here, so equal behavior is expected; B2’s lower byte count is the meaningful distinction, not a mysterious learned advantage.\nThe 256-byte full latent does not automatically beat a 28-byte projection. Latent dimensionality alone is therefore not a sufficient efficiency metric.\nB3/B4 are supervised fusion baselines with a frozen GRU, not a learned send/no-send or receiver-conditioned communication policy. Their close scores should not be promoted to a superiority claim from one seed.",
+    "crumbs": [
+      "<span class='chapter-number'>12</span>  <span class='chapter-title'>Failures and lessons</span>"
+    ]
+  },
+  {
+    "objectID": "11-failures-and-lessons.html#m4-lessons",
+    "href": "11-failures-and-lessons.html#m4-lessons",
+    "title": "12  Failures and lessons",
+    "section": "12.4 M4 lessons",
+    "text": "12.4 M4 lessons\n\nReceiver conditioning is a distinct hypothesis from compressing a sender latent. B6 receives the receiver context while B4 does not; both still use a frozen local GRU and the same seven-float/28-byte default payload.\nAn explicit innovation can be cheaper than a learned message. B5 matches the sender-local B1/B2 estimate at eight bytes in this fixture, so learning is not justified merely because the message is called a residual.\nZero and shuffled message interventions are useful early observability tools: B6’s normal message is substantially better than both in the current run. They do not replace repeated seeds, probes, or causal analysis.\nReceiver context is currently optimistic simulator-side side information. A B6 result cannot be described as a complete communication protocol until that context’s acquisition cost and synchronization semantics are measured.\nThe current B6 gain is one controlled result, not evidence of general superiority. M5 should charge an actual resource before adding send/no-send, quantization, or realistic channel machinery.",
     "crumbs": [
       "<span class='chapter-number'>12</span>  <span class='chapter-title'>Failures and lessons</span>"
     ]
