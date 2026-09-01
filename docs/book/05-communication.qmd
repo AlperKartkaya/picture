@@ -205,3 +205,59 @@ trace. It does not yet model headers, serialization, airtime, latency, packet
 loss, stale context, energy, or a send/no-send policy. The next decision should
 be based on whether this explicit cost changes the comparison—not on adding
 another mechanism automatically.
+
+## M5 continuation: repeat the unchanged protocol across seeds
+
+**Project decision.** Before adding another resource model, M5 now repeats the
+unchanged M4/M5 protocol on five deterministic seeds (`0` through `4`). The
+purpose is descriptive stability, not a significance test: the evaluator
+re-generates the same 128-episode vector fixture for each seed, trains the same
+frozen-GRU B4/B6 heads, applies the same visibility split, and then applies the
+same receiver-context accounting. No new model, gate, quantizer, packet format,
+or task is introduced.
+
+For every seed, the primary target remains next target position on the held-out
+sender-visible/receiver-blind transitions. The paired quantity is:
+
+$$
+\Delta_{B6-B4} = \operatorname{MAE}_{B6} - \operatorname{MAE}_{B4}.
+$$
+
+A negative value means B6 has lower focused error for that seed. The aggregate
+report stores the raw per-seed values and summarizes each baseline with the
+mean, sample standard deviation, minimum, and maximum. It also retains the
+normal, zero-message, and shuffled-message B6 interventions so that stability
+of message use is not confused with stability of a single scalar score.
+
+The default replication produced the following compact result:
+
+| quantity | descriptive result |
+|---|---:|
+| seeds | 0, 1, 2, 3, 4 |
+| B6 lower focused MAE than B4 | 5 / 5 seeds |
+| paired $\Delta_{B6-B4}$ mean | -0.008381 |
+| paired $\Delta_{B6-B4}$ sample SD | 0.004386 |
+| paired difference range | [-0.014730, -0.003478] |
+| B4 effective cost | 28 bytes/step |
+| B6 effective cost | 64 bytes/step |
+
+The result is consistent with a B6 improvement in this fixture, but it is not
+a general superiority claim: five seeds share the same task, dynamics, model
+size, and held-out episode protocol. The effective B6 cost is also higher than
+the measured 28-byte message because nine receiver-context values are charged
+at every step. The next defensible comparison is therefore a deliberately
+chosen additional resource or held-out dynamics condition, not automatic
+invention of an adaptive communication mechanism.
+
+Run the replication directly with:
+
+```bash
+uv run python scripts/evaluate_m5_seed_replication.py \\
+  --config configs/communication/m5_seed_replication.yaml
+```
+
+The aggregate JSON is `experiments/artifacts/m5_seed_replication.json`, and
+the paired/cost figure is `experiments/artifacts/m5_seed_replication.png`.
+The same action is available in the workbench's **Run pipeline** view; the
+**Inspect evidence** view shows the per-seed table, summary statistics, exact
+config, and artifact paths.

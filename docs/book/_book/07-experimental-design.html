@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -211,6 +246,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#the-current-m4-protocol" id="toc-the-current-m4-protocol" class="nav-link" data-scroll-target="#the-current-m4-protocol"><span class="header-section-number">8.2</span> The current M4 protocol</a></li>
   <li><a href="#evidence-boundaries" id="toc-evidence-boundaries" class="nav-link" data-scroll-target="#evidence-boundaries"><span class="header-section-number">8.3</span> Evidence boundaries</a></li>
   <li><a href="#the-m5-cost-audit-protocol" id="toc-the-m5-cost-audit-protocol" class="nav-link" data-scroll-target="#the-m5-cost-audit-protocol"><span class="header-section-number">8.4</span> The M5 cost-audit protocol</a></li>
+  <li><a href="#the-repeated-seed-replication-protocol" id="toc-the-repeated-seed-replication-protocol" class="nav-link" data-scroll-target="#the-repeated-seed-replication-protocol"><span class="header-section-number">8.5</span> The repeated-seed replication protocol</a></li>
   </ul>
 </nav>
     </div>
@@ -255,7 +291,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="evidence-boundaries" class="level2" data-number="8.3">
 <h2 data-number="8.3" class="anchored" data-anchor-id="evidence-boundaries"><span class="header-section-number">8.3</span> Evidence boundaries</h2>
-<p>The current result is software evidence from a deterministic vector fixture. It is not evidence of physical flight, hardware-in-the-loop acceptance, wireless performance, or generalization beyond the recorded split. One seed is enough for a pipeline smoke result, not for a superiority claim. Repeated seeds, held-out dynamics, and a charged receiver-context budget are future tests.</p>
+<p>The current result is software evidence from a deterministic vector fixture. It is not evidence of physical flight, hardware-in-the-loop acceptance, wireless performance, or generalization beyond the recorded split. The original one-seed M4 run was enough for a pipeline smoke result, not for a superiority claim. M5 now adds a five-seed descriptive check and a charged receiver-context budget; held-out dynamics and richer channel measurements remain future tests.</p>
 <p>Do not cherry-pick a favorable run. Keep failed runs and update the lab notebook with the question, change, result, interpretation, and next question.</p>
 <p>The developer workbench is an experiment control and inspection surface, not a new evidence category. A successful UI action has exactly the status of the underlying local API/command: it does not by itself establish generalization, physical realism, communication usefulness, HIL acceptance, or live-system behavior. The UI must expose the seed, artifact path, configuration, and errors needed to reproduce and interpret the result.</p>
 </section>
@@ -268,6 +304,17 @@ ul.task-list li input[type="checkbox"] {
   --config configs/communication/m5_cost_audit.yaml</code></pre>
 <p>The source is experiments/artifacts/m4_metrics.json and the output is experiments/artifacts/m5_cost_audit.json. The workbench exposes both paths and the frequency control. Inspect evidence shows the context dimensions, measured payload, effective bytes per step, and inherited focused mean absolute error.</p>
 <p><strong>Evidence boundary.</strong> The effective cost is an expected accounting scenario, not a packet trace. It omits headers, serialization, airtime, latency, packet loss, energy, and stale-context semantics. The result tells us how much the comparison changes under this explicit assumption; it does not tell us whether an actual radio can deliver that context.</p>
+</section>
+<section id="the-repeated-seed-replication-protocol" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="the-repeated-seed-replication-protocol"><span class="header-section-number">8.5</span> The repeated-seed replication protocol</h2>
+<p><strong>Project decision.</strong> M5 repeats the unchanged M4 evaluator before we introduce another communication resource or learning mechanism. The default input is the same <code>sensor_range=0.6</code> cooperative-tracking fixture, the same 128 episodes × 32 transitions, the same final-25%-episode holdout, and the same training hyperparameters from <code>configs/communication/m4_receiver_conditioned.yaml</code>. Only the deterministic seed changes: the default set is <code>[0, 1, 2, 3, 4]</code>.</p>
+<p>For each seed the evaluator records the raw B0–B6 rows, the 119-step focused subset when available, all-step and focused two-coordinate MAE, measured payload, and the M5 effective cost. B4 and B6 are paired within the same seed; the reported difference is B6 focused MAE minus B4 focused MAE. A negative difference favors B6. Descriptive summaries use the arithmetic mean, <strong>sample</strong> standard deviation (<code>n-1</code> denominator), minimum, and maximum. The report also counts how many seeds have lower B6 error, ties, or higher B6 error. These summaries describe this protocol; they are not a statistical significance test and do not adjust for multiple tasks or hyperparameter search.</p>
+<p>The normal, zero-message, and shuffled-message B6 conditions are summarized separately. They use the same held-out transitions and labels as the trained message, so an intervention is not silently presented as a separately trained baseline.</p>
+<p>The reproducible command is:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/evaluate_m5_seed_replication.py <span class="dt">\\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">--config</span> configs/communication/m5_seed_replication.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The command writes <code>experiments/artifacts/m5_seed_replication.json</code> and <code>experiments/artifacts/m5_seed_replication.png</code>. The JSON retains the resolved seed list, source configuration, context refresh frequency, float width, raw per-seed measurements, summary statistics, and assumptions. The workbench exposes the same seed controls and displays those artifact paths. No checkpoint is created for each seed because the study is a bounded replication of the existing M4 pipeline; the aggregate JSON is the primary result artifact.</p>
+<p><strong>Evidence boundary.</strong> Five seeds reduce the chance that the one-seed M4 comparison is accidental, but they do not establish generalization to new dynamics, sensor models, episode distributions, channel traces, or physical systems. The protocol is intentionally stopped here until its evidence is interpreted and a concrete resource question is selected.</p>
 
 
 </section>

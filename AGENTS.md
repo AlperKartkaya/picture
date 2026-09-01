@@ -47,8 +47,9 @@ Current implementation status: M0–M3 are bootstrapped and verified locally;
 M4 includes an explicit innovation baseline and a learned receiver-conditioned
 message with equal-cost and zero/shuffle evidence on the small vector fixture.
 M5 now audits the receiver-context resource over the recorded M4 metrics
-without retraining. This remains controlled software evidence, not evidence
-about physical vehicles, live wireless links, or generalization.
+without retraining, then repeats the unchanged protocol over five seeds with
+descriptive paired summaries. This remains controlled software evidence, not
+evidence about physical vehicles, live wireless links, or broad generalization.
 
 Do not reduce this project to "compressing latents." Compression is only one possible mechanism and must be justified by measurements.
 
@@ -978,10 +979,11 @@ new mechanism is added. Every evidence view/table must state:
 The workbench uses four views—Overview, Run pipeline, Inspect evidence, and Read
 the book—rather than a flat collection of controls. Historical milestones may
 remain reproducible, but the active milestone and its evidence must be visually
-primary. M5 is now limited to an accounting audit over recorded M4
-metrics. Do not add M6 probes or another model/channel mechanism until
-the audit is understood and the same clarity checks remain true after a
-clean render and UI smoke test.
+primary. M5 is limited to receiver-context accounting plus a bounded repeated-
+seed stability check over the recorded M4 protocol. Do not add M6 probes or
+another model/channel mechanism until the seed spread and cost interpretation
+are understood and the same clarity checks remain true after a clean render and
+UI smoke test.
 
 Ideal demo UI:
 
@@ -1717,9 +1719,12 @@ Current bounded implementation: M5 reuses experiments/artifacts/m4_metrics.json
 and writes experiments/artifacts/m5_cost_audit.json. It charges B5's two
 receiver-context floats and B6's nine receiver-context floats at an explicit
 refresh frequency, while keeping M4 prediction errors unchanged. This is
-expected-byte accounting, not a packet trace. Stop here until the audit is
-interpreted; do not add gating, quantization, or realistic channel machinery
-merely because the audit exists.
+expected-byte accounting, not a packet trace. The bounded repeated-seed
+continuation writes experiments/artifacts/m5_seed_replication.json and repeats
+the same M4/M5 protocol for seeds 0--4 with descriptive statistics. Stop here
+until the seed spread and audit are interpreted; do not add gating,
+quantization, or realistic channel machinery merely because these artifacts
+exist.
 
 ## M6 — Observable learned behavior
 

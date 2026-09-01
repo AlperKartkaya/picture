@@ -7,6 +7,7 @@ import platform
 import shutil
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -23,9 +24,11 @@ from predictive_comm.evaluation import (
     M4CommunicationComparison,
     M4Evaluation,
     M5CostAudit,
+    M5SeedReplication,
     audit_receiver_context_cost,
     evaluate_m3_baselines,
     evaluate_m4_learned_communication,
+    evaluate_m5_seed_replication,
     evaluate_structured_communication,
 )
 from predictive_comm.training import TrainingResult, set_seed, train_world_model
@@ -105,6 +108,14 @@ class WorkbenchPaths:
     @property
     def m5_cost_metrics_path(self) -> Path:
         return self.artifact_dir / "m5_cost_audit.json"
+
+    @property
+    def m5_seed_replication_metrics_path(self) -> Path:
+        return self.artifact_dir / "m5_seed_replication.json"
+
+    @property
+    def m5_seed_replication_plot_path(self) -> Path:
+        return self.artifact_dir / "m5_seed_replication.png"
 
     @property
     def docs_html_path(self) -> Path:
@@ -349,6 +360,13 @@ def load_m5_cost_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
     if not paths.m5_cost_metrics_path.exists():
         return None
     return json.loads(paths.m5_cost_metrics_path.read_text())
+
+
+def load_m5_seed_replication_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
+    """Load the latest repeated-seed replication artifact, if one exists."""
+    if not paths.m5_seed_replication_metrics_path.exists():
+        return None
+    return json.loads(paths.m5_seed_replication_metrics_path.read_text())
 
 
 def run_m2_structured_comparison(
@@ -638,6 +656,72 @@ def run_m5_cost_audit(
     paths.artifact_dir.mkdir(parents=True, exist_ok=True)
     paths.m5_cost_metrics_path.write_text(json.dumps(payload, indent=2) + "\n")
     return audit
+
+
+def run_m5_seed_replication(
+    paths: WorkbenchPaths,
+    *,
+    seeds: Sequence[int],
+    m4_config: dict[str, Any],
+    context_refresh_frequency: float = 1.0,
+    config_path: str = "configs/communication/m5_seed_replication.yaml",
+    source_config: str = "configs/communication/m4_receiver_conditioned.yaml",
+    device: str = "cpu",
+) -> M5SeedReplication:
+    """Repeat the configured M4 protocol and persist descriptive summaries."""
+    from predictive_comm.visualization import m5_seed_replication_figure
+
+    data_config = m4_config.get("data", {})
+    environment = m4_config.get("environment", {})
+    model_config = m4_config.get("model", {})
+    communication_config = m4_config.get("communication", {})
+    training_config = m4_config.get("training", {})
+    replication = evaluate_m5_seed_replication(
+        seeds,
+        source_config=source_config,
+        context_refresh_frequency=context_refresh_frequency,
+        episodes=int(data_config.get("episodes", 128)),
+        horizon=int(data_config.get("horizon", environment.get("max_cycles", 32))),
+        sensor_range=float(environment.get("sensor_range", 0.6)),
+        sender_index=int(communication_config.get("sender_index", 0)),
+        receiver_index=int(communication_config.get("receiver_index", 1)),
+        dt=float(environment.get("dt", 0.1)),
+        world_limit=float(environment.get("world_limit", 2.0)),
+        float_bytes=int(communication_config.get("float_bytes", 4)),
+        bottleneck_dim=int(communication_config.get("bottleneck_dim", 7)),
+        message_dim=communication_config.get("message_dim"),
+        observation_dim=int(model_config.get("observation_dim", 7)),
+        action_dim=int(model_config.get("action_dim", 2)),
+        encoder_dim=int(model_config.get("encoder_dim", 32)),
+        latent_dim=int(model_config.get("latent_dim", 64)),
+        world_model_epochs=int(training_config.get("world_model_epochs", 20)),
+        world_model_learning_rate=float(
+            training_config.get("world_model_learning_rate", 1e-3)
+        ),
+        fusion_epochs=int(training_config.get("fusion_epochs", 250)),
+        fusion_learning_rate=float(training_config.get("fusion_learning_rate", 3e-3)),
+        complementary_weight=float(training_config.get("complementary_weight", 8.0)),
+        validation_fraction=float(m4_config.get("validation_fraction", 0.25)),
+        device=device,
+    )
+    payload = replication.to_dict()
+    payload.update(
+        {
+            "run_at_utc": datetime.now(UTC).isoformat(),
+            "config": config_path,
+            "git_commit": _git_commit(paths.root),
+            "platform": platform.platform(),
+            "torch_version": torch.__version__,
+            "output_path": str(paths.m5_seed_replication_metrics_path),
+            "plot_path": str(paths.m5_seed_replication_plot_path),
+        }
+    )
+    paths.artifact_dir.mkdir(parents=True, exist_ok=True)
+    paths.m5_seed_replication_metrics_path.write_text(
+        json.dumps(payload, indent=2) + "\n"
+    )
+    m5_seed_replication_figure(replication, paths.m5_seed_replication_plot_path)
+    return replication
 
 
 def run_simulator_smoke(paths: WorkbenchPaths, *, timeout: int = 60) -> CommandResult:

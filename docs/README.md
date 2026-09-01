@@ -116,3 +116,40 @@ source path, context dimensions, measured and effective bytes, and inherited
 focused mean absolute error. This is expected-byte accounting, not a packet
 trace: headers, serialization, airtime, latency, packet loss, energy, and stale
 context remain unmeasured.
+
+## M5 repeated-seed replication
+
+After the cost audit, the next bounded check repeats the unchanged M4/M5
+protocol for seeds `0, 1, 2, 3, 4`. This comes before adding another resource
+model because the current prediction comparison should first be checked for
+ordinary run-to-run variation.
+
+The study reports the raw value for every seed plus descriptive mean, sample
+standard deviation, minimum, and maximum. Its paired comparison is:
+
+```text
+B6 focused MAE − B4 focused MAE
+```
+
+Negative values mean B6 had lower focused error on that seed. The default run
+found B6 lower on all five seeds, with mean difference `-0.0084` and sample
+standard deviation `0.0044`. This is a stability check, not a significance test
+or a generalization claim.
+
+Run it with:
+
+```bash
+uv run python scripts/evaluate_m5_seed_replication.py \
+  --config configs/communication/m5_seed_replication.yaml
+```
+
+The metrics and figure are written to:
+
+```text
+experiments/artifacts/m5_seed_replication.json
+experiments/artifacts/m5_seed_replication.png
+```
+
+The workbench's **Run pipeline** view exposes the same bounded action and seed
+controls. **Inspect evidence** shows the paired per-seed table, all-baseline
+summary, effective M5 bytes, and the exact source/config paths.

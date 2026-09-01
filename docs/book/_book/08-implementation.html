@@ -218,6 +218,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#m3-baseline-implementation-boundary" id="toc-m3-baseline-implementation-boundary" class="nav-link" data-scroll-target="#m3-baseline-implementation-boundary"><span class="header-section-number">9.9</span> M3 baseline implementation boundary</a></li>
   <li><a href="#m4-receiver-conditioned-implementation-boundary" id="toc-m4-receiver-conditioned-implementation-boundary" class="nav-link" data-scroll-target="#m4-receiver-conditioned-implementation-boundary"><span class="header-section-number">9.10</span> M4 receiver-conditioned implementation boundary</a></li>
   <li><a href="#m5-cost-audit-implementation-boundary" id="toc-m5-cost-audit-implementation-boundary" class="nav-link" data-scroll-target="#m5-cost-audit-implementation-boundary"><span class="header-section-number">9.11</span> M5 cost-audit implementation boundary</a></li>
+  <li><a href="#m5-repeated-seed-implementation-boundary" id="toc-m5-repeated-seed-implementation-boundary" class="nav-link" data-scroll-target="#m5-repeated-seed-implementation-boundary"><span class="header-section-number">9.12</span> M5 repeated-seed implementation boundary</a></li>
   </ul>
 </nav>
     </div>
@@ -363,6 +364,21 @@ context bytes per step    = context bytes per refresh × refresh frequency
 effective bytes per step  = measured payload + context bytes per step</code></pre>
 <p>The CLI <code>scripts/evaluate_m5_cost.py</code> reads <code>configs/communication/m5_cost_audit.yaml</code>, loads the named M4 JSON, calls the pure audit, and writes <code>experiments/artifacts/m5_cost_audit.json</code>. The workbench service <code>run_m5_cost_audit</code> calls the same audit function and writes the same artifact path. Streamlit owns only the frequency widget, action state, and result table.</p>
 <p>The tests separate concerns: <code>tests/test_m5_cost.py</code> checks default, zero, and invalid frequencies plus JSON serialization; <code>tests/test_ui_services.py</code> checks artifact persistence; <code>tests/test_ui.py</code> checks that the action and evidence section remain discoverable. The implementation deliberately has no learned gate, quantizer, packet class, or network simulator.</p>
+</section>
+<section id="m5-repeated-seed-implementation-boundary" class="level2" data-number="9.12">
+<h2 data-number="9.12" class="anchored" data-anchor-id="m5-repeated-seed-implementation-boundary"><span class="header-section-number">9.12</span> M5 repeated-seed implementation boundary</h2>
+<p><code>evaluate_m5_seed_replication</code> in <code>src/predictive_comm/evaluation/m5_replication.py</code> is a thin repetition layer around the existing M4 evaluator and the pure M5 accounting function. For each requested seed it calls the same trajectory collector and <code>evaluate_m4_learned_communication</code> with the values resolved from the unchanged M4 YAML configuration. It then applies <code>audit_receiver_context_cost</code> to that seed’s metrics and passes the resulting rows to <code>summarize_m5_seed_replication</code>.</p>
+<p>The important boundary is what this layer does <strong>not</strong> own:</p>
+<ul>
+<li>it does not define a second world model or message architecture;</li>
+<li>it does not change the M4 train/validation split, visibility mask, target, or loss weights;</li>
+<li>it does not train across seeds or average predictions before measuring error;</li>
+<li>it does not make a claim about statistical significance;</li>
+<li>it does not create per-seed checkpoints or hide failed seeds.</li>
+</ul>
+<p>The aggregate <code>M5SeedReplication</code> object preserves raw per-seed baseline rows, paired B4/B6 focused errors, normal/zero/shuffled B6 ablations, and descriptive summary statistics. Its JSON representation is therefore inspectable without rerunning the evaluator. The plotting function <code>m5_seed_replication_figure</code> creates two deliberately small panels: paired B4 and B6 focused MAE by seed, and baseline mean focused MAE with sample-standard- deviation bars against M5 effective bytes per step. The figure is a reporting aid, not an additional metric.</p>
+<p>The CLI <code>scripts/evaluate_m5_seed_replication.py</code> and the workbench service <code>run_m5_seed_replication</code> call this same evaluator. The UI owns only bounded seed/refresh controls, captured status, and artifact links. The source config, resolved seeds, git commit, platform, and PyTorch version are written with the aggregate JSON so the run can be located and interpreted later.</p>
+<p>The focused subset is still the sender-visible/receiver-blind transition mask; the all-step score remains in the raw rows. Thus the replication adds a stability axis while preserving the original evidence boundary. It is a software experiment on the vector fixture, not a packet trace, radio test, physical acceptance result, or new communication protocol.</p>
 
 
 </section>

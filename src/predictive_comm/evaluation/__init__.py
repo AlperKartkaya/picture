@@ -17,6 +17,11 @@ from .m4_learned import (
     evaluate_m4_learned_communication,
 )
 from .m5_cost import M5CostAudit, M5CostRow, audit_receiver_context_cost
+from .m5_replication import (
+    M5SeedReplication,
+    evaluate_m5_seed_replication,
+    summarize_m5_seed_replication,
+)
 
 __all__ = [
     "CommunicationBaselineResult",
@@ -32,4 +37,7 @@ __all__ = [
     "M5CostAudit",
     "M5CostRow",
     "audit_receiver_context_cost",
+    "M5SeedReplication",
+    "evaluate_m5_seed_replication",
+    "summarize_m5_seed_replication",
 ]

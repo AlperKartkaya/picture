@@ -8,8 +8,10 @@ inspecting artifacts, and rebuilding this book. M2 establishes a measurable
 receiver blind spot with an ideal structured-state upper bound. M3 compares
 sender-local raw/structured messages with a frozen full representation and an
 equal-cost learned bottleneck. M4 adds an explicit innovation and a learned
-receiver-conditioned message with zero/shuffle ablations; resource-aware gates
-and reinforcement learning remain later milestones.
+receiver-conditioned message with zero/shuffle ablations. M5 first charges the
+receiver context explicitly and then repeats that unchanged protocol across
+seeds 0--4; resource-aware gates and reinforcement learning remain later
+milestones.
 
 The compiled deliverables are kept at `docs/book/_book/index.html` and
 `docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf`.

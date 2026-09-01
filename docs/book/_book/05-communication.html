@@ -275,6 +275,7 @@ window.Quarto = {
   <li><a href="#m3-project-decision-sender-local-baselines-before-adaptive-sending" id="toc-m3-project-decision-sender-local-baselines-before-adaptive-sending" class="nav-link" data-scroll-target="#m3-project-decision-sender-local-baselines-before-adaptive-sending"><span class="header-section-number">6.2</span> M3 project decision: sender-local baselines before adaptive sending</a></li>
   <li><a href="#m4-project-decision-condition-the-message-not-the-world-model" id="toc-m4-project-decision-condition-the-message-not-the-world-model" class="nav-link" data-scroll-target="#m4-project-decision-condition-the-message-not-the-world-model"><span class="header-section-number">6.3</span> M4 project decision: condition the message, not the world model</a></li>
   <li><a href="#m5-charge-the-receiver-context-explicitly" id="toc-m5-charge-the-receiver-context-explicitly" class="nav-link" data-scroll-target="#m5-charge-the-receiver-context-explicitly"><span class="header-section-number">6.4</span> M5: charge the receiver context explicitly</a></li>
+  <li><a href="#m5-continuation-repeat-the-unchanged-protocol-across-seeds" id="toc-m5-continuation-repeat-the-unchanged-protocol-across-seeds" class="nav-link" data-scroll-target="#m5-continuation-repeat-the-unchanged-protocol-across-seeds"><span class="header-section-number">6.5</span> M5 continuation: repeat the unchanged protocol across seeds</a></li>
   </ul>
 </nav>
     </div>
@@ -428,6 +429,59 @@ receiver context [9] + message [7]
   --config configs/communication/m5_cost_audit.yaml</code></pre>
 <p>The output is experiments/artifacts/m5_cost_audit.json. The workbench’s Run pipeline view exposes the same action and refresh-frequency control; Inspect evidence shows measured payload, context dimensions, effective bytes, inherited focused mean absolute error, and the source M4 path.</p>
 <p><strong>Evidence boundary.</strong> This is expected-byte accounting, not a captured packet trace. It does not yet model headers, serialization, airtime, latency, packet loss, stale context, energy, or a send/no-send policy. The next decision should be based on whether this explicit cost changes the comparison—not on adding another mechanism automatically.</p>
+</section>
+<section id="m5-continuation-repeat-the-unchanged-protocol-across-seeds" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="m5-continuation-repeat-the-unchanged-protocol-across-seeds"><span class="header-section-number">6.5</span> M5 continuation: repeat the unchanged protocol across seeds</h2>
+<p><strong>Project decision.</strong> Before adding another resource model, M5 now repeats the unchanged M4/M5 protocol on five deterministic seeds (<code>0</code> through <code>4</code>). The purpose is descriptive stability, not a significance test: the evaluator re-generates the same 128-episode vector fixture for each seed, trains the same frozen-GRU B4/B6 heads, applies the same visibility split, and then applies the same receiver-context accounting. No new model, gate, quantizer, packet format, or task is introduced.</p>
+<p>For every seed, the primary target remains next target position on the held-out sender-visible/receiver-blind transitions. The paired quantity is:</p>
+<p><span class="math display">\[
+\Delta_{B6-B4} = \operatorname{MAE}_{B6} - \operatorname{MAE}_{B4}.
+\]</span></p>
+<p>A negative value means B6 has lower focused error for that seed. The aggregate report stores the raw per-seed values and summarizes each baseline with the mean, sample standard deviation, minimum, and maximum. It also retains the normal, zero-message, and shuffled-message B6 interventions so that stability of message use is not confused with stability of a single scalar score.</p>
+<p>The default replication produced the following compact result:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>quantity</th>
+<th style="text-align: right;">descriptive result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>seeds</td>
+<td style="text-align: right;">0, 1, 2, 3, 4</td>
+</tr>
+<tr class="even">
+<td>B6 lower focused MAE than B4</td>
+<td style="text-align: right;">5 / 5 seeds</td>
+</tr>
+<tr class="odd">
+<td>paired <span class="math inline">\(\Delta_{B6-B4}\)</span> mean</td>
+<td style="text-align: right;">-0.008381</td>
+</tr>
+<tr class="even">
+<td>paired <span class="math inline">\(\Delta_{B6-B4}\)</span> sample SD</td>
+<td style="text-align: right;">0.004386</td>
+</tr>
+<tr class="odd">
+<td>paired difference range</td>
+<td style="text-align: right;">[-0.014730, -0.003478]</td>
+</tr>
+<tr class="even">
+<td>B4 effective cost</td>
+<td style="text-align: right;">28 bytes/step</td>
+</tr>
+<tr class="odd">
+<td>B6 effective cost</td>
+<td style="text-align: right;">64 bytes/step</td>
+</tr>
+</tbody>
+</table>
+<p>The result is consistent with a B6 improvement in this fixture, but it is not a general superiority claim: five seeds share the same task, dynamics, model size, and held-out episode protocol. The effective B6 cost is also higher than the measured 28-byte message because nine receiver-context values are charged at every step. The next defensible comparison is therefore a deliberately chosen additional resource or held-out dynamics condition, not automatic invention of an adaptive communication mechanism.</p>
+<p>Run the replication directly with:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/evaluate_m5_seed_replication.py <span class="dt">\\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">--config</span> configs/communication/m5_seed_replication.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The aggregate JSON is <code>experiments/artifacts/m5_seed_replication.json</code>, and the paired/cost figure is <code>experiments/artifacts/m5_seed_replication.png</code>. The same action is available in the workbench’s <strong>Run pipeline</strong> view; the <strong>Inspect evidence</strong> view shows the per-seed table, summary statistics, exact config, and artifact paths.</p>
 
 
 </section>

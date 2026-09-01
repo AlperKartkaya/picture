@@ -121,3 +121,20 @@ frequency, dimensions, measured and effective costs, inherited MAE, source
 commit, and assumptions. This is expected-byte accounting, not a packet trace:
 headers, serialization, airtime, latency, packet loss, energy, and stale context
 are still unmeasured.
+
+## M5 repeated-seed replication
+
+Before adding another resource model, M5 repeats the unchanged M4/M5 protocol
+for five seeds:
+
+    uv run python scripts/evaluate_m5_seed_replication.py \
+      --config configs/communication/m5_seed_replication.yaml
+
+The study writes `m5_seed_replication.json` and `m5_seed_replication.png`.
+The JSON keeps each seed's focused/all-step errors and effective costs, then
+reports descriptive mean, sample standard deviation, minimum, and maximum.
+The paired quantity is `B6 focused MAE - B4 focused MAE`; negative means B6 is
+lower on that seed. The default run found B6 lower on all five seeds, with mean
+difference `-0.0084` and sample standard deviation `0.0044`. This is a
+stability check, not a significance test or a generalization claim. The
+workbench exposes the same seed range and refresh-frequency controls.

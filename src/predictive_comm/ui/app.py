@@ -17,11 +17,13 @@ from predictive_comm.ui.services import (
     load_m3_metrics,
     load_m4_metrics,
     load_m5_cost_metrics,
+    load_m5_seed_replication_metrics,
     load_metrics,
     run_m2_structured_comparison,
     run_m3_baseline_suite,
     run_m4_learned_communication,
     run_m5_cost_audit,
+    run_m5_seed_replication,
     run_simulator_smoke,
     train_m1,
 )
@@ -51,11 +53,14 @@ def main() -> None:
     m5_defaults = _load_config(
         paths.root / "configs" / "communication" / "m5_cost_audit.yaml"
     )
+    m5_replication_defaults = _load_config(
+        paths.root / "configs" / "communication" / "m5_seed_replication.yaml"
+    )
 
     with st.sidebar:
         st.header("Workbench")
         view = st.radio("Choose a view", NAVIGATION, key="workbench_view")
-        st.caption("Current milestone: M5 · receiver-context cost audit")
+        st.caption("Current milestone: M5 · cost audit + seed replication")
         st.caption(
             "Artifacts are local files; the UI does not create a second data store."
         )
@@ -71,7 +76,13 @@ def main() -> None:
         _render_overview(paths)
     elif view == "Run pipeline":
         _render_run_pipeline(
-            paths, defaults, m2_defaults, m3_defaults, m4_defaults, m5_defaults
+            paths,
+            defaults,
+            m2_defaults,
+            m3_defaults,
+            m4_defaults,
+            m5_defaults,
+            m5_replication_defaults,
         )
     elif view == "Inspect evidence":
         _render_evidence(paths)
@@ -245,6 +256,35 @@ def _render_overview(paths: WorkbenchPaths) -> None:
             + str(paths.m5_cost_metrics_path)
         )
 
+    replication = load_m5_seed_replication_metrics(paths)
+    if replication is not None:
+        st.subheader("Latest repeated-seed check")
+        paired = replication["paired_b4_b6"]
+        difference = paired["difference"]
+        with st.container(horizontal=True):
+            st.metric(
+                "Seeds evaluated",
+                str(replication["seed_count"]),
+                border=True,
+            )
+            st.metric(
+                "B6 minus B4 focused MAE",
+                f"{difference['mean']:+.4f}",
+                help="Negative means B6 had lower focused error on average.",
+                border=True,
+            )
+            st.metric(
+                "B6 lower-error seeds",
+                f"{paired['b6_lower_error_count']}/{replication['seed_count']}",
+                border=True,
+            )
+        st.caption(
+            "Descriptive paired result; source config: "
+            + str(replication["source_config"])
+            + " · artifact: "
+            + str(paths.m5_seed_replication_metrics_path)
+        )
+
 
 def _render_run_pipeline(
     paths: WorkbenchPaths,
@@ -253,6 +293,7 @@ def _render_run_pipeline(
     m3_defaults: dict[str, Any],
     m4_defaults: dict[str, Any],
     m5_defaults: dict[str, Any],
+    m5_replication_defaults: dict[str, Any],
 ) -> None:
     """Render one ordered execution path with historical controls kept secondary."""
     st.subheader("Run pipeline")
@@ -265,6 +306,7 @@ def _render_run_pipeline(
     _render_data_and_model(paths, defaults)
     _render_m4_controls(paths, m4_defaults)
     _render_m5_controls(paths, m5_defaults)
+    _render_m5_replication_controls(paths, m5_replication_defaults, m4_defaults)
     with st.expander("Historical controls: M3 baseline suite"):
         _render_m3_controls(paths, m3_defaults)
     with st.expander("Historical controls: M2 ideal structured-state upper bound"):
@@ -648,6 +690,98 @@ def _render_m5_controls(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None
                 st.exception(error)
 
 
+def _render_m5_replication_controls(
+    paths: WorkbenchPaths,
+    defaults: dict[str, Any],
+    m4_defaults: dict[str, Any],
+) -> None:
+    """Render the bounded repeated-seed check without adding another model."""
+    with st.container(border=True):
+        st.subheader("Stage 5 · repeat M4/M5 across seeds")
+        st.write(
+            "This check reruns the unchanged M4 evaluator for several seeds, then "
+            "applies the M5 context-cost accounting to each run. It reports "
+            "descriptive variability; it does not tune seeds or perform a "
+            "significance test."
+        )
+        seed_defaults = [int(seed) for seed in defaults.get("seeds", [0, 1, 2, 3, 4])]
+        start_seed_default = seed_defaults[0] if seed_defaults else 0
+        seed_count_default = max(2, len(seed_defaults))
+        configured_frequency = float(defaults.get("context_refresh_frequency", 1.0))
+        with st.form("m5-seed-replication-form", border=True):
+            left, right = st.columns(2)
+            with left:
+                start_seed = st.number_input(
+                    "First seed",
+                    min_value=0,
+                    value=start_seed_default,
+                    key="m5_replication_start_seed",
+                )
+                seed_count = st.number_input(
+                    "Number of seeds",
+                    min_value=2,
+                    max_value=10,
+                    value=seed_count_default,
+                    key="m5_replication_seed_count",
+                )
+            with right:
+                context_refresh_frequency = st.number_input(
+                    "Context refresh frequency",
+                    min_value=0.0,
+                    max_value=1.0,
+                    value=configured_frequency,
+                    step=0.1,
+                    format="%.2f",
+                    key="m5_replication_context_frequency",
+                    help="Expected fresh context exchanges per evaluated step.",
+                )
+                submitted = st.form_submit_button(
+                    "Run repeated-seed check",
+                    type="primary",
+                    icon=":material/refresh:",
+                )
+        seeds = list(range(int(start_seed), int(start_seed) + int(seed_count)))
+        source_config_path = (
+            paths.root / "configs" / "communication" / "m4_receiver_conditioned.yaml"
+        )
+        st.caption(f"Seeds: `{seeds}` · source M4 config: `{source_config_path}`")
+        st.caption(
+            f"Outputs: `{paths.m5_seed_replication_metrics_path}`, "
+            f"`{paths.m5_seed_replication_plot_path}`"
+        )
+        if submitted:
+            try:
+                with st.spinner(
+                    f"Repeating the M4/M5 protocol for {len(seeds)} seeds on CPU"
+                ):
+                    replication = run_m5_seed_replication(
+                        paths,
+                        seeds=seeds,
+                        m4_config=m4_defaults,
+                        context_refresh_frequency=float(context_refresh_frequency),
+                        config_path=str(
+                            paths.root
+                            / "configs"
+                            / "communication"
+                            / "m5_seed_replication.yaml"
+                        ),
+                    )
+                paired = replication.to_dict()["paired_b4_b6"]
+                st.success(
+                    "Repeated-seed check saved. Open **Inspect evidence** to read "
+                    "the paired values and descriptive spread."
+                )
+                st.write(
+                    f"B6 was lower than B4 on "
+                    f"{paired['b6_lower_error_count']}/{len(seeds)} seeds; "
+                    f"mean B6 − B4 focused MAE was "
+                    f"{paired['difference']['mean']:+.6f}."
+                )
+            except Exception as error:
+                st.error("Repeated-seed check failed.")
+                st.exception(error)
+
+
 def _render_m3_controls(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None:
     """Render the retained M3 controls without presenting them as current."""
     st.write(
@@ -830,6 +964,7 @@ def _render_evidence(paths: WorkbenchPaths) -> None:
     _render_data_provenance(paths)
     _render_latest_m4(paths)
     _render_m5_cost_audit(paths)
+    _render_m5_seed_replication(paths)
     _render_simulation(paths)
     _render_artifact_manifest(paths)
     with st.expander("Historical M1–M3 evidence"):
@@ -1014,6 +1149,87 @@ def _render_m5_cost_audit(paths: WorkbenchPaths) -> None:
     )
 
 
+def _render_m5_seed_replication(paths: WorkbenchPaths) -> None:
+    """Render per-seed values and descriptive paired variability."""
+    st.subheader("M5 repeated-seed replication")
+    metrics = load_m5_seed_replication_metrics(paths)
+    if metrics is None:
+        st.warning(
+            "No repeated-seed artifact exists yet. Run the check from **Run pipeline**."
+        )
+        return
+    paired = metrics["paired_b4_b6"]
+    difference = paired["difference"]
+    st.write(
+        f"This artifact repeats the unchanged M4/M5 protocol for "
+        f"{metrics['seed_count']} "
+        "seeds. The paired difference is **B6 focused MAE − B4 focused MAE**; "
+        "negative values mean B6 is lower on that seed."
+    )
+    with st.container(horizontal=True):
+        st.metric("Seed count", str(metrics["seed_count"]), border=True)
+        st.metric(
+            "Mean paired difference",
+            f"{difference['mean']:+.4f}",
+            help="B6 focused MAE minus B4 focused MAE.",
+            border=True,
+        )
+        st.metric(
+            "B6 lower-error seeds",
+            f"{paired['b6_lower_error_count']}/{metrics['seed_count']}",
+            border=True,
+        )
+    st.dataframe(
+        [
+            {
+                "seed": row["seed"],
+                "B4 focused MAE": row["b4_focused_mae"],
+                "B6 focused MAE": row["b6_focused_mae"],
+                "B6 − B4 focused MAE": row["difference_b6_minus_b4"],
+            }
+            for row in paired["per_seed"]
+        ],
+        hide_index=True,
+    )
+    st.caption(
+        "Paired summary: mean "
+        f"{difference['mean']:+.6f} · sample SD {difference['sample_std']:.6f} · "
+        f"range [{difference['minimum']:+.6f}, {difference['maximum']:+.6f}]."
+    )
+    st.dataframe(
+        [
+            {
+                "message representation": _short_baseline_name(row["name"]),
+                "effective bytes/step": row["effective_bytes_per_step"],
+                "focused MAE mean": row["focused_mae"]["mean"],
+                "focused MAE sample SD": row["focused_mae"]["sample_std"],
+                "focused MAE range": (
+                    f"{row['focused_mae']['minimum']:.4f}–"
+                    f"{row['focused_mae']['maximum']:.4f}"
+                ),
+            }
+            for row in metrics["baseline_summaries"]
+        ],
+        hide_index=True,
+    )
+    if paths.m5_seed_replication_plot_path.exists():
+        st.image(
+            str(paths.m5_seed_replication_plot_path),
+            caption="M5 repeated-seed focused-error spread and effective cost",
+        )
+    st.caption(
+        f"Source config: `{metrics['source_config']}` · metrics: "
+        f"`{paths.m5_seed_replication_metrics_path}` · plot: "
+        f"`{paths.m5_seed_replication_plot_path}`"
+    )
+    st.info(
+        "These are descriptive repeated-seed software results, not a significance "
+        "test or a claim of generalization. The study does not add a new channel "
+        "resource or M6 interpretability mechanism.",
+        icon=":material/info:",
+    )
+
+
 def _render_baseline_table(
     metrics: dict[str, Any], plot_path: Path, milestone: str
 ) -> None:
@@ -1170,6 +1386,18 @@ def _render_artifact_manifest(paths: WorkbenchPaths) -> None:
             paths.m5_cost_metrics_path,
             "measured payload plus context-adjusted bytes and inherited MAE",
             "M5 cost-audit service",
+        ),
+        (
+            "M5 repeated-seed metrics",
+            paths.m5_seed_replication_metrics_path,
+            "per-seed errors, descriptive spread, paired B4/B6 differences",
+            "M5 replication service",
+        ),
+        (
+            "M5 repeated-seed figure",
+            paths.m5_seed_replication_plot_path,
+            "paired seed variation and effective-cost error summary",
+            "M5 replication service",
         ),
         (
             "M1 trajectory data",

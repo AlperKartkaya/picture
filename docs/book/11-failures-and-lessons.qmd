@@ -63,3 +63,23 @@ The lab notebook records failed hypotheses and implementation surprises. This ch
 - The audit is an expected-byte scenario, not a packet trace. Headers,
   serialization, latency, loss, airtime, energy, and stale context remain open
   measurements. No adaptive gate or quantizer is justified yet.
+
+## M5 repeated-seed lessons
+
+- Repeating the unchanged M4 protocol across seeds was a better next step than
+  immediately adding another mechanism. It tests whether the observed B4/B6
+  ordering is tied to one random initialization without changing the question.
+- B6 had lower focused MAE than B4 on all five default seeds, with paired
+  difference mean `-0.008381` and sample SD `0.004386`. This is useful
+  descriptive stability evidence, not a significance test or a claim of
+  generalization.
+- The cost audit remains important after replication: B6's 28-byte measured
+  message becomes 64 effective bytes per step when its nine context values are
+  refreshed every step. A stable error comparison can still be an incomplete
+  efficiency comparison.
+- The raw per-seed rows and normal/zero/shuffled interventions are retained in
+  `m5_seed_replication.json`; aggregating first and discarding the seed-level
+  evidence would make later diagnosis harder.
+- The bounded result does not justify a send/no-send gate, quantizer, packet
+  simulator, or adaptive rate allocator. The next question must name the
+  resource or held-out condition that such a component would measure.

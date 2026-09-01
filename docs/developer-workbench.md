@@ -34,6 +34,10 @@ The pipeline is ordered from left to right in the research sequence:
    checkpoint, metrics, and trade-off figure.
 4. **Run M5 receiver-context cost audit** reads the saved M4 metrics and writes
    an expected context-adjusted cost table without retraining.
+5. **Run repeated-seed check** reruns the unchanged M4 protocol for a bounded
+   seed list, applies the same M5 cost audit to every run, and writes one
+   per-seed JSON summary plus a variability figure. It does not tune seeds or
+   add a new model/channel mechanism.
 
 The M4 action is self-contained and does not silently reuse an M1 artifact.
 This makes the data and training boundary inspectable. Historical M2 and M3
@@ -69,6 +73,13 @@ M4 source artifact and warns that the accounting is counterfactual rather
 than a captured packet trace. The trajectory viewer uses the exact selected
 .npz path and states that the plot is a deterministic point-dynamics
 visualization.
+
+The repeated-seed section reports the paired B4/B6 focused-error difference for
+each seed, then mean, sample standard deviation, minimum, and maximum for every
+baseline. Negative `B6 − B4` values mean B6 had lower focused error on that
+seed. The raw values and effective M5 byte costs remain in
+`experiments/artifacts/m5_seed_replication.json`; the figure is
+`experiments/artifacts/m5_seed_replication.png`.
 
 ## M5 cost audit — what resource did we charge?
 
@@ -120,10 +131,11 @@ freshly rendered book are the reproducible record.
 
 A successful UI action has exactly the evidence status of the underlying local
 API/command. Current M4 prediction evidence is a one-seed result on a small
-vector fixture. M5's context-adjusted bytes are an expected accounting
-scenario, not a packet trace. Neither establishes generalization, a complete
-network protocol, physical realism, or superiority over all communication
-designs.
+vector fixture; the repeated-seed check adds descriptive stability evidence
+without changing that task. M5's context-adjusted bytes are an expected
+accounting scenario, not a packet trace. Neither establishes generalization, a
+complete network protocol, physical realism, or superiority over all
+communication designs.
 
 ## Automation remains available
 

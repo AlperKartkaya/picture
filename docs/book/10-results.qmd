@@ -145,5 +145,67 @@ not a claim about a real link or a general optimum.
 
 The audit is intentionally counterfactual. It does not capture packet headers,
 serialization, airtime, latency, packet loss, context staleness, energy, or a
-send/no-send policy. The next decision is whether repeated seeds or a different
-measured resource should come before adding adaptive communication machinery.
+send/no-send policy. We therefore repeated this unchanged protocol across seeds
+before selecting another resource model.
+
+## M5 repeated-seed replication {#sec-m5-repeated-seed}
+
+**Result (seeds 0–4, unchanged M4 protocol).** Each seed regenerates the same
+128-episode × 32-transition vector fixture, trains the same frozen-GRU B4/B6
+heads, evaluates the final 25% of episodes, and applies the default M5 context
+refresh frequency of 1.0. The table reports focused sender-visible/receiver-
+blind next-target-position MAE. The standard deviation is the **sample** SD
+across seeds; it is descriptive and not a significance estimate.
+
+| baseline | effective bytes / step | focused MAE mean | sample SD | focused MAE range |
+|---|---:|---:|---:|---:|
+| B0 no communication | 0 | 0.319455 | 0.000000 | [0.319455, 0.319455] |
+| B1 raw observations | 28 | 0.027500 | 0.000000 | [0.027500, 0.027500] |
+| B2 structured track | 16 | 0.027500 | 0.000000 | [0.027500, 0.027500] |
+| B3 full representation | 256 | 0.040258 | 0.010829 | [0.027402, 0.058299] |
+| B4 fixed bottleneck | 28 | 0.036214 | 0.007150 | [0.026940, 0.043209] |
+| B5 innovation/residual | 16 | 0.027500 | 0.000000 | [0.027500, 0.027500] |
+| B6 receiver-conditioned message | 64 | 0.027834 | 0.006459 | [0.020266, 0.036896] |
+
+The paired comparison is more direct than comparing two independently sorted
+averages. For each seed, B4 and B6 are evaluated on the same held-out focused
+steps, and the paired difference is $\Delta_{B6-B4} = MAE_{B6} - MAE_{B4}$:
+
+| seed | B4 focused MAE | B6 focused MAE | $\Delta_{B6-B4}$ |
+|---:|---:|---:|---:|
+| 0 | 0.026940 | 0.020266 | -0.006673 |
+| 1 | 0.038562 | 0.023832 | -0.014730 |
+| 2 | 0.043209 | 0.036896 | -0.006313 |
+| 3 | 0.030523 | 0.027046 | -0.003478 |
+| 4 | 0.041838 | 0.031129 | -0.010708 |
+| **mean** | — | — | **-0.008381** |
+| **sample SD** | — | — | **0.004386** |
+
+B6 has lower focused MAE than B4 on **5/5 seeds** in this bounded fixture. The
+result is consistent with the one-seed M4 observation, but the accounting
+matters: B4 remains 28 effective bytes per step while B6 is 64 because its nine
+receiver-context values are charged at every step. The replication therefore
+does not say that B6 is the best communication policy; it says that the paired
+comparison is stable across these five seeds under this explicit cost scenario.
+
+![M5 repeated-seed focused error and effective cost](figures/m5-seed-replication.png){#fig-m5-seed-replication}
+
+The B6 message-use interventions remain separate from the baseline table. Across
+the five seeds, normal-message focused MAE is `0.027834 ± 0.006459`, while
+zero-message is `0.276394 ± 0.015120` and shuffled-message is
+`0.517272 ± 0.033198` (mean ± sample SD). These values support a narrow
+observability statement: the trained head uses message content in every
+replication. They do not establish that the message generalizes beyond the
+fixture or that the intervention distribution represents a real channel.
+
+The exact aggregate is
+`experiments/artifacts/m5_seed_replication.json`; the figure is
+`experiments/artifacts/m5_seed_replication.png`. The source configuration is
+`configs/communication/m5_seed_replication.yaml`, and the workbench's Inspect
+evidence view presents the same paths and raw per-seed rows.
+
+**Evidence boundary.** This is still small-fixture software evidence. It does
+not vary dynamics, sensor models, held-out tasks, packet traces, headers,
+latency, loss, airtime, energy, or physical hardware. The next milestone must
+choose one concrete measured resource or held-out condition from this evidence;
+adding adaptive machinery without that choice would be overengineering.

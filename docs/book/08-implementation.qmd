@@ -262,3 +262,44 @@ invalid frequencies plus JSON serialization; `tests/test_ui_services.py` checks
 artifact persistence; `tests/test_ui.py` checks that the action and evidence
 section remain discoverable. The implementation deliberately has no learned
 gate, quantizer, packet class, or network simulator.
+
+## M5 repeated-seed implementation boundary
+
+`evaluate_m5_seed_replication` in
+`src/predictive_comm/evaluation/m5_replication.py` is a thin repetition layer
+around the existing M4 evaluator and the pure M5 accounting function. For each
+requested seed it calls the same trajectory collector and
+`evaluate_m4_learned_communication` with the values resolved from the unchanged
+M4 YAML configuration. It then applies `audit_receiver_context_cost` to that
+seed's metrics and passes the resulting rows to
+`summarize_m5_seed_replication`.
+
+The important boundary is what this layer does **not** own:
+
+- it does not define a second world model or message architecture;
+- it does not change the M4 train/validation split, visibility mask, target, or
+  loss weights;
+- it does not train across seeds or average predictions before measuring error;
+- it does not make a claim about statistical significance;
+- it does not create per-seed checkpoints or hide failed seeds.
+
+The aggregate `M5SeedReplication` object preserves raw per-seed baseline rows,
+paired B4/B6 focused errors, normal/zero/shuffled B6 ablations, and descriptive
+summary statistics. Its JSON representation is therefore inspectable without
+rerunning the evaluator. The plotting function
+`m5_seed_replication_figure` creates two deliberately small panels: paired B4
+and B6 focused MAE by seed, and baseline mean focused MAE with sample-standard-
+deviation bars against M5 effective bytes per step. The figure is a reporting
+aid, not an additional metric.
+
+The CLI `scripts/evaluate_m5_seed_replication.py` and the workbench service
+`run_m5_seed_replication` call this same evaluator. The UI owns only bounded
+seed/refresh controls, captured status, and artifact links. The source config,
+resolved seeds, git commit, platform, and PyTorch version are written with the
+aggregate JSON so the run can be located and interpreted later.
+
+The focused subset is still the sender-visible/receiver-blind transition mask;
+the all-step score remains in the raw rows. Thus the replication adds a
+stability axis while preserving the original evidence boundary. It is a
+software experiment on the vector fixture, not a packet trace, radio test,
+physical acceptance result, or new communication protocol.

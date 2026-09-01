@@ -6,7 +6,7 @@ This repository is an open-source research/engineering testbed for cooperative t
 
 ## Current status
 
-**M5 cost audit is complete locally.** The repository contains a
+**M5 cost audit and repeated-seed replication are complete locally.** The repository contains a
 deterministic two-agent contract fixture, a thin adapter for the maintained
 MPE2 multi-agent simulator, a scripted trajectory collector, a small
 supervised recurrent predictor, and a local developer workbench. M2
@@ -18,9 +18,11 @@ at an equal measured 28-byte payload cost.
 
 M5 makes the receiver-context assumption explicit without retraining. At the
 default refresh frequency of 1.0, B5 is 16 effective bytes per step and B6 is
-64 effective bytes per step. The prediction result remains a controlled
-one-seed software result; the M5 numbers are expected accounting, not a packet
-trace, generalization claim, complete network protocol, or deployment claim.
+64 effective bytes per step. The repeated-seed check reruns that unchanged
+protocol for seeds 0--4: B6 has lower focused error than B4 on all five seeds,
+with a mean paired difference of -0.0084 (B6 minus B4) and sample standard
+deviation 0.0044. These are descriptive software results, not a significance
+test, generalization claim, complete network protocol, or deployment claim.
 
 ```text
                          moving target
@@ -73,6 +75,7 @@ uv run python scripts/evaluate_communication.py --config configs/communication/m
 uv run python scripts/evaluate_communication_baselines.py --config configs/communication/m3_baselines.yaml
 uv run python scripts/evaluate_learned_communication.py --config configs/communication/m4_receiver_conditioned.yaml
 uv run python scripts/evaluate_m5_cost.py --config configs/communication/m5_cost_audit.yaml
+uv run python scripts/evaluate_m5_seed_replication.py --config configs/communication/m5_seed_replication.yaml
 uvx --from quarto-cli==1.10.18 quarto render docs/book
 ```
 
@@ -104,7 +107,8 @@ directory is the freshly rendered deliverable.
 - `src/predictive_comm/evaluation/communication.py` — causal B0 and ideal structured B2 comparison (M2).
 - `src/predictive_comm/evaluation/m3_baselines.py` — sender-local B1/B2 plus frozen-GRU B3/B4 suite (M3).
 - `src/predictive_comm/evaluation/m4_learned.py` — explicit B5 innovation and learned receiver-conditioned B6 with zero/shuffle ablations (M4).
-- src/predictive_comm/evaluation/m5_cost.py — receiver-context cost accounting over recorded M4 metrics (M5).
+- `src/predictive_comm/evaluation/m5_cost.py` — receiver-context cost accounting over recorded M4 metrics (M5).
+- `src/predictive_comm/evaluation/m5_replication.py` — repeated-seed summaries and paired B4/B6 variability (M5 continuation).
 - `src/predictive_comm/ui/` — Streamlit workbench and project-owned UI services.
 - `DESIGN.md` — current information architecture, content voice, and UI scope.
 - `docs/plans/` — active corrective plans and acceptance criteria.
@@ -134,5 +138,7 @@ communication result: B2 reads diagnostic ground truth to provide an ideal
 upper bound. M3 removes that oracle from the deployable comparison. M4 adds
 B5's interpretable sender-local innovation and B6's learned receiver-
 conditioned message. M5 now audits B5/B6 receiver-context cost without
-changing their predictions. Repeated seeds and richer resource models remain
-open questions; these current figures are not superiority or deployment claims.
+changing their predictions, then repeats the same protocol across five seeds.
+The seed result is a descriptive stability check, not a significance test. A
+richer resource model and M6 interpretability remain open; these current
+figures are not superiority or deployment claims.

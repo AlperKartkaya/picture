@@ -36,9 +36,10 @@ held-out transitions and target labels are retained.
 
 The current result is software evidence from a deterministic vector fixture.
 It is not evidence of physical flight, hardware-in-the-loop acceptance,
-wireless performance, or generalization beyond the recorded split. One seed is
-enough for a pipeline smoke result, not for a superiority claim. Repeated seeds,
-held-out dynamics, and a charged receiver-context budget are future tests.
+wireless performance, or generalization beyond the recorded split. The original
+one-seed M4 run was enough for a pipeline smoke result, not for a superiority
+claim. M5 now adds a five-seed descriptive check and a charged receiver-context
+budget; held-out dynamics and richer channel measurements remain future tests.
 
 Do not cherry-pick a favorable run. Keep failed runs and update the lab notebook
 with the question, change, result, interpretation, and next question.
@@ -79,3 +80,48 @@ not a packet trace. It omits headers, serialization, airtime, latency, packet
 loss, energy, and stale-context semantics. The result tells us how much the
 comparison changes under this explicit assumption; it does not tell us whether
 an actual radio can deliver that context.
+
+## The repeated-seed replication protocol
+
+**Project decision.** M5 repeats the unchanged M4 evaluator before we introduce
+another communication resource or learning mechanism. The default input is the
+same `sensor_range=0.6` cooperative-tracking fixture, the same 128 episodes ×
+32 transitions, the same final-25%-episode holdout, and the same training
+hyperparameters from `configs/communication/m4_receiver_conditioned.yaml`.
+Only the deterministic seed changes: the default set is `[0, 1, 2, 3, 4]`.
+
+For each seed the evaluator records the raw B0–B6 rows, the 119-step focused
+subset when available, all-step and focused two-coordinate MAE, measured
+payload, and the M5 effective cost. B4 and B6 are paired within the same seed;
+the reported difference is B6 focused MAE minus B4 focused MAE. A negative
+difference favors B6. Descriptive summaries use the arithmetic mean, **sample**
+standard deviation (`n-1` denominator), minimum, and maximum. The report also
+counts how many seeds have lower B6 error, ties, or higher B6 error. These
+summaries describe this protocol; they are not a statistical significance test
+and do not adjust for multiple tasks or hyperparameter search.
+
+The normal, zero-message, and shuffled-message B6 conditions are summarized
+separately. They use the same held-out transitions and labels as the trained
+message, so an intervention is not silently presented as a separately trained
+baseline.
+
+The reproducible command is:
+
+```bash
+uv run python scripts/evaluate_m5_seed_replication.py \\
+  --config configs/communication/m5_seed_replication.yaml
+```
+
+The command writes `experiments/artifacts/m5_seed_replication.json` and
+`experiments/artifacts/m5_seed_replication.png`. The JSON retains the resolved
+seed list, source configuration, context refresh frequency, float width, raw
+per-seed measurements, summary statistics, and assumptions. The workbench
+exposes the same seed controls and displays those artifact paths. No checkpoint
+is created for each seed because the study is a bounded replication of the
+existing M4 pipeline; the aggregate JSON is the primary result artifact.
+
+**Evidence boundary.** Five seeds reduce the chance that the one-seed M4
+comparison is accidental, but they do not establish generalization to new
+dynamics, sensor models, episode distributions, channel traces, or physical
+systems. The protocol is intentionally stopped here until its evidence is
+interpreted and a concrete resource question is selected.

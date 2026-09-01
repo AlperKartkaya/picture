@@ -1,0 +1,7 @@
+# M5 repeats the unchanged M4 protocol across seeds before adding another
+# communication resource model. Statistics are descriptive, not a significance test.
+base_config: configs/communication/m4_receiver_conditioned.yaml
+seeds: [0, 1, 2, 3, 4]
+context_refresh_frequency: 1.0
+output: experiments/artifacts/m5_seed_replication.json
+plot: experiments/artifacts/m5_seed_replication.png

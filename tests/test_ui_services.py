@@ -10,11 +10,13 @@ from predictive_comm.ui.services import (
     load_m3_metrics,
     load_m4_metrics,
     load_m5_cost_metrics,
+    load_m5_seed_replication_metrics,
     load_metrics,
     run_m2_structured_comparison,
     run_m3_baseline_suite,
     run_m4_learned_communication,
     run_m5_cost_audit,
+    run_m5_seed_replication,
     run_simulator_smoke,
     train_m1,
 )
@@ -190,3 +192,46 @@ def test_workbench_persists_m5_cost_audit(tmp_path) -> None:
     metrics = load_m5_cost_metrics(paths)
     assert metrics is not None
     assert metrics["output_path"] == str(paths.m5_cost_metrics_path)
+
+
+def test_workbench_persists_repeated_seed_replication(tmp_path) -> None:
+    paths = WorkbenchPaths(tmp_path)
+    m4_config = {
+        "environment": {"sensor_range": 0.6, "dt": 0.1, "world_limit": 2.0},
+        "data": {"episodes": 32, "horizon": 16},
+        "model": {
+            "observation_dim": 7,
+            "action_dim": 2,
+            "encoder_dim": 8,
+            "latent_dim": 8,
+        },
+        "communication": {
+            "sender_index": 0,
+            "receiver_index": 1,
+            "float_bytes": 4,
+            "bottleneck_dim": 7,
+            "message_dim": 7,
+        },
+        "training": {
+            "world_model_epochs": 2,
+            "world_model_learning_rate": 1e-3,
+            "fusion_epochs": 5,
+            "fusion_learning_rate": 3e-3,
+            "complementary_weight": 8.0,
+        },
+        "validation_fraction": 0.25,
+    }
+
+    replication = run_m5_seed_replication(
+        paths,
+        seeds=[0, 1],
+        m4_config=m4_config,
+    )
+
+    assert paths.m5_seed_replication_metrics_path.exists()
+    assert paths.m5_seed_replication_plot_path.exists()
+    assert replication.seeds == (0, 1)
+    metrics = load_m5_seed_replication_metrics(paths)
+    assert metrics is not None
+    assert metrics["study"] == "repeated_seed_replication"
+    assert metrics["output_path"] == str(paths.m5_seed_replication_metrics_path)

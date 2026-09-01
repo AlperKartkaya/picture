@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import matplotlib
 
@@ -154,6 +155,71 @@ def communication_tradeoff_figure(
     else:
         title = "M2: communication need before learned messages"
     figure.suptitle(title)
+    figure.savefig(output, dpi=140)
+    plt.close(figure)
+    return output
+
+
+def m5_seed_replication_figure(
+    replication: Mapping[str, Any] | Any,
+    output_path: str | Path,
+) -> Path:
+    """Plot paired B4/B6 seed variation and all-baseline error summaries."""
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    payload = replication.to_dict() if hasattr(replication, "to_dict") else replication
+    paired = payload["paired_b4_b6"]["per_seed"]
+    baseline_summaries = payload["baseline_summaries"]
+
+    seeds = [int(row["seed"]) for row in paired]
+    b4_values = [float(row["b4_focused_mae"]) for row in paired]
+    b6_values = [float(row["b6_focused_mae"]) for row in paired]
+    labels = [str(row["name"]).split(" ", maxsplit=1)[0] for row in baseline_summaries]
+    costs = [float(row["effective_bytes_per_step"]) for row in baseline_summaries]
+    means = [float(row["focused_mae"]["mean"]) for row in baseline_summaries]
+    standard_deviations = [
+        float(row["focused_mae"]["sample_std"]) for row in baseline_summaries
+    ]
+
+    colors = ["#2f6f9f", "#c45a32"]
+    figure, axes = plt.subplots(1, 2, figsize=(11, 4), constrained_layout=True)
+    axes[0].plot(seeds, b4_values, marker="o", color=colors[0], label="B4")
+    axes[0].plot(seeds, b6_values, marker="o", color=colors[1], label="B6")
+    axes[0].set_title("Paired focused error by seed")
+    axes[0].set_xlabel("Seed")
+    axes[0].set_ylabel("Target position MAE")
+    axes[0].set_xticks(seeds)
+    axes[0].legend(frameon=False)
+
+    axes[1].errorbar(
+        costs,
+        means,
+        yerr=standard_deviations,
+        fmt="o",
+        capsize=4,
+        color="#3f8f6b",
+    )
+    label_offsets = {
+        "B0": (6, 6),
+        "B1": (6, 16),
+        "B2": (6, -14),
+        "B3": (6, 6),
+        "B4": (6, 16),
+        "B5": (6, -28),
+        "B6": (6, 6),
+    }
+    for x_value, y_value, label in zip(costs, means, labels, strict=True):
+        axes[1].annotate(
+            label,
+            (x_value, y_value),
+            xytext=label_offsets.get(label, (6, 6)),
+            textcoords="offset points",
+        )
+    axes[1].set_title("Mean focused error ± sample SD")
+    axes[1].set_xlabel("Effective bytes per evaluated step")
+    axes[1].set_ylabel("Target position MAE")
+    axes[1].set_xlim(left=-1)
+    figure.suptitle("M5 repeated-seed replication")
     figure.savefig(output, dpi=140)
     plt.close(figure)
     return output
