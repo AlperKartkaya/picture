@@ -76,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -140,7 +169,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -152,25 +181,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -202,8 +231,18 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#problem" id="toc-problem" class="nav-link active" data-scroll-target="#problem"><span class="header-section-number">2.1</span> Problem</a></li>
+  <li><a href="#intuition" id="toc-intuition" class="nav-link" data-scroll-target="#intuition"><span class="header-section-number">2.2</span> Intuition</a></li>
+  <li><a href="#formal-question" id="toc-formal-question" class="nav-link" data-scroll-target="#formal-question"><span class="header-section-number">2.3</span> Formal question</a></li>
+  <li><a href="#what-is-in-scope-now" id="toc-what-is-in-scope-now" class="nav-link" data-scroll-target="#what-is-in-scope-now"><span class="header-section-number">2.4</span> What is in scope now</a></li>
+  <li><a href="#where-evidence-lives" id="toc-where-evidence-lives" class="nav-link" data-scroll-target="#where-evidence-lives"><span class="header-section-number">2.5</span> Where evidence lives</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -227,11 +266,43 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><strong>Established concept.</strong> Autonomous systems often maintain only partial views of a shared physical world. The project asks what information one system should communicate so another system can predict that world better.</p>
+<section id="problem" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="problem"><span class="header-section-number">2.1</span> Problem</h2>
+<p>Autonomous systems often maintain different, partial views of a shared physical world. A message is useful only if it gives the receiver information that changes a prediction it could not make from its own history. Sending a smaller vector is therefore not automatically better: it may be cheaper but carry no useful information, or it may omit the one fact the receiver is missing.</p>
+</section>
+<section id="intuition" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="intuition"><span class="header-section-number">2.2</span> Intuition</h2>
+<p>Imagine two observers tracking a moving target. Observer A currently sees the target; observer B does not. The interesting question is not whether A can send <em>something</em>, but whether A can send enough about the target’s motion for B to predict the next position, while spending a measured amount of communication resource.</p>
+</section>
+<section id="formal-question" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="formal-question"><span class="header-section-number">2.3</span> Formal question</h2>
+<p>Agent <span class="math inline">\(i\)</span> receives a local observation <span class="math inline">\(o_{i,t}\)</span> and maintains a predictive state <span class="math inline">\(z_{i,t}\)</span>:</p>
+<p><span class="math display">\[
+z_{i,t}=F_\theta(z_{i,t-1},o_{i,t},a_{i,t-1}).
+\]</span></p>
+<p>The sender produces a message <span class="math inline">\(m_{i\rightarrow j,t}\)</span>. The receiver combines that message with its own context and predicts the next target position:</p>
+<p><span class="math display">\[
+\hat y_{j,t+1}=P_\psi(z_{j,t},m_{i\rightarrow j,t}),
+\qquad
+\mathcal L=\operatorname{MAE}(\hat y_{j,t+1},y_{t+1}).
+\]</span></p>
+<p>The first question is therefore:</p>
+<blockquote class="blockquote">
+<p>Given partial observations and local predictive models, which communication representation most improves the receiver’s next-position prediction per measured payload cost?</p>
+</blockquote>
 <p><strong>Project decision.</strong> We start with cooperative dynamic tracking because it is visually understandable, transferable to inspection/search/monitoring, and small enough to test on a CPU.</p>
 <p><strong>Hypothesis.</strong> Communication should be evaluated by predictive improvement per measured resource, not by latent dimensionality alone.</p>
+</section>
+<section id="what-is-in-scope-now" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="what-is-in-scope-now"><span class="header-section-number">2.4</span> What is in scope now</h2>
+<p>M0–M4 use two agents, a moving point target, vector observations, supervised prediction, and a sender-visible/receiver-blind validation subset. The current question does not include reinforcement learning, pixels, packet loss, wireless airtime, or a claim that the learned message is generally optimal. Those are possible later experiments only if the current evidence justifies them.</p>
+</section>
+<section id="where-evidence-lives" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="where-evidence-lives"><span class="header-section-number">2.5</span> Where evidence lives</h2>
+<p>The input trajectories are <code>.npz</code> artifacts under <code>experiments/artifacts/</code>; the YAML configuration records the simulator and training choices; the JSON metrics record the split, subset counts, errors, and payload accounting; and the PNG trade-off figure is a human-readable summary. The workbench’s <strong>Inspect evidence</strong> view shows these paths together so that a metric can be traced back to the data and command that produced it.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

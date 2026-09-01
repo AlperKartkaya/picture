@@ -41,10 +41,11 @@ uv run python scripts/evaluate_communication.py \
   --config configs/communication/m2_structured.yaml
 ```
 
-The Communication tab of `uv run predictive-comm-ui` calls the same
-project-owned evaluator and displays the JSON metrics plus a prediction/cost
-figure. M2 does not make a claim about learned communication superiority; its
-oracle remains a historical control for M3.
+The **Run pipeline** view of `uv run predictive-comm-ui` calls the same
+project-owned evaluator. The **Inspect evidence** view displays the JSON metrics
+plus a prediction/cost figure and their provenance. M2 does not make a claim
+about learned communication superiority; its oracle remains a historical
+control for M3.
 
 ## M3 project decision: sender-local baselines before adaptive sending
 
@@ -101,9 +102,10 @@ uv run python scripts/evaluate_communication_baselines.py \
   --config configs/communication/m3_baselines.yaml
 ```
 
-The workbench's Communication tab calls the same service. It exposes episode,
-sensor, model, bottleneck, and training controls, then displays the JSON
-metrics, checkpoint path, cost table, equal-cost flag, and trade-off figure.
+The workbench's **Run pipeline** view calls the same service. It exposes
+episode, sensor, model, bottleneck, and training controls; **Inspect evidence**
+then displays the JSON metrics, checkpoint path, cost table, equal-cost flag,
+and trade-off figure.
 This is still a fixed-message baseline suite: send/no-send gating, packet loss,
 receiver-conditioned allocation, quantization, and innovation coding remain
 later hypotheses rather than hidden assumptions.

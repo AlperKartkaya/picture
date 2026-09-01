@@ -140,7 +140,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -152,25 +152,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -202,8 +202,14 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#how-to-use-the-map" id="toc-how-to-use-the-map" class="nav-link active" data-scroll-target="#how-to-use-the-map"><span class="header-section-number">13.1</span> How to use the map</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -228,8 +234,15 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>The maintained starting list is in <a href="../research/related_work.md"><code>docs/research/related_work.md</code></a>. It is a research map, not an exhaustive survey or a novelty claim.</p>
+<section id="how-to-use-the-map" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="how-to-use-the-map"><span class="header-section-number">13.1</span> How to use the map</h2>
+<p>For each nearby paper or repository, record the problem, communicated representation, world-model objective, receiver conditioning, channel constraint, environment, baselines, code/license, and the difference from the current experiment. These fields prevent a familiar term such as “latent” or “world model” from hiding a different task.</p>
+<p>The current implementation deliberately reuses mature infrastructure where it is not the research question: PettingZoo owns the parallel-environment API, PyTorch owns tensor/autograd/GRU/Adam primitives, and Matplotlib renders the figures. Project-owned code defines the trajectory contract, prediction target, message baselines, cost accounting, and evidence protocol.</p>
+<p>Use cautious language until a deliberate search supports something stronger: “we compare,” “we adapt,” and “we investigate” are appropriate. This repository does not currently claim to be first, novel, or state of the art.</p>
+<p><strong>Open question.</strong> The starting list must grow as the experimental question narrows. A new citation should be added with its exact relation to the current baseline, not pasted into a long unstructured bibliography.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

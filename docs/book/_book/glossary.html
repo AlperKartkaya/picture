@@ -139,7 +139,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -151,25 +151,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -227,11 +227,23 @@ ul.task-list li input[type="checkbox"] {
 
 
 <ul>
-<li><strong>Belief state:</strong> an internal state summarizing what an agent currently knows or estimates.</li>
+<li><strong>Action:</strong> a command supplied by an agent to the environment. In the contract fixture it is a two-value float vector in <code>[-1,1]</code>.</li>
+<li><strong>Ablation:</strong> an intervention that removes, replaces, shuffles, or corrupts a component to test whether it matters. M4 uses zero and shuffled messages.</li>
+<li><strong>Agent:</strong> an autonomous embodied or networked system with observations, internal state, actions, and communication capability; not an LLM by default.</li>
+<li><strong>Belief state:</strong> an internal state summarizing what an agent currently knows or estimates about the world.</li>
 <li><strong>Communication representation:</strong> the payload selected for another agent; it need not equal the sender’s world-model state.</li>
-<li><strong>Partial observability:</strong> each agent receives an incomplete view of the environment.</li>
-<li><strong>Predictive representation:</strong> a representation trained or designed to retain information useful for predicting relevant future states.</li>
-<li><strong>World model:</strong> an internal predictive representation of environment state or dynamics.</li>
+<li><strong>Complementary subset:</strong> held-out steps where the sender sees the target and the receiver is blind. It is the focused M2–M4 evaluation condition.</li>
+<li><strong>Distortion:</strong> prediction error caused by an imperfect estimate or message. This repository primarily reports two-coordinate mean absolute error (MAE).</li>
+<li><strong>Innovation:</strong> a residual between a sender’s estimate and a receiver’s estimate. M4 B5 sends a two-float target-track difference.</li>
+<li><strong>Latent / embedding:</strong> a learned numeric representation. A coordinate has no human meaning unless a controlled analysis supports that interpretation.</li>
+<li><strong>Message:</strong> data transmitted from one agent to another at a step. Its cost is measured separately from the sender’s internal state size.</li>
+<li><strong>Partial observability:</strong> each agent receives an incomplete view of the environment; here the target-relative coordinates are zero when out of range.</li>
+<li><strong>Predictive representation:</strong> a representation trained or designed to retain information useful for predicting a relevant future state or representation.</li>
+<li><strong>Receiver context:</strong> information already available to the receiving side. In M4 some context is simulator-side and currently treated as zero-cost, an explicit caveat rather than a network claim.</li>
+<li><strong>Rollout:</strong> feeding a model’s own prediction back as the next input to expose compounding error, unlike teacher-forced evaluation.</li>
+<li><strong>Validation split:</strong> held-out episodes used for reporting, not optimization. M4 uses the final 25% of its deterministic episode set.</li>
+<li><strong>World model:</strong> an internal learned or model-based predictive representation of environment state or dynamics.</li>
+<li><strong>JEPA-like objective:</strong> a predictive-representation objective that predicts a target embedding from context; M1 and M4 do not currently implement it.</li>
 </ul>
 
 

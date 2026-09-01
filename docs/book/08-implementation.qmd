@@ -1,4 +1,11 @@
-# Implementation: M0 contracts and the M1 predictor
+# Implementation: simulator, data, predictor, and message evaluation
+
+This chapter maps the descriptive concepts to the current files. M0 defines the
+environment and tensor contracts, M1 trains a local predictor, M2 demonstrates
+that a receiver can be blind, M3 compares causal message baselines, and M4
+adds an explicit innovation plus a learned receiver-conditioned message. The
+workbench calls these same project-owned services; it does not contain another
+implementation.
 
 M0 has two deliberately separate simulator surfaces:
 

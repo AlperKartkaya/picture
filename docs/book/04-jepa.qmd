@@ -1,3 +1,53 @@
-# JEPA and predictive representations (planned)
+# JEPA and predictive representations
 
-JEPA is a specific joint-embedding predictive objective, not a synonym for every encoder. This project may later compare a JEPA-like predictor with a simpler recurrent state model. The comparison will be justified by a concrete hypothesis rather than by the name of the architecture.
+## The problem JEPA addresses
+
+Pixel reconstruction asks a model to reproduce every visible detail, including
+details that may not matter for predicting what happens next. A predictive
+representation objective instead asks a context encoder to produce a state from
+which a predictor can estimate a target encoder's representation of a future
+observation. The goal is to retain predictable structure without treating
+perfect reconstruction as the definition of understanding.
+
+## Intuition and formal sketch
+
+Let $x_c$ be a context window and $x_t$ a future target window. A context
+encoder produces $s_c=f_\theta(x_c)$. A target encoder produces
+$s_t=g_\xi(x_t)$, often with its gradient stopped or its parameters updated by
+a slow-moving rule. A predictor receives the context state and a time or action
+condition:
+
+$$
+\hat s_t=p_\phi(s_c,\text{condition}),
+\qquad
+\mathcal L_{\text{pred}}=d(\hat s_t,\operatorname{stopgrad}(s_t)).
+$$
+
+The exact target-encoder update and distance function are design choices. The
+important distinction is that the prediction target is a representation, not
+necessarily the raw observation.
+
+## Repository status
+
+M1 and M4 are **not JEPA implementations**. M1 trains a small GRU to predict
+the next seven-value observation. M4 freezes that GRU and trains a message
+projection plus receiver head to predict the next two-value target position.
+There is no pretrained visual backbone and no large checkpoint to hide the
+data flow. Calling these components "JEPA" would therefore be inaccurate.
+
+## When this comparison becomes justified
+
+An M7 comparison should answer one bounded question, for example:
+
+> At the same trajectory split and measured message budget, does predicting a
+> future representation preserve receiver-useful motion information better
+> than M1's next-observation predictor?
+
+It should keep the environment, seed protocol, receiver target, and cost
+accounting fixed. It should run on a small fixture first and report negative
+results. A newer architecture is not a reason by itself to change the current
+pipeline.
+
+**Open question.** We do not yet know whether a JEPA-like objective changes
+what is communicated. The current work deliberately establishes a simpler
+baseline first.

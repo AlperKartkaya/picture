@@ -961,6 +961,24 @@ render without requiring a human-operated browser.
 
 The README should eventually contain a short visual that makes the system understandable in seconds.
 
+## 12.2 Clarity gate before adding scope
+
+The workbench and book must make the current experiment understandable before a
+new mechanism is added. Every evidence view/table must state:
+
+- what target is predicted;
+- how it is measured and in what unit;
+- which split and focused subset produced the number;
+- which config, seed, and trajectory artifact supplied the data;
+- where the metrics, checkpoint, and figure are stored;
+- what the result does **not** establish.
+
+The workbench uses four views—Overview, Run pipeline, Inspect evidence, and Read
+the book—rather than a flat collection of controls. Historical milestones may
+remain reproducible, but the active milestone and its evidence must be visually
+primary. Do not start M5 or add another model/channel mechanism until these
+clarity checks remain true after a clean render and UI smoke test.
+
 Ideal demo UI:
 
 ```text
@@ -1363,7 +1381,16 @@ When useful, mark statements as:
 
 This prevents project decisions from being mistaken for scientific truths.
 
-## 17.5 Maintain a glossary
+## 17.5 Descriptive documentation contract
+
+Book chapters must introduce a concept with its problem and intuition before
+using its name. For each project-owned component, the text should identify the
+input data, tensor shape, learned/frozen parameters, objective, artifact path,
+and limitation. A chapter that only says a feature is “planned” is incomplete;
+it should instead explain what is currently implemented, what is deliberately
+not implemented, and the bounded question that would justify the next change.
+
+## 17.6 Maintain a glossary
 
 Every important term should become easy to look up:
 

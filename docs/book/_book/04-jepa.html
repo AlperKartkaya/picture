@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>5&nbsp; JEPA and predictive representations (planned) – Predictive Communication Between Distributed World Models</title>
+<title>5&nbsp; JEPA and predictive representations – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -76,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -88,7 +117,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-jepa.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-jepa.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -140,7 +169,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -152,25 +181,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -202,15 +231,24 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#the-problem-jepa-addresses" id="toc-the-problem-jepa-addresses" class="nav-link active" data-scroll-target="#the-problem-jepa-addresses"><span class="header-section-number">5.1</span> The problem JEPA addresses</a></li>
+  <li><a href="#intuition-and-formal-sketch" id="toc-intuition-and-formal-sketch" class="nav-link" data-scroll-target="#intuition-and-formal-sketch"><span class="header-section-number">5.2</span> Intuition and formal sketch</a></li>
+  <li><a href="#repository-status" id="toc-repository-status" class="nav-link" data-scroll-target="#repository-status"><span class="header-section-number">5.3</span> Repository status</a></li>
+  <li><a href="#when-this-comparison-becomes-justified" id="toc-when-this-comparison-becomes-justified" class="nav-link" data-scroll-target="#when-this-comparison-becomes-justified"><span class="header-section-number">5.4</span> When this comparison becomes justified</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></h1>
+<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></h1>
 </div>
 
 
@@ -227,9 +265,35 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>JEPA is a specific joint-embedding predictive objective, not a synonym for every encoder. This project may later compare a JEPA-like predictor with a simpler recurrent state model. The comparison will be justified by a concrete hypothesis rather than by the name of the architecture.</p>
+<section id="the-problem-jepa-addresses" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="the-problem-jepa-addresses"><span class="header-section-number">5.1</span> The problem JEPA addresses</h2>
+<p>Pixel reconstruction asks a model to reproduce every visible detail, including details that may not matter for predicting what happens next. A predictive representation objective instead asks a context encoder to produce a state from which a predictor can estimate a target encoder’s representation of a future observation. The goal is to retain predictable structure without treating perfect reconstruction as the definition of understanding.</p>
+</section>
+<section id="intuition-and-formal-sketch" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="intuition-and-formal-sketch"><span class="header-section-number">5.2</span> Intuition and formal sketch</h2>
+<p>Let <span class="math inline">\(x_c\)</span> be a context window and <span class="math inline">\(x_t\)</span> a future target window. A context encoder produces <span class="math inline">\(s_c=f_\theta(x_c)\)</span>. A target encoder produces <span class="math inline">\(s_t=g_\xi(x_t)\)</span>, often with its gradient stopped or its parameters updated by a slow-moving rule. A predictor receives the context state and a time or action condition:</p>
+<p><span class="math display">\[
+\hat s_t=p_\phi(s_c,\text{condition}),
+\qquad
+\mathcal L_{\text{pred}}=d(\hat s_t,\operatorname{stopgrad}(s_t)).
+\]</span></p>
+<p>The exact target-encoder update and distance function are design choices. The important distinction is that the prediction target is a representation, not necessarily the raw observation.</p>
+</section>
+<section id="repository-status" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="repository-status"><span class="header-section-number">5.3</span> Repository status</h2>
+<p>M1 and M4 are <strong>not JEPA implementations</strong>. M1 trains a small GRU to predict the next seven-value observation. M4 freezes that GRU and trains a message projection plus receiver head to predict the next two-value target position. There is no pretrained visual backbone and no large checkpoint to hide the data flow. Calling these components “JEPA” would therefore be inaccurate.</p>
+</section>
+<section id="when-this-comparison-becomes-justified" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="when-this-comparison-becomes-justified"><span class="header-section-number">5.4</span> When this comparison becomes justified</h2>
+<p>An M7 comparison should answer one bounded question, for example:</p>
+<blockquote class="blockquote">
+<p>At the same trajectory split and measured message budget, does predicting a future representation preserve receiver-useful motion information better than M1’s next-observation predictor?</p>
+</blockquote>
+<p>It should keep the environment, seed protocol, receiver target, and cost accounting fixed. It should run on a small fixture first and report negative results. A newer architecture is not a reason by itself to change the current pipeline.</p>
+<p><strong>Open question.</strong> We do not yet know whether a JEPA-like objective changes what is communicated. The current work deliberately establishes a simpler baseline first.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

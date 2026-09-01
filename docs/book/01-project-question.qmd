@@ -1,7 +1,64 @@
 # The project question
 
-**Established concept.** Autonomous systems often maintain only partial views of a shared physical world. The project asks what information one system should communicate so another system can predict that world better.
+## Problem
+
+Autonomous systems often maintain different, partial views of a shared
+physical world. A message is useful only if it gives the receiver information
+that changes a prediction it could not make from its own history. Sending a
+smaller vector is therefore not automatically better: it may be cheaper but
+carry no useful information, or it may omit the one fact the receiver is
+missing.
+
+## Intuition
+
+Imagine two observers tracking a moving target. Observer A currently sees the
+target; observer B does not. The interesting question is not whether A can send
+*something*, but whether A can send enough about the target's motion for B to
+predict the next position, while spending a measured amount of communication
+resource.
+
+## Formal question
+
+Agent $i$ receives a local observation $o_{i,t}$ and maintains a predictive
+state $z_{i,t}$:
+
+$$
+z_{i,t}=F_\theta(z_{i,t-1},o_{i,t},a_{i,t-1}).
+$$
+
+The sender produces a message $m_{i\rightarrow j,t}$. The receiver combines
+that message with its own context and predicts the next target position:
+
+$$
+\hat y_{j,t+1}=P_\psi(z_{j,t},m_{i\rightarrow j,t}),
+\qquad
+\mathcal L=\operatorname{MAE}(\hat y_{j,t+1},y_{t+1}).
+$$
+
+The first question is therefore:
+
+> Given partial observations and local predictive models, which communication
+> representation most improves the receiver's next-position prediction per
+> measured payload cost?
 
 **Project decision.** We start with cooperative dynamic tracking because it is visually understandable, transferable to inspection/search/monitoring, and small enough to test on a CPU.
 
 **Hypothesis.** Communication should be evaluated by predictive improvement per measured resource, not by latent dimensionality alone.
+
+## What is in scope now
+
+M0--M4 use two agents, a moving point target, vector observations, supervised
+prediction, and a sender-visible/receiver-blind validation subset. The current
+question does not include reinforcement learning, pixels, packet loss,
+wireless airtime, or a claim that the learned message is generally optimal.
+Those are possible later experiments only if the current evidence justifies
+them.
+
+## Where evidence lives
+
+The input trajectories are `.npz` artifacts under
+`experiments/artifacts/`; the YAML configuration records the simulator and
+training choices; the JSON metrics record the split, subset counts, errors, and
+payload accounting; and the PNG trade-off figure is a human-readable summary.
+The workbench's **Inspect evidence** view shows these paths together so that a
+metric can be traced back to the data and command that produced it.

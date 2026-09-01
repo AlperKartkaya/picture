@@ -18,7 +18,8 @@ The GRU hidden state is the model's predictive state for one agent. The same par
 
 ## Formal objective
 
-For each agent, the model receives the local sequence \(o_{1:T}\) and actions \(a_{1:T}\). The recurrent update is:
+For each agent, the model receives the local sequence $o_{1:T}$ and actions
+$a_{1:T}$. The recurrent update is:
 
 $$
 e_t = \operatorname{ReLU}(W_e o_t + b_e),\qquad

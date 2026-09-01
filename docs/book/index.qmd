@@ -14,3 +14,28 @@ and reinforcement learning remain later milestones.
 The compiled deliverables are kept at `docs/book/_book/index.html` and
 `docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf`.
 They are freshly regenerated whenever the book source changes.
+
+## How to read this book
+
+This is a technical record, not a collection of unexplained model names. Read
+chapters 1--4 for the problem, simulator, local predictor, and the precise
+meaning of a JEPA-like comparison. Chapters 5--7 explain the communication
+baselines and the evaluation protocol. Chapter 8 maps those ideas to files and
+tensor shapes. Chapters 9--12 cover interpretation, current results, failures,
+and the related-work map. The glossary is a lookup table for terms used in the
+code and experiments.
+
+The labels below keep evidence separate from decisions:
+
+- **Established concept** means a definition or method described in the wider
+  literature.
+- **Project decision** means a choice made to keep this repository small and
+  inspectable.
+- **Hypothesis** means an expectation that still needs an experiment.
+- **Result** means a number produced by a recorded run; its seed, split, and
+  artifact path must be stated.
+- **Open question** means deliberately unresolved work, not a hidden feature.
+
+When a chapter names a metric, it also names the target, validation split,
+focused subset, unit, and artifact that produced it. This is intentional: a
+number without its data provenance is not yet useful evidence.

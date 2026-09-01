@@ -204,7 +204,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -216,25 +216,25 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -335,7 +335,7 @@ window.Quarto = {
 <p>The reproducible command is:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/evaluate_communication.py <span class="dt">\</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span> configs/communication/m2_structured.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The Communication tab of <code>uv run predictive-comm-ui</code> calls the same project-owned evaluator and displays the JSON metrics plus a prediction/cost figure. M2 does not make a claim about learned communication superiority; its oracle remains a historical control for M3.</p>
+<p>The <strong>Run pipeline</strong> view of <code>uv run predictive-comm-ui</code> calls the same project-owned evaluator. The <strong>Inspect evidence</strong> view displays the JSON metrics plus a prediction/cost figure and their provenance. M2 does not make a claim about learned communication superiority; its oracle remains a historical control for M3.</p>
 </section>
 <section id="m3-project-decision-sender-local-baselines-before-adaptive-sending" class="level2" data-number="6.2">
 <h2 data-number="6.2" class="anchored" data-anchor-id="m3-project-decision-sender-local-baselines-before-adaptive-sending"><span class="header-section-number">6.2</span> M3 project decision: sender-local baselines before adaptive sending</h2>
@@ -389,7 +389,7 @@ window.Quarto = {
 <p>The reproducible command is:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/evaluate_communication_baselines.py <span class="dt">\</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span> configs/communication/m3_baselines.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The workbench’s Communication tab calls the same service. It exposes episode, sensor, model, bottleneck, and training controls, then displays the JSON metrics, checkpoint path, cost table, equal-cost flag, and trade-off figure. This is still a fixed-message baseline suite: send/no-send gating, packet loss, receiver-conditioned allocation, quantization, and innovation coding remain later hypotheses rather than hidden assumptions.</p>
+<p>The workbench’s <strong>Run pipeline</strong> view calls the same service. It exposes episode, sensor, model, bottleneck, and training controls; <strong>Inspect evidence</strong> then displays the JSON metrics, checkpoint path, cost table, equal-cost flag, and trade-off figure. This is still a fixed-message baseline suite: send/no-send gating, packet loss, receiver-conditioned allocation, quantization, and innovation coding remain later hypotheses rather than hidden assumptions.</p>
 </section>
 <section id="m4-project-decision-condition-the-message-not-the-world-model" class="level2" data-number="6.3">
 <h2 data-number="6.3" class="anchored" data-anchor-id="m4-project-decision-condition-the-message-not-the-world-model"><span class="header-section-number">6.3</span> M4 project decision: condition the message, not the world model</h2>
@@ -815,13 +815,13 @@ receiver context [9] + message [7]
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./04-jepa.html" class="pagination-link" aria-label="JEPA and predictive representations (planned)">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span>
+      <a href="./04-jepa.html" class="pagination-link" aria-label="JEPA and predictive representations">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./06-representations.html" class="pagination-link" aria-label="Representations and resource use (planned)">
-        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./06-representations.html" class="pagination-link" aria-label="Representations and resource use">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

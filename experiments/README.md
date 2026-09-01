@@ -5,7 +5,7 @@ configuration, environment, seed, model, and notes for each result. Generated
 arrays, checkpoints, and figures belong under `experiments/artifacts/` and are
 ignored by Git; do not commit large artifacts by accident.
 
-## M1 smoke commands
+## M1 local predictor
 
 ```bash
 uv run python scripts/generate_data.py --config configs/tracking.yaml
@@ -13,12 +13,12 @@ uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml
 ```
 
 The default run writes `tracking_trajectories.npz`, `gru_world_model.pt`, and
-`gru_rollout.png`. These files are disposable outputs; the checked-in scripts,
-configs, and lab-notebook entry are the reproducible record.
+`gru_rollout.png`. These are disposable outputs; the checked-in scripts,
+configs, tests, and lab-notebook entry are the reproducible record.
 
-The local developer workbench writes the same artifacts plus `m1_metrics.json`,
-which powers the dashboard's loss chart and run summary. Launch it with
-`uv run predictive-comm-ui`; the generated files remain ignored by Git.
+The workbench's **Run pipeline** view exposes the same bounded actions. Its
+**Inspect evidence** view shows the resulting `m1_metrics.json`, loss summary,
+rollout figure, and exact input/output paths.
 
 ## M2 communication-need comparison
 
@@ -33,13 +33,13 @@ The default configuration uses a `sensor_range` of `0.6` to create
 sender-visible/receiver-blind transitions. B0 keeps the receiver's last local
 target position and sends zero payload. B2 sends an ideal structured track
 (`[target_x, target_y, target_velocity_x, target_velocity_y]`) at 16 bytes per
-transition and therefore reads diagnostic ground truth. It is an explicit
-upper bound, not a deployable sensor or a learned policy.
+transition and therefore reads diagnostic ground truth. It is an explicit upper
+bound, not a deployable sensor or a learned policy.
 
 The command writes `tracking_m2_trajectories.npz`, `m2_metrics.json`, and
-`m2_communication_tradeoff.png`. The workbench Communication tab calls the same
-project-owned evaluation path and displays these artifacts, visibility counts,
-and the complementary-case prediction gap.
+`m2_communication_tradeoff.png`. The historical M2 action in **Run pipeline**
+calls the same project-owned evaluation path; **Inspect evidence** displays
+these artifacts, visibility counts, and the focused prediction gap.
 
 ## M3 communication baseline suite
 
@@ -72,5 +72,27 @@ command writes `tracking_m3_trajectories.npz`, `m3_metrics.json`,
 `m3_baselines.pt`, and `m3_communication_tradeoff.png`. Metrics report all-step
 and sender-visible/receiver-blind MAE, message count, bytes per message, total
 bytes, split visibility counts, and the exact training configuration. The
-workbench Communication tab invokes this same service and shows the cost table,
-figure, equal-cost flag, checkpoint path, and caveats.
+historical M3 action in **Run pipeline** invokes this service; **Inspect evidence**
+shows the cost table, figure, equal-cost flag, checkpoint path, and caveats.
+
+## M4 receiver-conditioned communication
+
+M4 is the active communication comparison:
+
+```bash
+uv run python scripts/evaluate_learned_communication.py \
+  --config configs/communication/m4_receiver_conditioned.yaml
+```
+
+It retains B0--B4, adds B5 (an explicit two-float innovation/residual), and
+trains B6 (a learned receiver-conditioned message) while the local GRU is
+frozen. B6 defaults to seven `float32` values, so its 28-byte payload matches
+B4 exactly. The evaluator also records normal, zero-message, and shuffled-message
+B6 interventions.
+
+M4 writes `m4_metrics.json`, `m4_receiver_conditioned.pt`,
+`tracking_m4_trajectories.npz`, and `m4_communication_tradeoff.png`. The
+workbench's **Run pipeline** view calls this service. **Inspect evidence**
+explains the target, metric, held-out split, focused subset, receiver-context
+caveat, and exact artifact contents. Generated artifacts remain ignored by Git;
+the config, source, tests, and freshly rendered book are the durable record.

@@ -1,7 +1,37 @@
 # Glossary
 
-- **Belief state:** an internal state summarizing what an agent currently knows or estimates.
-- **Communication representation:** the payload selected for another agent; it need not equal the sender's world-model state.
-- **Partial observability:** each agent receives an incomplete view of the environment.
-- **Predictive representation:** a representation trained or designed to retain information useful for predicting relevant future states.
-- **World model:** an internal predictive representation of environment state or dynamics.
+- **Action:** a command supplied by an agent to the environment. In the contract
+  fixture it is a two-value float vector in `[-1,1]`.
+- **Ablation:** an intervention that removes, replaces, shuffles, or corrupts a
+  component to test whether it matters. M4 uses zero and shuffled messages.
+- **Agent:** an autonomous embodied or networked system with observations,
+  internal state, actions, and communication capability; not an LLM by default.
+- **Belief state:** an internal state summarizing what an agent currently knows
+  or estimates about the world.
+- **Communication representation:** the payload selected for another agent; it
+  need not equal the sender's world-model state.
+- **Complementary subset:** held-out steps where the sender sees the target and
+  the receiver is blind. It is the focused M2--M4 evaluation condition.
+- **Distortion:** prediction error caused by an imperfect estimate or message.
+  This repository primarily reports two-coordinate mean absolute error (MAE).
+- **Innovation:** a residual between a sender's estimate and a receiver's
+  estimate. M4 B5 sends a two-float target-track difference.
+- **Latent / embedding:** a learned numeric representation. A coordinate has no
+  human meaning unless a controlled analysis supports that interpretation.
+- **Message:** data transmitted from one agent to another at a step. Its cost is
+  measured separately from the sender's internal state size.
+- **Partial observability:** each agent receives an incomplete view of the
+  environment; here the target-relative coordinates are zero when out of range.
+- **Predictive representation:** a representation trained or designed to retain
+  information useful for predicting a relevant future state or representation.
+- **Receiver context:** information already available to the receiving side.
+  In M4 some context is simulator-side and currently treated as zero-cost, an
+  explicit caveat rather than a network claim.
+- **Rollout:** feeding a model's own prediction back as the next input to expose
+  compounding error, unlike teacher-forced evaluation.
+- **Validation split:** held-out episodes used for reporting, not optimization.
+  M4 uses the final 25% of its deterministic episode set.
+- **World model:** an internal learned or model-based predictive representation
+  of environment state or dynamics.
+- **JEPA-like objective:** a predictive-representation objective that predicts a
+  target embedding from context; M1 and M4 do not currently implement it.

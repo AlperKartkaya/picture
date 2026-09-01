@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>8&nbsp; Experimental design (planned) – Predictive Communication Between Distributed World Models</title>
+<title>8&nbsp; Experimental design – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -88,7 +88,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./07-experimental-design.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./07-experimental-design.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -140,7 +140,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -152,25 +152,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -202,15 +202,23 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#a-result-is-a-traceable-object" id="toc-a-result-is-a-traceable-object" class="nav-link active" data-scroll-target="#a-result-is-a-traceable-object"><span class="header-section-number">8.1</span> A result is a traceable object</a></li>
+  <li><a href="#the-current-m4-protocol" id="toc-the-current-m4-protocol" class="nav-link" data-scroll-target="#the-current-m4-protocol"><span class="header-section-number">8.2</span> The current M4 protocol</a></li>
+  <li><a href="#evidence-boundaries" id="toc-evidence-boundaries" class="nav-link" data-scroll-target="#evidence-boundaries"><span class="header-section-number">8.3</span> Evidence boundaries</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></h1>
+<h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></h1>
 </div>
 
 
@@ -227,10 +235,31 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Every result should state its hypothesis, variable, baseline, metric, seed, and failure criteria. Report error and communication cost together; lower error at unbounded cost is not efficiency.</p>
+<section id="a-result-is-a-traceable-object" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="a-result-is-a-traceable-object"><span class="header-section-number">8.1</span> A result is a traceable object</h2>
+<p>Every result should answer six questions in the same place:</p>
+<ol type="1">
+<li><strong>What is the hypothesis?</strong> For M4: a receiver-conditioned message can use sender information to reduce next-target-position error.</li>
+<li><strong>What data produced it?</strong> Name the trajectory artifact, episode count, horizon, seed, and visibility condition.</li>
+<li><strong>What is compared?</strong> State the baselines and whether their messages are causal, oracle, frozen, or learned.</li>
+<li><strong>What is the target and split?</strong> M4 predicts the next target position on held-out episodes, with a focused sender-visible/receiver-blind subset.</li>
+<li><strong>What metric and unit are used?</strong> The primary metric is two-coordinate MAE; communication is measured separately in bytes per step and total bytes.</li>
+<li><strong>Where is the artifact?</strong> The JSON, checkpoint, figure, and source config must have explicit paths.</li>
+</ol>
+</section>
+<section id="the-current-m4-protocol" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="the-current-m4-protocol"><span class="header-section-number">8.2</span> The current M4 protocol</h2>
+<p>The evaluator writes 128 deterministic episodes of 32 transitions using seed 0 and <code>sensor_range=0.6</code>. The final 25% of episodes are held out. A focused step is one where the sender sees the target and the receiver does not; this is the condition under which the sender plausibly has information the receiver lacks. The primary comparison is B4 versus B6 at 28 measured bytes per step. All-step MAE remains visible because a policy that helps only on the blind subset may behave differently when the receiver already sees the target.</p>
+<p>The zero-message and shuffled-message B6 interventions test whether the receiver head actually uses message content. They are not additional trained baselines: the trained B6 message is replaced after training, while the same held-out transitions and target labels are retained.</p>
+</section>
+<section id="evidence-boundaries" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="evidence-boundaries"><span class="header-section-number">8.3</span> Evidence boundaries</h2>
+<p>The current result is software evidence from a deterministic vector fixture. It is not evidence of physical flight, hardware-in-the-loop acceptance, wireless performance, or generalization beyond the recorded split. One seed is enough for a pipeline smoke result, not for a superiority claim. Repeated seeds, held-out dynamics, and a charged receiver-context budget are future tests.</p>
+<p>Do not cherry-pick a favorable run. Keep failed runs and update the lab notebook with the question, change, result, interpretation, and next question.</p>
 <p>The developer workbench is an experiment control and inspection surface, not a new evidence category. A successful UI action has exactly the status of the underlying local API/command: it does not by itself establish generalization, physical realism, communication usefulness, HIL acceptance, or live-system behavior. The UI must expose the seed, artifact path, configuration, and errors needed to reproduce and interpret the result.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -635,13 +664,13 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./06-representations.html" class="pagination-link" aria-label="Representations and resource use (planned)">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span>
+      <a href="./06-representations.html" class="pagination-link" aria-label="Representations and resource use">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./08-implementation.html" class="pagination-link" aria-label="Implementation: M0 contracts and the M1 predictor">
-        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./08-implementation.html" class="pagination-link" aria-label="Implementation: simulator, data, predictor, and message evaluation">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

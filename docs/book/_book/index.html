@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Alper Kartkaya">
-<meta name="dcterms.date" content="2026-08-31">
+<meta name="dcterms.date" content="2026-09-01">
 
 <title>Predictive Communication Between Distributed World Models</title>
 <style>
@@ -141,7 +141,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -153,25 +153,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -208,7 +208,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#a-living-textbook-for-predictive-communication" id="toc-a-living-textbook-for-predictive-communication" class="nav-link active" data-scroll-target="#a-living-textbook-for-predictive-communication"><span class="header-section-number">1</span> A living textbook for predictive communication</a></li>
+  <li><a href="#a-living-textbook-for-predictive-communication" id="toc-a-living-textbook-for-predictive-communication" class="nav-link active" data-scroll-target="#a-living-textbook-for-predictive-communication"><span class="header-section-number">1</span> A living textbook for predictive communication</a>
+  <ul class="collapse">
+  <li><a href="#how-to-read-this-book" id="toc-how-to-read-this-book" class="nav-link" data-scroll-target="#how-to-read-this-book"><span class="header-section-number">1.1</span> How to read this book</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -234,7 +237,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">August 31, 2026</p>
+      <p class="date">September 1, 2026</p>
     </div>
   </div>
   
@@ -251,8 +254,21 @@ ul.task-list li input[type="checkbox"] {
 <p>This book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.</p>
 <p>M1 documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. M2 establishes a measurable receiver blind spot with an ideal structured-state upper bound. M3 compares sender-local raw/structured messages with a frozen full representation and an equal-cost learned bottleneck. M4 adds an explicit innovation and a learned receiver-conditioned message with zero/shuffle ablations; resource-aware gates and reinforcement learning remain later milestones.</p>
 <p>The compiled deliverables are kept at <code>docs/book/_book/index.html</code> and <code>docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf</code>. They are freshly regenerated whenever the book source changes.</p>
+<section id="how-to-read-this-book" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="how-to-read-this-book"><span class="header-section-number">1.1</span> How to read this book</h2>
+<p>This is a technical record, not a collection of unexplained model names. Read chapters 1–4 for the problem, simulator, local predictor, and the precise meaning of a JEPA-like comparison. Chapters 5–7 explain the communication baselines and the evaluation protocol. Chapter 8 maps those ideas to files and tensor shapes. Chapters 9–12 cover interpretation, current results, failures, and the related-work map. The glossary is a lookup table for terms used in the code and experiments.</p>
+<p>The labels below keep evidence separate from decisions:</p>
+<ul>
+<li><strong>Established concept</strong> means a definition or method described in the wider literature.</li>
+<li><strong>Project decision</strong> means a choice made to keep this repository small and inspectable.</li>
+<li><strong>Hypothesis</strong> means an expectation that still needs an experiment.</li>
+<li><strong>Result</strong> means a number produced by a recorded run; its seed, split, and artifact path must be stated.</li>
+<li><strong>Open question</strong> means deliberately unresolved work, not a hidden feature.</li>
+</ul>
+<p>When a chapter names a metric, it also names the target, validation split, focused subset, unit, and artifact that produced it. This is intentional: a number without its data provenance is not yet useful evidence.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

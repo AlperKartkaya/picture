@@ -1,3 +1,27 @@
 # Related work
 
-The maintained starting list is in [`docs/research/related_work.md`](../research/related_work.md). It is a research map, not an exhaustive survey or a novelty claim.
+The maintained starting list is in
+[`docs/research/related_work.md`](../research/related_work.md). It is a research
+map, not an exhaustive survey or a novelty claim.
+
+## How to use the map
+
+For each nearby paper or repository, record the problem, communicated
+representation, world-model objective, receiver conditioning, channel
+constraint, environment, baselines, code/license, and the difference from the
+current experiment. These fields prevent a familiar term such as “latent” or
+“world model” from hiding a different task.
+
+The current implementation deliberately reuses mature infrastructure where it
+is not the research question: PettingZoo owns the parallel-environment API,
+PyTorch owns tensor/autograd/GRU/Adam primitives, and Matplotlib renders the
+figures. Project-owned code defines the trajectory contract, prediction target,
+message baselines, cost accounting, and evidence protocol.
+
+Use cautious language until a deliberate search supports something stronger:
+“we compare,” “we adapt,” and “we investigate” are appropriate. This repository
+does not currently claim to be first, novel, or state of the art.
+
+**Open question.** The starting list must grow as the experimental question
+narrows. A new citation should be added with its exact relation to the current
+baseline, not pasted into a long unstructured bibliography.

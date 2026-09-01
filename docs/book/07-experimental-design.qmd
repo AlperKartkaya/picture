@@ -1,6 +1,47 @@
-# Experimental design (planned)
+# Experimental design
 
-Every result should state its hypothesis, variable, baseline, metric, seed, and failure criteria. Report error and communication cost together; lower error at unbounded cost is not efficiency.
+## A result is a traceable object
+
+Every result should answer six questions in the same place:
+
+1. **What is the hypothesis?** For M4: a receiver-conditioned message can use
+   sender information to reduce next-target-position error.
+2. **What data produced it?** Name the trajectory artifact, episode count,
+   horizon, seed, and visibility condition.
+3. **What is compared?** State the baselines and whether their messages are
+   causal, oracle, frozen, or learned.
+4. **What is the target and split?** M4 predicts the next target position on
+   held-out episodes, with a focused sender-visible/receiver-blind subset.
+5. **What metric and unit are used?** The primary metric is two-coordinate MAE;
+   communication is measured separately in bytes per step and total bytes.
+6. **Where is the artifact?** The JSON, checkpoint, figure, and source config
+   must have explicit paths.
+
+## The current M4 protocol
+
+The evaluator writes 128 deterministic episodes of 32 transitions using seed 0
+and `sensor_range=0.6`. The final 25% of episodes are held out. A focused step
+is one where the sender sees the target and the receiver does not; this is the
+condition under which the sender plausibly has information the receiver lacks.
+The primary comparison is B4 versus B6 at 28 measured bytes per step. All-step
+MAE remains visible because a policy that helps only on the blind subset may
+behave differently when the receiver already sees the target.
+
+The zero-message and shuffled-message B6 interventions test whether the
+receiver head actually uses message content. They are not additional trained
+baselines: the trained B6 message is replaced after training, while the same
+held-out transitions and target labels are retained.
+
+## Evidence boundaries
+
+The current result is software evidence from a deterministic vector fixture.
+It is not evidence of physical flight, hardware-in-the-loop acceptance,
+wireless performance, or generalization beyond the recorded split. One seed is
+enough for a pipeline smoke result, not for a superiority claim. Repeated seeds,
+held-out dynamics, and a charged receiver-context budget are future tests.
+
+Do not cherry-pick a favorable run. Keep failed runs and update the lab notebook
+with the question, change, result, interpretation, and next question.
 
 The developer workbench is an experiment control and inspection surface, not a
 new evidence category. A successful UI action has exactly the status of the

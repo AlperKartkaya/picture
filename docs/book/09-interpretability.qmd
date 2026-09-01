@@ -1,3 +1,44 @@
-# Interpreting messages (planned)
+# Interpreting messages
 
-Message probes, ablations, blocking, swapping, and controlled interventions will test what information is preserved. Human-readable labels will not be assigned to arbitrary latent dimensions without evidence.
+## Why interpretation needs an experiment
+
+Neural message coordinates do not acquire human meanings merely because they
+are numbered. Information can be distributed across many coordinates, and a
+receiver can use a nonlinear combination. We therefore ask whether a message
+contains recoverable or causally useful information, rather than naming a
+dimension by inspection.
+
+## Evidence already available in M4
+
+M4 evaluates the trained B6 message on the same held-out transitions in three
+conditions:
+
+- **normal:** the learned message is passed to the receiver head;
+- **zero:** the message is replaced by seven zeros;
+- **shuffled:** messages are permuted across validation steps.
+
+On the default focused subset, normal B6 MAE is `0.0203`, zero-message MAE is
+`0.2725`, and shuffled-message MAE is `0.5260`. These values support the
+narrow statement that message content affects this receiver head in this run.
+They do not identify which coordinate means velocity or prove robustness.
+
+The raw rows and protocol fields are in
+`experiments/artifacts/m4_metrics.json`; the workbench labels the interventions
+and shows the same source path.
+
+## Next probes
+
+Once the current data/evaluation boundary is stable, add small, explicit tests:
+
+- linear probes for target position, velocity, visibility, and future position;
+- feature-group ablations, message blocking, stale messages, and wrong-agent
+  messages;
+- message-budget plots showing MAE and probe accuracy together.
+
+Each probe must name its split, target, baseline, and artifact. A probe can show
+that information is recoverable; an intervention is stronger evidence that the
+receiver depends on it for prediction.
+
+**Open question.** We have not yet established whether B6 preserves motion,
+uncertainty, or only a task-specific shortcut. The current ablations justify
+measuring that question; they do not answer it.

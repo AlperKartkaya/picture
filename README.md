@@ -51,10 +51,12 @@ uv sync
 uv run predictive-comm-ui
 ```
 
-The workbench opens a local browser interface for the simulator smoke check,
-trajectory generation, training, simulation views, metrics, rollout figures,
-pipeline inspection, and fresh documentation builds. Terminal commands remain
-available for CI and automation:
+The workbench opens a local browser interface organized into four views:
+**Overview** (the question and current milestone), **Run pipeline** (bounded
+data/training/evaluation actions), **Inspect evidence** (what was evaluated,
+how, provenance, metrics, and artifact paths), and **Read the book** (fresh HTML
+and PDF rendering/downloads). Terminal commands remain available for CI and
+automation:
 
 ```bash
 uv run pytest
@@ -96,6 +98,8 @@ directory is the freshly rendered deliverable.
 - `src/predictive_comm/evaluation/m3_baselines.py` — sender-local B1/B2 plus frozen-GRU B3/B4 suite (M3).
 - `src/predictive_comm/evaluation/m4_learned.py` — explicit B5 innovation and learned receiver-conditioned B6 with zero/shuffle ablations (M4).
 - `src/predictive_comm/ui/` — Streamlit workbench and project-owned UI services.
+- `DESIGN.md` — current information architecture, content voice, and UI scope.
+- `docs/plans/` — active corrective plans and acceptance criteria.
 - `tests/` — shape, determinism, episode, external-adapter, data, model, and API tests.
 - `configs/` — documented environment and world-model parameters.
 - `configs/communication/m2_structured.yaml` — narrow-range M2 visibility and cost settings.

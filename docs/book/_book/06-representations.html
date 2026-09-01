@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>7&nbsp; Representations and resource use (planned) – Predictive Communication Between Distributed World Models</title>
+<title>7&nbsp; Representations and resource use – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -76,6 +76,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -88,7 +117,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-representations.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-representations.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -140,7 +169,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -152,25 +181,25 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: M0 contracts and the M1 predictor</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages (planned)</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -202,15 +231,23 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#two-representations-two-jobs" id="toc-two-representations-two-jobs" class="nav-link active" data-scroll-target="#two-representations-two-jobs"><span class="header-section-number">7.1</span> Two representations, two jobs</a></li>
+  <li><a href="#current-message-suite" id="toc-current-message-suite" class="nav-link" data-scroll-target="#current-message-suite"><span class="header-section-number">7.2</span> Current message suite</a></li>
+  <li><a href="#what-is-and-is-not-measured" id="toc-what-is-and-is-not-measured" class="nav-link" data-scroll-target="#what-is-and-is-not-measured"><span class="header-section-number">7.3</span> What is and is not measured</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use (planned)</span></h1>
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></h1>
 </div>
 
 
@@ -227,9 +264,83 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Dimensionality is only one possible proxy for cost. Later experiments will record bytes, precision, frequency, latency, reliability, recipients, and encoder/decoder compute separately where possible.</p>
+<section id="two-representations-two-jobs" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="two-representations-two-jobs"><span class="header-section-number">7.1</span> Two representations, two jobs</h2>
+<p>The world-model state <span class="math inline">\(z_i\)</span> is an internal predictive state. A communication message <span class="math inline">\(m_{i\rightarrow j}\)</span> is a payload chosen for a receiver. They may have different shapes and semantics. A message can be a structured track, a residual, a selected token, or a learned projection; it is not automatically a slice of the world-model vector.</p>
+</section>
+<section id="current-message-suite" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="current-message-suite"><span class="header-section-number">7.2</span> Current message suite</h2>
+<p>The M4 evaluator reports the following baselines. A <code>float32</code> value occupies four measured payload bytes; this is a simulator-side accounting rule, not a claim about headers, encryption, or a physical radio.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>baseline</th>
+<th>message sent</th>
+<th style="text-align: right;">values</th>
+<th style="text-align: right;">measured payload</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B0 no communication</td>
+<td>nothing</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0 bytes/step</td>
+</tr>
+<tr class="even">
+<td>B1 raw observation</td>
+<td>sender’s seven-value observation</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">28 bytes/step</td>
+</tr>
+<tr class="odd">
+<td>B2 structured track</td>
+<td>sender-local position and velocity</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">16 bytes/step</td>
+</tr>
+<tr class="even">
+<td>B3 full representation</td>
+<td>frozen GRU state</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">256 bytes/step</td>
+</tr>
+<tr class="odd">
+<td>B4 fixed bottleneck</td>
+<td>learned projection of GRU state</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">28 bytes/step</td>
+</tr>
+<tr class="even">
+<td>B5 innovation</td>
+<td>sender track minus receiver estimate</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8 bytes/step</td>
+</tr>
+<tr class="odd">
+<td>B6 learned conditioned message</td>
+<td>projection of sender state and receiver context</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">28 bytes/step</td>
+</tr>
+</tbody>
+</table>
+<p>B4 and B6 therefore form an equal-<em>measured-payload</em> comparison. Equal bytes do not imply equal compute, parameter count, or network overhead. B5 and B6 also use simulator-side receiver context that is currently treated as zero-cost side information; the evaluator records that caveat rather than hiding it.</p>
+</section>
+<section id="what-is-and-is-not-measured" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="what-is-and-is-not-measured"><span class="header-section-number">7.3</span> What is and is not measured</h2>
+<p>M0–M4 measure per-step payload bytes, total validation bytes, message count, target-position MAE, and the focused sender-visible/receiver-blind subset. They do not yet measure packet headers, airtime, latency, retransmission, energy, serialization time, or a no-send policy. Those are separate resource hypotheses, not silently folded into the byte column.</p>
+<p>The cost fields live in <code>m4_metrics.json</code> and are displayed in the workbench’s <strong>Inspect evidence</strong> view. The corresponding figure is <code>experiments/artifacts/m4_communication_tradeoff.png</code>.</p>
+<p><strong>Open question.</strong> Before adding quantization or gating, we must decide which resource is actually limiting for the intended application. A smaller latent dimension is not sufficient evidence.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -639,8 +750,8 @@ ul.task-list li input[type="checkbox"] {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./07-experimental-design.html" class="pagination-link" aria-label="Experimental design (planned)">
-        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design (planned)</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./07-experimental-design.html" class="pagination-link" aria-label="Experimental design">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

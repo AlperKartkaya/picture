@@ -8,7 +8,7 @@ installed merely to read the result:
 - [PDF book](book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf)
 
 After changing `.qmd`, `_quarto.yml`, `references.bib`, or another documentation
-input, use the **Docs** tab in the local workbench and select **Freshly render
+input, open the workbench's **Read the book** view and select **Freshly render
 HTML + PDF**. The equivalent automation command is:
 
 ```bash
@@ -19,10 +19,17 @@ A documentation change is incomplete until both canonical output files exist,
 are non-empty, and have been inspected. The UI shows both paths and provides
 PDF/HTML downloads.
 
+The workbench has four intentionally separate views: **Overview** explains the
+current question, **Run pipeline** runs bounded operations, **Inspect evidence**
+defines the target/split/metric and shows provenance/artifacts, and **Read the
+book** renders and downloads the explanatory documentation. This separation is
+part of the product design; a button or plot should not be mistaken for an
+evaluation definition.
+
 ## M2 comparison
 
-The Communication tab runs the reproducible M2 comparison without requiring
-terminal commands. It collects a narrow-range dataset, evaluates B0 (causal
+The historical M2 action in **Run pipeline** runs the reproducible comparison
+without requiring terminal commands. It collects a narrow-range dataset, evaluates B0 (causal
 no communication) and B2 (ideal structured state), and displays visibility
 counts, target-position error, payload bytes, and the generated trade-off
 figure. The same action is available for automation as:
@@ -38,8 +45,8 @@ explicitly an oracle upper bound because it reads diagnostic ground truth.
 
 ## M3 baseline suite
 
-The Communication tab also runs the next milestone without requiring terminal
-commands. M3 compares B0 no communication, B1 raw observation sharing, B2 a
+The historical M3 action also runs without requiring terminal commands. M3
+compares B0 no communication, B1 raw observation sharing, B2 a
 sender-local structured track, B3 a frozen full GRU representation, and B4 a
 fixed learned bottleneck. The default B4 width is seven `float32` values, so it
 has the same 28-byte payload as B1. B1/B2 are causal sender-local estimators;
@@ -62,7 +69,7 @@ world-model caveats.
 
 ## M4 receiver-conditioned communication
 
-The Communication tab now runs M4 as the primary comparison. It retains B0–B4,
+The primary M4 action in **Run pipeline** retains B0–B4,
 adds B5 (an explicit two-float innovation/residual), and trains B6 (a learned
 receiver-conditioned message) while the local GRU is frozen. B6 defaults to
 seven `float32` values, so its 28-byte payload matches B4 exactly. The workbench

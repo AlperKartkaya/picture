@@ -1,5 +1,79 @@
 # The multi-agent setting
 
-Each agent receives a local observation $o_{i,t}$, maintains an internal state $z_{i,t}$, and may send a message $m_{i\rightarrow j,t}$. The initial environment exposes two agents and a moving target through the PettingZoo `ParallelEnv` API.
+## Problem and intuition
 
-The API advances all live agents at once. The exact observation/action tensors are documented in [Implementation](08-implementation.qmd) and enforced by tests.
+The fixture deliberately gives two agents different views of one moving target.
+At a given step, one agent may have a current target measurement while the
+other has only an older estimate. The environment is small enough that we can
+inspect every value and still contains a genuine receiver blind spot.
+
+Each agent receives a local observation $o_{i,t}$, maintains an internal state
+$z_{i,t}$, and may later send $m_{i\rightarrow j,t}$. The first implementation
+uses the PettingZoo `ParallelEnv` API, meaning one call advances all live agents
+together rather than alternating hidden turns.
+
+## Exact simulator contract
+
+`CooperativeTrackingEnv` in `src/predictive_comm/envs/tracking.py` starts the
+agents at `(-1, 0)` and `(1, 0)`, samples a target in the central region, and
+advances a constant target velocity with `dt=0.1`. The M2--M4 configuration
+uses `sensor_range=0.6` and a world limit of `2.0`. Actions directly update 2-D
+point-agent positions and are clipped to `[-1,1]`.
+
+The observation is exactly seven `float32` values:
+
+```text
+[agent_x, agent_y, velocity_x, velocity_y,
+ relative_target_x, relative_target_y, target_visible]
+```
+
+Its shape is `(7,)` per agent. When the target is outside range, the relative
+target coordinates are zero and `target_visible` is `0`; the receiver cannot
+recover the hidden target position from that observation alone.
+
+The action is two `float32` values with shape `(2,)` in `[-1,1]`. Diagnostic
+ground truth, which is not part of the observation or transmitted message, has
+shape `(8,)`:
+
+```text
+[target_x, target_y, target_velocity_x, target_velocity_y,
+ agent_0_x, agent_0_y, agent_1_x, agent_1_y]
+```
+
+Visibility is recorded separately as a boolean array with shape `(agents,)`.
+
+## Trajectory data and provenance
+
+The scripted collector in `src/predictive_comm/data.py` stores fixed-length
+episodes with arrays shaped as follows:
+
+```text
+observations       [episodes, time, agents, 7] float32
+actions            [episodes, time, agents, 2] float32
+next_observations  [episodes, time, agents, 7] float32
+ground_truth_state [episodes, time, 8]         float32
+visibility         [episodes, time, agents]    bool
+```
+
+M4's default configuration is
+`configs/communication/m4_receiver_conditioned.yaml`: seed `0`, 128 episodes,
+32 transitions per episode, and a held-out final 25% episode split. The
+trajectory source is written to
+`experiments/artifacts/tracking_m4_trajectories.npz`; the evaluator records the
+same configuration and seed in `m4_metrics.json`.
+
+## What the simulator does not claim
+
+This is a deterministic point-dynamics contract fixture, not a flight or
+wireless simulator. It has no collision model, camera geometry, sensor noise,
+occlusion, packet loss, delay, airtime, energy model, or physical vehicle
+constraints. `src/predictive_comm/envs/mpe2_adapter.py` separately provides a
+thin MPE2 smoke boundary; its spaces belong to MPE2 and are not copied into the
+research fixture.
+
+## How to verify the contract
+
+Run `uv run python scripts/smoke_test.py` for the local lifecycle check and
+`uv run pytest tests/test_env.py tests/test_data.py tests/test_mpe2_adapter.py`
+for shape, determinism, trajectory, and adapter tests. The exact assertions are
+part of the evidence, not just explanatory prose.
