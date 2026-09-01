@@ -16,10 +16,12 @@ from predictive_comm.ui.services import (
     load_m2_metrics,
     load_m3_metrics,
     load_m4_metrics,
+    load_m5_cost_metrics,
     load_metrics,
     run_m2_structured_comparison,
     run_m3_baseline_suite,
     run_m4_learned_communication,
+    run_m5_cost_audit,
     run_simulator_smoke,
     train_m1,
 )
@@ -46,11 +48,14 @@ def main() -> None:
     m4_defaults = _load_config(
         paths.root / "configs" / "communication" / "m4_receiver_conditioned.yaml"
     )
+    m5_defaults = _load_config(
+        paths.root / "configs" / "communication" / "m5_cost_audit.yaml"
+    )
 
     with st.sidebar:
         st.header("Workbench")
         view = st.radio("Choose a view", NAVIGATION, key="workbench_view")
-        st.caption("Current milestone: M4 · clarity before M5")
+        st.caption("Current milestone: M5 · receiver-context cost audit")
         st.caption(
             "Artifacts are local files; the UI does not create a second data store."
         )
@@ -65,7 +70,9 @@ def main() -> None:
     if view == "Overview":
         _render_overview(paths)
     elif view == "Run pipeline":
-        _render_run_pipeline(paths, defaults, m2_defaults, m3_defaults, m4_defaults)
+        _render_run_pipeline(
+            paths, defaults, m2_defaults, m3_defaults, m4_defaults, m5_defaults
+        )
     elif view == "Inspect evidence":
         _render_evidence(paths)
     else:
@@ -108,13 +115,13 @@ def _render_overview(paths: WorkbenchPaths) -> None:
             border=True,
         )
         st.metric(
-            "Local predictor",
-            "ready" if paths.metrics_path.exists() else "not trained",
+            "M4 evidence",
+            "ready" if paths.m4_metrics_path.exists() else "not evaluated",
             border=True,
         )
         st.metric(
-            "M4 evidence",
-            "ready" if paths.m4_metrics_path.exists() else "not evaluated",
+            "M5 cost audit",
+            "ready" if paths.m5_cost_metrics_path.exists() else "not audited",
             border=True,
         )
         st.metric(
@@ -125,8 +132,8 @@ def _render_overview(paths: WorkbenchPaths) -> None:
 
     st.subheader("Use the workbench in this order")
     st.markdown(
-        "- **Run pipeline:** create data, train the local predictor, or run the "
-        "self-contained M4 communication evaluation.\n"
+        "- **Run pipeline:** create data, train the local predictor, run M4, or "
+        "audit receiver-context cost in M5.\n"
         "- **Inspect evidence:** see exactly what was evaluated, how the split and "
         "metrics work, and where each artifact lives.\n"
         "- **Read the book:** render the source into the tracked HTML and PDF outputs."
@@ -190,6 +197,54 @@ def _render_overview(paths: WorkbenchPaths) -> None:
             f"metrics: `{paths.m4_metrics_path}`"
         )
 
+    m5_metrics = load_m5_cost_metrics(paths)
+    if m5_metrics is not None:
+        st.subheader("Latest M5 cost audit at a glance")
+        b5 = next(
+            item
+            for item in m5_metrics["rows"]
+            if item["name"] == "B5 explicit innovation/residual"
+        )
+        b6 = next(
+            item
+            for item in m5_metrics["rows"]
+            if item["name"] == "B6 receiver-conditioned learned message"
+        )
+        with st.container(horizontal=True):
+            st.metric(
+                "B5 effective bytes/step",
+                f"{b5['effective_bytes_per_step']:.1f}",
+                help=(
+                    "M4 payload plus expected receiver-context bytes at the "
+                    "audited frequency."
+                ),
+                border=True,
+            )
+            st.metric(
+                "B6 effective bytes/step",
+                f"{b6['effective_bytes_per_step']:.1f}",
+                help=(
+                    "M4 payload plus expected receiver-context bytes at the "
+                    "audited frequency."
+                ),
+                border=True,
+            )
+            st.metric(
+                "Context refresh frequency",
+                f"{m5_metrics['context_refresh_frequency']:.2f}",
+                help=(
+                    "Expected fresh context exchange per evaluated step; not a "
+                    "packet trace."
+                ),
+                border=True,
+            )
+        st.caption(
+            "Source M4 metrics: "
+            + str(m5_metrics["source_metrics_path"])
+            + " · audit: "
+            + str(paths.m5_cost_metrics_path)
+        )
+
 
 def _render_run_pipeline(
     paths: WorkbenchPaths,
@@ -197,6 +252,7 @@ def _render_run_pipeline(
     m2_defaults: dict[str, Any],
     m3_defaults: dict[str, Any],
     m4_defaults: dict[str, Any],
+    m5_defaults: dict[str, Any],
 ) -> None:
     """Render one ordered execution path with historical controls kept secondary."""
     st.subheader("Run pipeline")
@@ -208,6 +264,7 @@ def _render_run_pipeline(
     )
     _render_data_and_model(paths, defaults)
     _render_m4_controls(paths, m4_defaults)
+    _render_m5_controls(paths, m5_defaults)
     with st.expander("Historical controls: M3 baseline suite"):
         _render_m3_controls(paths, m3_defaults)
     with st.expander("Historical controls: M2 ideal structured-state upper bound"):
@@ -513,6 +570,84 @@ def _render_m4_controls(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None
                 st.exception(error)
 
 
+def _render_m5_controls(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None:
+    """Render the accounting-only M5 resource audit after M4."""
+    with st.container(border=True):
+        st.subheader("Stage 4 · audit receiver-context cost (M5)")
+        st.write(
+            "M4 treated receiver context as free simulator-side information. "
+            "M5 reuses the saved M4 predictions and adds the expected bytes for "
+            "that context. It does not retrain a model or simulate packet loss, "
+            "latency, or a wireless link."
+        )
+        st.markdown(
+            "**Input:** saved M4 metrics.  **Primary output:** effective bytes per "
+            "evaluated step = measured message payload + expected context bytes.  "
+            "**Default:** fresh context exchange on every evaluated step.  "
+            "**Interpretation:** counterfactual accounting, not a packet trace."
+        )
+        configured_frequency = float(defaults.get("context_refresh_frequency", 1.0))
+        m4_available = paths.m4_metrics_path.exists()
+        with st.form("m5-cost-audit-form", border=True):
+            context_refresh_frequency = st.number_input(
+                "Fresh context exchanges per evaluated step",
+                min_value=0.0,
+                max_value=1.0,
+                value=configured_frequency,
+                step=0.1,
+                format="%.2f",
+                key="m5_context_refresh_frequency",
+                help=(
+                    "0 reproduces M4's free-context accounting; 1 charges one "
+                    "fresh context exchange for every evaluated transition."
+                ),
+            )
+            submitted = st.form_submit_button(
+                "Run M5 cost audit",
+                type="primary",
+                icon=":material/receipt_long:",
+                disabled=not m4_available,
+            )
+        st.caption("Input M4 metrics: " + str(paths.m4_metrics_path))
+        st.caption("Output M5 audit: " + str(paths.m5_cost_metrics_path))
+        if not m4_available:
+            st.caption("Run M4 above to enable this accounting audit.")
+        if submitted:
+            try:
+                with st.spinner("Applying the receiver-context cost audit"):
+                    audit = run_m5_cost_audit(
+                        paths,
+                        context_refresh_frequency=float(context_refresh_frequency),
+                        config_path=str(
+                            paths.root
+                            / "configs"
+                            / "communication"
+                            / "m5_cost_audit.yaml"
+                        ),
+                    )
+                st.success(
+                    "M5 audit saved. It changes cost accounting only; prediction "
+                    "errors are inherited from M4."
+                )
+                st.dataframe(
+                    [
+                        {
+                            "message representation": row.name,
+                            "measured bytes/step": row.measured_payload_bytes_per_step,
+                            "context bytes/step": row.context_bytes_per_step,
+                            "effective bytes/step": row.effective_bytes_per_step,
+                            "focused MAE (inherited)": row.complementary_position_mae,
+                        }
+                        for row in audit.rows
+                        if row.context_dimensions > 0
+                    ],
+                    hide_index=True,
+                )
+            except Exception as error:
+                st.error("M5 cost audit failed.")
+                st.exception(error)
+
+
 def _render_m3_controls(paths: WorkbenchPaths, defaults: dict[str, Any]) -> None:
     """Render the retained M3 controls without presenting them as current."""
     st.write(
@@ -694,6 +829,7 @@ def _render_evidence(paths: WorkbenchPaths) -> None:
     _render_evaluation_protocol()
     _render_data_provenance(paths)
     _render_latest_m4(paths)
+    _render_m5_cost_audit(paths)
     _render_simulation(paths)
     _render_artifact_manifest(paths)
     with st.expander("Historical M1–M3 evidence"):
@@ -833,6 +969,49 @@ def _render_latest_m4(paths: WorkbenchPaths) -> None:
             f"Ablation results are stored in `{paths.m4_metrics_path}` under "
             "`message_analysis`."
         )
+
+
+def _render_m5_cost_audit(paths: WorkbenchPaths) -> None:
+    """Render the M5 resource audit without presenting it as new prediction data."""
+    st.subheader("M5 receiver-context cost audit")
+    metrics = load_m5_cost_metrics(paths)
+    if metrics is None:
+        st.warning(
+            "No M5 audit exists yet. Run the accounting action after M4 from "
+            "Run pipeline."
+        )
+        return
+    st.write(
+        "M5 keeps every M4 prediction unchanged. The effective cost column adds "
+        "the receiver-context values that B5 and B6 currently need when composing "
+        "their messages."
+    )
+    st.dataframe(
+        [
+            {
+                "message representation": _short_baseline_name(row["name"]),
+                "measured payload bytes/step": row["measured_payload_bytes_per_step"],
+                "context dimensions": row["context_dimensions"],
+                "context bytes/refresh": row["context_bytes_per_refresh"],
+                "effective bytes/step": row["effective_bytes_per_step"],
+                "focused MAE inherited from M4": row["complementary_position_mae"],
+            }
+            for row in metrics["rows"]
+        ],
+        hide_index=True,
+    )
+    st.caption(
+        "Source M4 metrics: "
+        + str(metrics["source_metrics_path"])
+        + " · context refresh frequency: "
+        + f"{metrics['context_refresh_frequency']:.2f}"
+    )
+    st.info(
+        "This is an explicit counterfactual accounting scenario, not a captured "
+        "network trace. It does not yet model latency, packet loss, airtime, "
+        "serialization headers, or context staleness.",
+        icon=":material/warning:",
+    )
 
 
 def _render_baseline_table(
@@ -985,6 +1164,12 @@ def _render_artifact_manifest(paths: WorkbenchPaths) -> None:
             paths.m4_plot_path,
             "prediction error versus measured payload bytes",
             "M4 service",
+        ),
+        (
+            "M5 cost audit",
+            paths.m5_cost_metrics_path,
+            "measured payload plus context-adjusted bytes and inherited MAE",
+            "M5 cost-audit service",
         ),
         (
             "M1 trajectory data",

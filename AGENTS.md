@@ -44,10 +44,11 @@ A concise README-level description:
 > **Autonomous agents learn what information to exchange to improve each other's predictions of a partially observed physical world.**
 
 Current implementation status: M0–M3 are bootstrapped and verified locally;
-M4 now includes an explicit innovation baseline and a learned
-receiver-conditioned message with equal-cost and zero/shuffle evidence on the
-small vector-observation fixture. This is still a controlled software result,
-not evidence about physical vehicles, live wireless links, or generalization.
+M4 includes an explicit innovation baseline and a learned receiver-conditioned
+message with equal-cost and zero/shuffle evidence on the small vector fixture.
+M5 now audits the receiver-context resource over the recorded M4 metrics
+without retraining. This remains controlled software evidence, not evidence
+about physical vehicles, live wireless links, or generalization.
 
 Do not reduce this project to "compressing latents." Compression is only one possible mechanism and must be justified by measurements.
 
@@ -736,10 +737,11 @@ At this point, inspect whether learned communication beats structured baselines 
 
 The current M4 implementation follows this phase narrowly. It keeps the local
 GRU frozen, conditions the sender projection on a nine-value receiver context,
-and compares B6 with M3 B4 at seven `float32` values (28 bytes). B5 is an
-explicit two-float innovation reference. The receiver context is simulator-side
-zero-cost side information for this controlled experiment and must be charged
-or otherwise justified before a deployment or realism claim.
+and compares B6 with M3 B4 at seven float32 values (28 bytes). B5 is an
+explicit two-float innovation reference. M5 audits the expected delivery cost
+of that receiver context at a selectable refresh frequency, while preserving
+M4 predictions and adding no channel mechanism. Gates, quantization, packet
+loss, and latency remain later hypotheses.
 
 ## Phase 7 — Investigate resource-aware communication only if justified
 
@@ -976,8 +978,10 @@ new mechanism is added. Every evidence view/table must state:
 The workbench uses four views—Overview, Run pipeline, Inspect evidence, and Read
 the book—rather than a flat collection of controls. Historical milestones may
 remain reproducible, but the active milestone and its evidence must be visually
-primary. Do not start M5 or add another model/channel mechanism until these
-clarity checks remain true after a clean render and UI smoke test.
+primary. M5 is now limited to an accounting audit over recorded M4
+metrics. Do not add M6 probes or another model/channel mechanism until
+the audit is understood and the same clarity checks remain true after a
+clean render and UI smoke test.
 
 Ideal demo UI:
 
@@ -1414,7 +1418,7 @@ Every important term should become easy to look up:
 
 Do not let jargon accumulate faster than understanding.
 
-## 17.6 Build documentation continuously
+## 17.7 Build documentation continuously
 
 Add CI that renders the book on meaningful changes, including both HTML and PDF.
 The checked-in outputs must be refreshed locally by the workbench or equivalent
@@ -1708,6 +1712,14 @@ Definition of done:
 - real payload/traffic measured;
 - decide whether the relevant constraint is bytes, frequency, airtime, latency, or something else;
 - only then add rate allocation/compression machinery.
+
+Current bounded implementation: M5 reuses experiments/artifacts/m4_metrics.json
+and writes experiments/artifacts/m5_cost_audit.json. It charges B5's two
+receiver-context floats and B6's nine receiver-context floats at an explicit
+refresh frequency, while keeping M4 prediction errors unchanged. This is
+expected-byte accounting, not a packet trace. Stop here until the audit is
+interpreted; do not add gating, quantization, or realistic channel machinery
+merely because the audit exists.
 
 ## M6 — Observable learned behavior
 

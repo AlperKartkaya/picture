@@ -14,7 +14,7 @@ milestone on one screen.
 ## 1. Overview — what is the project asking?
 
 The overview states the current research question, the active milestone, the
-M4 evaluation boundary, and the latest recorded result. It also identifies the
+M5 receiver-context cost-audit boundary, and the latest recorded result. It also identifies the
 focused subset: held-out steps where the sender sees the target and the receiver
 does not. A smoke check is available here as a quick software-health signal.
 
@@ -32,6 +32,8 @@ The pipeline is ordered from left to right in the research sequence:
 3. **Run M4 learned communication** generates its own M4 trajectory artifact,
    trains its frozen local GRU and receiver/message heads, and writes the M4
    checkpoint, metrics, and trade-off figure.
+4. **Run M5 receiver-context cost audit** reads the saved M4 metrics and writes
+   an expected context-adjusted cost table without retraining.
 
 The M4 action is self-contained and does not silently reuse an M1 artifact.
 This makes the data and training boundary inspectable. Historical M2 and M3
@@ -49,7 +51,8 @@ This is the main evidence view. It starts with a protocol table:
 - metric: two-coordinate mean absolute error (MAE);
 - split: held-out episodes;
 - focused subset: sender-visible and receiver-blind steps;
-- cost: measured `float32` payload bytes per step;
+- cost: measured float32 payload bytes per step in M4; M5 also shows
+  expected context-adjusted bytes per step
 - training boundary: frozen local GRU for M4, learned message projection and
   receiver head.
 
@@ -58,10 +61,29 @@ counts, sensor range, validation split, focused-step count, and trajectory
 source. The artifact manifest gives the exact paths and contents for the M4
 `.npz`, `.json`, `.pt`, and `.png` files, plus the rendered book outputs.
 
-The latest M4 table and figure report both focused and all-step values. The
-zero-message and shuffled-message rows are labelled as interventions, not
-trained baselines. The trajectory viewer uses the exact selected `.npz` path and
-states that the plot is a deterministic point-dynamics visualization.
+The latest M4 table and figure report both focused and all-step values.
+The zero-message and shuffled-message rows are labelled as interventions,
+not trained baselines. The M5 table then adds context dimensions, context
+bytes, effective bytes per step, and inherited focused error. It names the
+M4 source artifact and warns that the accounting is counterfactual rather
+than a captured packet trace. The trajectory viewer uses the exact selected
+.npz path and states that the plot is a deterministic point-dynamics
+visualization.
+
+## M5 cost audit — what resource did we charge?
+
+M4's B5 innovation and B6 learned message use receiver-side context. M5 makes
+that previously free assumption visible by charging the expected float32 context
+bytes at a selected refresh frequency. The default frequency is 1.0:
+
+- B5: two context floats, 8 additional bytes, 16 effective bytes per step.
+- B6: nine context floats, 36 additional bytes, 64 effective bytes per step.
+- B0–B4: unchanged because their current composition does not require this
+  sender-conditioning context.
+
+The action reads experiments/artifacts/m4_metrics.json and writes
+experiments/artifacts/m5_cost_audit.json. It does not retrain, simulate a
+wireless link, or establish physical or live-system evidence.
 
 ## 4. Read the book — what explains the implementation?
 
@@ -97,10 +119,11 @@ freshly rendered book are the reproducible record.
 ## Evidence boundary
 
 A successful UI action has exactly the evidence status of the underlying local
-API/command. Current M4 evidence is a one-seed result on a small vector fixture,
-with simulator-side receiver context treated as zero-cost side information. It
-does not establish generalization, a complete network protocol, physical
-realism, or superiority over all possible communication designs.
+API/command. Current M4 prediction evidence is a one-seed result on a small
+vector fixture. M5's context-adjusted bytes are an expected accounting
+scenario, not a packet trace. Neither establishes generalization, a complete
+network protocol, physical realism, or superiority over all communication
+designs.
 
 ## Automation remains available
 

@@ -40,6 +40,7 @@ def test_run_pipeline_keeps_one_primary_path_and_historical_controls() -> None:
     assert any(
         button.label == "Run M4 learned communication" for button in result.button
     )
+    assert any(button.label == "Run M5 cost audit" for button in result.button)
     assert any(button.label == "Run M3 baseline suite" for button in result.button)
     assert any(button.label == "Run M2 comparison" for button in result.button)
 
@@ -51,6 +52,7 @@ def test_evidence_view_explains_evaluation_and_artifact_whereabouts() -> None:
     assert not result.exception
     subheaders = [heading.value for heading in result.subheader]
     assert "What is evaluated" in subheaders
+    assert "M5 receiver-context cost audit" in subheaders
     assert "Where the evidence lives" in subheaders
     assert any(
         "sender-visible and receiver-blind" in block.value for block in result.markdown

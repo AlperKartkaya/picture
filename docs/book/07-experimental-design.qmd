@@ -49,3 +49,33 @@ underlying local API/command: it does not by itself establish generalization,
 physical realism, communication usefulness, HIL acceptance, or live-system
 behavior. The UI must expose the seed, artifact path, configuration, and errors
 needed to reproduce and interpret the result.
+
+## The M5 cost-audit protocol
+
+M5 answers a narrower engineering question: what changes when the receiver
+context used by B5 and B6 is counted instead of treated as free? It reads the
+existing M4 JSON artifact, preserves every prediction and split, and writes a
+new JSON audit. There is no retraining and no second source of predictions.
+
+The default scenario charges one fresh context exchange per evaluated step. B5
+is charged two float32 context values (8 bytes); B6 is charged nine float32
+values (36 bytes). Thus the M4 measured payloads of 8 and 28 bytes become M5
+effective costs of 16 and 64 bytes per step. The audit also reports B0–B4 so
+that unchanged costs remain visible in the same table. Setting the refresh
+frequency to zero reproduces the earlier free-context accounting.
+
+Run it with:
+
+    uv run python scripts/evaluate_m5_cost.py \
+      --config configs/communication/m5_cost_audit.yaml
+
+The source is experiments/artifacts/m4_metrics.json and the output is
+experiments/artifacts/m5_cost_audit.json. The workbench exposes both paths and
+the frequency control. Inspect evidence shows the context dimensions, measured
+payload, effective bytes per step, and inherited focused mean absolute error.
+
+**Evidence boundary.** The effective cost is an expected accounting scenario,
+not a packet trace. It omits headers, serialization, airtime, latency, packet
+loss, energy, and stale-context semantics. The result tells us how much the
+comparison changes under this explicit assumption; it does not tell us whether
+an actual radio can deliver that context.

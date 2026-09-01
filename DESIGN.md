@@ -6,7 +6,7 @@
 **Date:** 2026-09-01  
 **Product surfaces:** Local Streamlit workbench and the rendered technical book.  
 **Evidence reviewed:** `AGENTS.md`, `README.md`, current Streamlit app and tests,
-`docs/developer-workbench.md`, book sources, M1--M4 configs, metrics, and figures.
+`docs/developer-workbench.md`, book sources, M1--M5 configs, metrics, and figures.
 
 ## Brand
 
@@ -26,8 +26,7 @@ abbreviations, decorative dashboards, and visual polish that hides uncertainty.
 **Non-goals:** hosted experiment management, a general-purpose workflow builder,
 custom component systems, or a second scientific implementation in the UI.
 
-**Success signals:** a new reader can locate the current question, run M4, explain
-the evaluation, and find its JSON/checkpoint/figure without opening source code.
+**Success signals:** a new reader can locate the current question, run M5 after M4, explain the evaluation, and find its JSON/checkpoint/figure/audit files without opening source code.
 
 ## Personas and jobs
 
@@ -44,8 +43,7 @@ rebuild the book.
   artifact manifest.
 - **Read the book:** render, preview, download, build diagnostics.
 
-M4 is the current communication experiment. M2 and M3 are historical controls
-and remain subordinate to the active flow.
+M4 remains the current prediction experiment and M5 is its accounting audit. M2 and M3 are historical controls and remain subordinate to the active flow.
 
 ## Design principles
 
@@ -115,7 +113,6 @@ for reproducible automation.
 
 ## Open questions
 
-- [ ] After the clarity pass, should M5 first charge receiver-context delivery or
-  test repeated seeds? Owner: project author/agent. Impact: next scientific scope.
+- [x] M5 charges receiver-context delivery as an explicit expected-byte audit. The next decision is repeated seeds versus another resource.
 - [ ] Does the author need a compact comparison export beyond JSON/PNG/PDF?
   Owner: project author. Impact: later workbench convenience only.

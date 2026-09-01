@@ -146,8 +146,8 @@ superiority claim. On 119 held-out sender-visible/receiver-blind steps, B4 had
 MAE `0.0269` and B6 `0.0203` at 28 bytes. Zeroing B6's message raised MAE to
 `0.2725`; shuffling messages across validation steps raised it to `0.5260`.
 Those interventions are evidence that the head uses message content in this
-run, not separate baselines. The receiver context is simulator-side zero-cost
-side information for this milestone; charging it is deferred to M5.
+run, not separate baselines. The receiver context is simulator-side zero-cost side information in the
+original M4 metrics; M5 audits that assumption below without changing M4.
 
 The reproducible command is:
 
@@ -160,3 +160,48 @@ The workbench runs the same service, shows the B0–B6 table and ablations, and
 surfaces the exact M4 JSON/checkpoint/figure paths. The learned message is not
 called a JEPA, quantizer, or wireless protocol: its objective is supervised
 next-position prediction with a fixed measured payload.
+
+## M5: charge the receiver context explicitly
+
+**Project decision.** M5 is an accounting audit, not a new communicator. M4
+gave B5 and B6 receiver context for free because that isolated the message
+representation question. That shortcut is useful only if it is named. B5
+needs the receiver's two-value last-known target estimate to form its
+innovation. B6 currently receives all nine values in the receiver context
+(receiver observation [7] plus last-known target [2]) when its message
+projection runs.
+
+The audit keeps the M4 predictions, split, and errors unchanged and adds an
+expected context charge:
+
+$$
+\begin{aligned}
+\text{effective bytes/step} ={}&
+\text{measured message bytes/step}\\
+&+ \text{context dimensions} \times \text{float bytes}\\
+&\times \text{refresh frequency}.
+\end{aligned}
+$$
+
+The default refresh frequency is 1.0, meaning one fresh context exchange per
+evaluated transition. Under this explicit counterfactual scenario, B5 changes
+from 8 measured bytes to 16 effective bytes per step, while B6 changes from 28
+to 64 effective bytes per step. B0–B4 remain unchanged because their current
+message composition does not use sender-conditioning context. A frequency of
+0.0 reproduces M4's optimistic free-context accounting.
+
+Run the audit after an M4 artifact exists:
+
+    uv run python scripts/evaluate_m5_cost.py \
+      --config configs/communication/m5_cost_audit.yaml
+
+The output is experiments/artifacts/m5_cost_audit.json. The workbench's
+Run pipeline view exposes the same action and refresh-frequency control;
+Inspect evidence shows measured payload, context dimensions, effective bytes,
+inherited focused mean absolute error, and the source M4 path.
+
+**Evidence boundary.** This is expected-byte accounting, not a captured packet
+trace. It does not yet model headers, serialization, airtime, latency, packet
+loss, stale context, energy, or a send/no-send policy. The next decision should
+be based on whether this explicit cost changes the comparison—not on adding
+another mechanism automatically.

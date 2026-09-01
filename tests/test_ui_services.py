@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import numpy as np
@@ -8,10 +9,12 @@ from predictive_comm.ui.services import (
     load_m2_metrics,
     load_m3_metrics,
     load_m4_metrics,
+    load_m5_cost_metrics,
     load_metrics,
     run_m2_structured_comparison,
     run_m3_baseline_suite,
     run_m4_learned_communication,
+    run_m5_cost_audit,
     run_simulator_smoke,
     train_m1,
 )
@@ -137,3 +140,53 @@ def test_workbench_persists_m4_learned_communication_artifacts(tmp_path) -> None
         np.isfinite(metrics["message_analysis"][condition]["position_mae"])
         for condition in ("normal_message", "zero_message", "shuffled_message")
     )
+
+
+def test_workbench_persists_m5_cost_audit(tmp_path) -> None:
+    paths = WorkbenchPaths(tmp_path)
+    paths.artifact_dir.mkdir(parents=True)
+    paths.m4_metrics_path.write_text(
+        json.dumps(
+            {
+                "git_commit": "abc123",
+                "float_bytes": 4,
+                "baselines": [
+                    {
+                        "name": "B0 no communication",
+                        "bytes_per_evaluated_step": 0.0,
+                        "messages_sent": 0,
+                        "evaluated_steps": 2,
+                        "total_bytes": 0,
+                        "complementary_position_mae": 0.3,
+                        "position_mae": 0.3,
+                    },
+                    {
+                        "name": "B5 explicit innovation/residual",
+                        "bytes_per_evaluated_step": 8.0,
+                        "messages_sent": 2,
+                        "evaluated_steps": 2,
+                        "total_bytes": 16,
+                        "complementary_position_mae": 0.1,
+                        "position_mae": 0.1,
+                    },
+                    {
+                        "name": "B6 receiver-conditioned learned message",
+                        "bytes_per_evaluated_step": 28.0,
+                        "messages_sent": 2,
+                        "evaluated_steps": 2,
+                        "total_bytes": 56,
+                        "complementary_position_mae": 0.05,
+                        "position_mae": 0.05,
+                    },
+                ],
+            }
+        )
+    )
+
+    audit = run_m5_cost_audit(paths)
+
+    assert paths.m5_cost_metrics_path.exists()
+    assert audit.row("B5 explicit innovation/residual").effective_bytes_per_step == 16
+    metrics = load_m5_cost_metrics(paths)
+    assert metrics is not None
+    assert metrics["output_path"] == str(paths.m5_cost_metrics_path)

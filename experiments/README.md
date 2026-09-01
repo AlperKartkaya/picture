@@ -96,3 +96,28 @@ workbench's **Run pipeline** view calls this service. **Inspect evidence**
 explains the target, metric, held-out split, focused subset, receiver-context
 caveat, and exact artifact contents. Generated artifacts remain ignored by Git;
 the config, source, tests, and freshly rendered book are the durable record.
+
+## M5 receiver-context cost audit
+
+M5 makes one previously free M4 assumption explicit: B5 and B6 need receiver
+context when composing their messages. It reuses the M4 metrics artifact and
+changes only the cost table. The default audit assumes one fresh context
+exchange per evaluated step:
+
+- B5 needs 2 float32 context values (8 additional bytes), so 16 effective
+  bytes/step instead of its 8-byte measured message.
+- B6 needs 9 float32 context values (36 additional bytes), so 64 effective
+  bytes/step instead of its 28-byte measured message.
+- B0–B4 remain unchanged in this audit.
+
+Run it with:
+
+    uv run python scripts/evaluate_m5_cost.py \
+      --config configs/communication/m5_cost_audit.yaml
+
+The source is `experiments/artifacts/m4_metrics.json`; the output is
+`experiments/artifacts/m5_cost_audit.json`. The JSON records the context
+frequency, dimensions, measured and effective costs, inherited MAE, source
+commit, and assumptions. This is expected-byte accounting, not a packet trace:
+headers, serialization, airtime, latency, packet loss, energy, and stale context
+are still unmeasured.

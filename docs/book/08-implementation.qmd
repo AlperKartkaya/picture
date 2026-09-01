@@ -226,3 +226,39 @@ receiver contexts fixed. Their errors are stored under `message_analysis` rather
 than mixed into the communication trade-off baseline rows. The checkpoint stores
 the frozen M3 world-model state and B6 state dict, so the exact message path can
 be inspected without retraining.
+
+## M5 cost-audit implementation boundary
+
+`audit_receiver_context_cost` in
+`src/predictive_comm/evaluation/m5_cost.py` is a pure accounting function. Its
+input is the already-written M4 metrics dictionary; its output is an immutable
+`M5CostAudit`. It never imports the simulator, world model, optimizer, or B6
+checkpoint, so it cannot silently retrain or create a second prediction path.
+
+For each inherited M4 row it copies:
+
+- measured payload bytes per evaluated step;
+- message count, evaluated-step count, and total payload bytes;
+- all-step and sender-visible/receiver-blind mean absolute error.
+
+It then assigns zero context dimensions to B0–B4, two dimensions to B5, and
+nine dimensions to B6. The context calculation is:
+
+```text
+context bytes per refresh = context dimensions × float bytes
+context bytes per step    = context bytes per refresh × refresh frequency
+effective bytes per step  = measured payload + context bytes per step
+```
+
+The CLI `scripts/evaluate_m5_cost.py` reads
+`configs/communication/m5_cost_audit.yaml`, loads the named M4 JSON, calls the
+pure audit, and writes `experiments/artifacts/m5_cost_audit.json`. The workbench
+service `run_m5_cost_audit` calls the same audit function and writes the same
+artifact path. Streamlit owns only the frequency widget, action state, and
+result table.
+
+The tests separate concerns: `tests/test_m5_cost.py` checks default, zero, and
+invalid frequencies plus JSON serialization; `tests/test_ui_services.py` checks
+artifact persistence; `tests/test_ui.py` checks that the action and evidence
+section remain discoverable. The implementation deliberately has no learned
+gate, quantizer, packet class, or network simulator.

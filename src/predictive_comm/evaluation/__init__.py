@@ -16,6 +16,7 @@ from .m4_learned import (
     ReceiverConditionedMessageModel,
     evaluate_m4_learned_communication,
 )
+from .m5_cost import M5CostAudit, M5CostRow, audit_receiver_context_cost
 
 __all__ = [
     "CommunicationBaselineResult",
@@ -28,4 +29,7 @@ __all__ = [
     "M4Evaluation",
     "ReceiverConditionedMessageModel",
     "evaluate_m4_learned_communication",
+    "M5CostAudit",
+    "M5CostRow",
+    "audit_receiver_context_cost",
 ]

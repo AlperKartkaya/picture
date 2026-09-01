@@ -47,5 +47,19 @@ The lab notebook records failed hypotheses and implementation surprises. This ch
   B6 result cannot be described as a complete communication protocol until that
   context's acquisition cost and synchronization semantics are measured.
 - The current B6 gain is one controlled result, not evidence of general
-  superiority. M5 should charge an actual resource before adding send/no-send,
+  superiority. M5 now charges an explicit receiver-context resource before adding send/no-send,
   quantization, or realistic channel machinery.
+
+## M5 lessons
+
+- The free-context shortcut was useful for isolating M4's representation
+  question, but it made the measured byte comparison incomplete for B5 and B6.
+- A small message is not automatically a small communication protocol. Under
+  the default fresh-context audit, B5's 8-byte message requires 8 additional
+  context bytes and B6's 28-byte message requires 36 additional context bytes.
+- M5 can change the cost ranking without changing a single prediction. This is
+  why resource accounting must be kept separate from prediction loss and why
+  the audit is a new artifact rather than an overwritten M4 result.
+- The audit is an expected-byte scenario, not a packet trace. Headers,
+  serialization, latency, loss, airtime, energy, and stale context remain open
+  measurements. No adaptive gate or quantizer is justified yet.

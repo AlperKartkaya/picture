@@ -117,6 +117,33 @@ Zeroing and shuffling are diagnostic interventions at B6's 28-byte cost, not
 extra baselines. Their degradation supports the narrow claim that message
 content is used by the trained head in this run. The communicator sees
 simulator-side receiver context as zero-cost side information; this optimistic
-assumption is recorded in the JSON and is the first boundary for M5 resource
-accounting. The run still has no packet loss, latency, quantization, send/no-send
+assumption is recorded in the JSON; M5 audits it as expected context bytes
+without changing the original prediction result. The run still has no packet loss, latency, quantization, send/no-send
 gate, RL policy, visual perception, or physical-link evidence.
+
+## M5 receiver-context cost audit
+
+**Result (M4 metrics reused, context refresh frequency 1.0).** M5 does not
+retrain B5 or B6. It adds an expected cost for the receiver context that M4
+had treated as simulator-side free information. The source is
+experiments/artifacts/m4_metrics.json; the audit is
+experiments/artifacts/m5_cost_audit.json.
+
+| baseline | measured payload | context dimensions | context charge | effective bytes / step | focused MAE inherited from M4 |
+|---|---:|---:|---:|---:|---:|
+| B0 no communication | 0 | 0 | 0 | 0 | 0.3195 |
+| B4 fixed bottleneck | 28 | 0 | 0 | 28 | 0.0269 |
+| B5 explicit innovation/residual | 8 | 2 | 8 | 16 | 0.0275 |
+| B6 receiver-conditioned learned message | 28 | 9 | 36 | 64 | 0.0203 |
+
+The accounting changes the interpretation of the equal measured-cost B4/B6
+comparison: B6 still has lower focused error in this one run, but its effective
+cost is 64 bytes per step when its nine context values are refreshed every
+step. B5 remains as accurate as the sender-local B1/B2 estimate in this run,
+with an effective 16-byte cost. These are inherited one-seed software results,
+not a claim about a real link or a general optimum.
+
+The audit is intentionally counterfactual. It does not capture packet headers,
+serialization, airtime, latency, packet loss, context staleness, energy, or a
+send/no-send policy. The next decision is whether repeated seeds or a different
+measured resource should come before adding adaptive communication machinery.

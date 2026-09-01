@@ -1,0 +1,5 @@
+# M5 audits the receiver-context resource that M4 treated as free side information.
+# It reuses M4 predictions; it does not retrain a model or simulate a channel.
+source_metrics: experiments/artifacts/m4_metrics.json
+output: experiments/artifacts/m5_cost_audit.json
+context_refresh_frequency: 1.0

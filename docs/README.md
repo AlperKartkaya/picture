@@ -87,5 +87,32 @@ M4 writes `m4_metrics.json`, `m4_receiver_conditioned.pt`,
 `tracking_m4_trajectories.npz`, and `m4_communication_tradeoff.png` under
 `experiments/artifacts/`. B5/B6 use simulator-side receiver last-known context
 as optimistic zero-cost side information. That boundary is recorded in the
-metrics and is not a complete network or deployment accounting; charging this
-context is the next resource hypothesis.
+metrics and is not a complete network or deployment accounting. M5 now audits
+that context as expected bytes while preserving the original M4 result.
+
+## M5 receiver-context cost audit
+
+M5 is the smallest follow-up to M4: it makes the receiver-context assumption
+cost-visible without retraining or adding a channel simulator. The workbench's
+**Run pipeline** view enables the audit after M4. Its default refresh frequency
+is 1.0, one fresh context exchange per evaluated transition:
+
+- B5 charges 2 float32 context values (8 additional bytes), giving 16 effective
+  bytes per step instead of its 8-byte measured message.
+- B6 charges 9 float32 context values (36 additional bytes), giving 64 effective
+  bytes per step instead of its 28-byte measured message.
+- B0–B4 retain their existing measured costs in this audit.
+
+The automation path is:
+
+```bash
+uv run python scripts/evaluate_m5_cost.py \
+  --config configs/communication/m5_cost_audit.yaml
+```
+
+The source is `experiments/artifacts/m4_metrics.json`; the output is
+`experiments/artifacts/m5_cost_audit.json`. **Inspect evidence** shows the
+source path, context dimensions, measured and effective bytes, and inherited
+focused mean absolute error. This is expected-byte accounting, not a packet
+trace: headers, serialization, airtime, latency, packet loss, energy, and stale
+context remain unmeasured.

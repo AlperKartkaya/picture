@@ -22,6 +22,8 @@ from predictive_comm.evaluation import (
     M3Evaluation,
     M4CommunicationComparison,
     M4Evaluation,
+    M5CostAudit,
+    audit_receiver_context_cost,
     evaluate_m3_baselines,
     evaluate_m4_learned_communication,
     evaluate_structured_communication,
@@ -99,6 +101,10 @@ class WorkbenchPaths:
     @property
     def m4_plot_path(self) -> Path:
         return self.artifact_dir / "m4_communication_tradeoff.png"
+
+    @property
+    def m5_cost_metrics_path(self) -> Path:
+        return self.artifact_dir / "m5_cost_audit.json"
 
     @property
     def docs_html_path(self) -> Path:
@@ -336,6 +342,13 @@ def load_m4_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
     if not paths.m4_metrics_path.exists():
         return None
     return json.loads(paths.m4_metrics_path.read_text())
+
+
+def load_m5_cost_metrics(paths: WorkbenchPaths) -> dict[str, Any] | None:
+    """Load the latest M5 receiver-context cost audit, if one exists."""
+    if not paths.m5_cost_metrics_path.exists():
+        return None
+    return json.loads(paths.m5_cost_metrics_path.read_text())
 
 
 def run_m2_structured_comparison(
@@ -594,6 +607,37 @@ def run_m4_learned_communication(
         checkpoint_path=paths.m4_checkpoint_path,
         plot_path=paths.m4_plot_path,
     )
+
+
+def run_m5_cost_audit(
+    paths: WorkbenchPaths,
+    *,
+    context_refresh_frequency: float = 1.0,
+    config_path: str = "configs/communication/m5_cost_audit.yaml",
+) -> M5CostAudit:
+    """Audit M4 traffic with an explicit receiver-context charge."""
+    if not paths.m4_metrics_path.exists():
+        raise FileNotFoundError(
+            f"M5 requires the M4 metrics artifact at `{paths.m4_metrics_path}`. "
+            "Run M4 before starting the audit."
+        )
+    metrics = json.loads(paths.m4_metrics_path.read_text())
+    audit = audit_receiver_context_cost(
+        metrics,
+        source_metrics_path=str(paths.m4_metrics_path),
+        context_refresh_frequency=context_refresh_frequency,
+    )
+    payload = audit.to_dict()
+    payload.update(
+        {
+            "run_at_utc": datetime.now(UTC).isoformat(),
+            "config": config_path,
+            "output_path": str(paths.m5_cost_metrics_path),
+        }
+    )
+    paths.artifact_dir.mkdir(parents=True, exist_ok=True)
+    paths.m5_cost_metrics_path.write_text(json.dumps(payload, indent=2) + "\n")
+    return audit
 
 
 def run_simulator_smoke(paths: WorkbenchPaths, *, timeout: int = 60) -> CommandResult:

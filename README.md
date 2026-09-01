@@ -6,17 +6,21 @@ This repository is an open-source research/engineering testbed for cooperative t
 
 ## Current status
 
-**M4 is complete locally.** The repository contains a
-deterministic two-agent contract fixture, a thin adapter for the maintained MPE2
-multi-agent simulator, a scripted trajectory collector, a small supervised
-recurrent predictor, and a local developer workbench. M2 demonstrated a receiver
-blind spot with an ideal structured-state comparison. M3 now compares causal
-sender-local raw/structured messages with a frozen full GRU representation, a
-fixed learned bottleneck, an explicit innovation, and a learned
-receiver-conditioned message. B4 and B6 are compared at an equal measured
-28-byte payload cost. The current M4 run is a controlled one-seed result; its
-receiver context is simulator-side zero-cost side information, so it is not a
-complete network protocol or deployment claim.
+**M5 cost audit is complete locally.** The repository contains a
+deterministic two-agent contract fixture, a thin adapter for the maintained
+MPE2 multi-agent simulator, a scripted trajectory collector, a small
+supervised recurrent predictor, and a local developer workbench. M2
+demonstrated a receiver blind spot with an ideal structured-state comparison.
+M3 compares causal sender-local raw and structured messages with a frozen full
+GRU representation and a fixed learned bottleneck. M4 adds an explicit
+innovation and a learned receiver-conditioned message, with B4 and B6 matched
+at an equal measured 28-byte payload cost.
+
+M5 makes the receiver-context assumption explicit without retraining. At the
+default refresh frequency of 1.0, B5 is 16 effective bytes per step and B6 is
+64 effective bytes per step. The prediction result remains a controlled
+one-seed software result; the M5 numbers are expected accounting, not a packet
+trace, generalization claim, complete network protocol, or deployment claim.
 
 ```text
                          moving target
@@ -42,6 +46,8 @@ complete network protocol or deployment claim.
 
 The intended experimental curve is receiver prediction quality against **measured communication cost**, with no communication, structured state, full representation, and learned messages compared fairly.
 
+The M5 audit deliberately changes only the cost interpretation: it adds the expected receiver-context bytes needed by B5 and B6 and records the inherited prediction errors unchanged.
+
 ## Quickstart
 
 Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
@@ -66,6 +72,7 @@ uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml
 uv run python scripts/evaluate_communication.py --config configs/communication/m2_structured.yaml
 uv run python scripts/evaluate_communication_baselines.py --config configs/communication/m3_baselines.yaml
 uv run python scripts/evaluate_learned_communication.py --config configs/communication/m4_receiver_conditioned.yaml
+uv run python scripts/evaluate_m5_cost.py --config configs/communication/m5_cost_audit.yaml
 uvx --from quarto-cli==1.10.18 quarto render docs/book
 ```
 
@@ -97,6 +104,7 @@ directory is the freshly rendered deliverable.
 - `src/predictive_comm/evaluation/communication.py` — causal B0 and ideal structured B2 comparison (M2).
 - `src/predictive_comm/evaluation/m3_baselines.py` — sender-local B1/B2 plus frozen-GRU B3/B4 suite (M3).
 - `src/predictive_comm/evaluation/m4_learned.py` — explicit B5 innovation and learned receiver-conditioned B6 with zero/shuffle ablations (M4).
+- src/predictive_comm/evaluation/m5_cost.py — receiver-context cost accounting over recorded M4 metrics (M5).
 - `src/predictive_comm/ui/` — Streamlit workbench and project-owned UI services.
 - `DESIGN.md` — current information architecture, content voice, and UI scope.
 - `docs/plans/` — active corrective plans and acceptance criteria.
@@ -122,12 +130,9 @@ directory is the freshly rendered deliverable.
 See [`AGENTS.md`](AGENTS.md) for the project constitution and milestone definitions.
 
 M2's structured baseline is an evidence-producing comparison, not a learned
-communication result: B2 reads diagnostic ground truth to provide an ideal upper
-bound. M3 removes that oracle from the deployable comparison. M4 adds B5's
-interpretable sender-local innovation and B6's learned receiver-conditioned
-message. In the default run, B6 reaches 0.0203 complementary MAE at 28 bytes
-per step versus B4's 0.0269 at the same cost; zeroing or shuffling the message
-raises complementary MAE to 0.2725 and 0.5260. These figures are one seed on a
-small vector-observation fixture, not a superiority or realism claim. The next
-question is which resource should be charged for receiver context and whether
-adaptive sending is useful once that cost is explicit.
+communication result: B2 reads diagnostic ground truth to provide an ideal
+upper bound. M3 removes that oracle from the deployable comparison. M4 adds
+B5's interpretable sender-local innovation and B6's learned receiver-
+conditioned message. M5 now audits B5/B6 receiver-context cost without
+changing their predictions. Repeated seeds and richer resource models remain
+open questions; these current figures are not superiority or deployment claims.

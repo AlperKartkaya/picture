@@ -31,16 +31,40 @@ information; the evaluator records that caveat rather than hiding it.
 
 ## What is and is not measured
 
-M0--M4 measure per-step payload bytes, total validation bytes, message count,
+M0--M5 measure per-step payload bytes, total validation bytes, message count,
 target-position MAE, and the focused sender-visible/receiver-blind subset. They
 do not yet measure packet headers, airtime, latency, retransmission, energy,
 serialization time, or a no-send policy. Those are separate resource
 hypotheses, not silently folded into the byte column.
 
-The cost fields live in `m4_metrics.json` and are displayed in the workbench's
-**Inspect evidence** view. The corresponding figure is
-`experiments/artifacts/m4_communication_tradeoff.png`.
+The M4 measured cost fields and M5 effective-cost fields live in
+m4_metrics.json and m5_cost_audit.json. Both are displayed in the
+workbench's **Inspect evidence** view. The M4 figure is
+experiments/artifacts/m4_communication_tradeoff.png.
 
-**Open question.** Before adding quantization or gating, we must decide which
-resource is actually limiting for the intended application. A smaller latent
-dimension is not sufficient evidence.
+## M5 effective cost: context is a resource too
+
+M5 audits the free-context assumption without changing any prediction. B5 uses
+two receiver-context floats (the receiver's last-known target estimate), while
+B6 uses nine receiver-context floats (the receiver observation and that
+estimate). With four bytes per float and a fresh context exchange at every
+evaluated step, the measured and effective costs are:
+
+| baseline | measured payload | context charge | effective cost |
+|---|---:|---:|---:|
+| B0 no communication | 0 bytes/step | 0 bytes/step | 0 bytes/step |
+| B4 fixed bottleneck | 28 bytes/step | 0 bytes/step | 28 bytes/step |
+| B5 innovation | 8 bytes/step | 8 bytes/step | 16 bytes/step |
+| B6 learned conditioned message | 28 bytes/step | 36 bytes/step | 64 bytes/step |
+
+The context charge is an expected payload cost, not a packet capture. It
+assumes that the context can be exchanged at the selected refresh frequency
+and omits headers, serialization, latency, loss, airtime, and energy. A
+frequency of zero reproduces M4's optimistic free-context accounting. The
+complete audit is stored in experiments/artifacts/m5_cost_audit.json and
+records its source M4 path, frequency, inherited errors, and assumptions.
+
+**Open question.** Does charging context change which representation is worth
+communicating, and is repeated-seed evidence more informative than modeling a
+second resource? Do not add quantization or gating until that decision is
+grounded in the measured comparison.

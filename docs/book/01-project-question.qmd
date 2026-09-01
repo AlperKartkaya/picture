@@ -47,7 +47,7 @@ The first question is therefore:
 
 ## What is in scope now
 
-M0--M4 use two agents, a moving point target, vector observations, supervised
+M0--M5 use two agents, a moving point target, vector observations, supervised
 prediction, and a sender-visible/receiver-blind validation subset. The current
 question does not include reinforcement learning, pixels, packet loss,
 wireless airtime, or a claim that the learned message is generally optimal.
