@@ -3,10 +3,10 @@
 Launch the local interface with:
 
 ```bash
-uv run predictive-comm-ui
+uv run predictive-comm-workbench
 ```
 
-The workbench is a teaching and inspection surface over project-owned services
+The workbench is a developer operation and inspection surface over project-owned services
 and local artifacts. It is not a second experiment implementation.
 
 ## Understand one step

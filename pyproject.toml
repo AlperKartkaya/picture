@@ -18,7 +18,8 @@ dependencies = [
 
 [project.scripts]
 predictive-comm = "predictive_comm:main"
-predictive-comm-ui = "predictive_comm.ui.launcher:main"
+predictive-comm-ui = "predictive_comm.demo.launcher:main"
+predictive-comm-workbench = "predictive_comm.ui.launcher:main"
 
 [build-system]
 requires = ["uv_build>=0.10.11,<0.11.0"]

@@ -6,68 +6,124 @@
 
 **Date:** 2026-09-04
 
-**Product surfaces:** Local Streamlit teaching workbench and rendered book.
+**Product surfaces:** Static interactive experiment replay and separate local developer workbench.
 
-## Product decision
+**Evidence reviewed:** `AGENTS.md`, existing Streamlit workbench, tracking environment, trajectory artifacts, communication checkpoints, recorded metrics, and the living book.
 
-The workbench teaches one transition before it exposes aggregate results. The
-scientific core is smaller than the previous dashboard, so the interface must
-not make the project look more complicated than it is.
+The detailed interaction contract is `docs/demo/UX_SPEC.md`.
 
-## Primary user question
+## Brand
 
-> What does each agent know, what must the receiver predict, what is sent, and
-> how does the message change the error?
+**Personality:** Calm scientific instrument, spatial, direct, honest.
+
+**Trust signals:** Synchronized counterfactuals, visible ground truth, explicit observation boundaries, replay provenance, and failure cases.
+
+**Avoid:** Admin dashboards, card grids, decorative gradients, paper-like pages, milestone vocabulary, unexplained neural-network boxes, and fake semantics.
+
+## Product goals
+
+- Make the causal chain visible: world → different observations → different beliefs → message → receiver update → changed prediction.
+- Let a newcomer discover partial observability and communication value through direct manipulation in two to five minutes.
+- Replay real repository artifacts deterministically rather than fabricate live model behavior.
+- Make no-communication counterfactuals first-class.
+
+**Non-goals:** Training controls, experiment management, paper reading, broad scenario coverage, or claims unsupported by the current simulator and probes.
+
+**Success signal:** After one replay, a viewer can explain what A saw, what B missed, what was sent, how B changed, and whether it helped.
+
+## Personas and jobs
+
+The primary viewer can program and knows undergraduate mathematics but has not studied world models, learned communication, JEPA, or multi-agent learning. They want to understand the system without first reading the book.
+
+An advanced viewer may inspect actual vectors, tensor shapes, payload bytes, model labels, seed, and artifact provenance after understanding the spatial story.
 
 ## Information architecture
 
-1. **Understand one step** — one real sender-visible/receiver-blind transition,
-   with named values, shapes, source artifact, predictions, payload, error, and
-   evidence boundary.
-2. **Run the basics** — simulator smoke, teaching-trajectory generation, GRU
-   training, and book rendering using canonical configs.
-3. **Recorded evidence** — read-only artifact summary, transparent information-gap
-   comparison, receiver-context caveats, figures, and book download.
+There is one continuous explorable scene, not a set of pages:
 
-Advanced receiver-conditioned results are recorded evidence. They are not the
-prerequisite for understanding the environment, observation tensor, prediction
-target, or the need for communication.
+1. The world occupies most of the screen.
+2. Playback and scenario/method controls sit immediately above it.
+3. A synchronized causal trace sits directly below it.
+4. Selection reveals one contextual inspector: agent, message, or prediction.
+5. Advanced data remains behind an explicit inspector disclosure.
 
-## Principles
+The developer workbench remains a separate engineering surface and is not mixed into the public demonstration.
 
-1. Concrete transition before aggregate metric.
-2. Observation and target before model name.
-3. B0/B2 before learned B6.
-4. Fixed canonical config before parameter controls.
-5. Exact artifact and code path beside each claim.
-6. Visible failures; no silent configuration fallback.
-7. Software evidence stays separate from physical, HIL, live-network, and
-   scientific acceptance.
+## Design principles
+
+1. The simulation is the interface.
+2. Show spatial meaning before terminology.
+3. Preserve one world state across counterfactual methods.
+4. Animate transformations, not decoration.
+5. Every encoded meaning must be measured, observed, or clearly labeled as an interface interpretation.
+6. Default to one obvious next interaction.
+7. Failure and redundancy are legitimate outcomes.
 
 ## Visual language
 
-Use centered native Streamlit layout, semantic headings, sentence case, small
-tables, and restrained Material icons. Do not use custom CSS, decorative KPI
-grids, generic badges, or control walls.
+- Warm off-white canvas with dark ink; no glass or neon treatment.
+- Ground truth: solid dark target and continuous path.
+- Observation: labeled field-of-view boundary plus visible/hidden state.
+- Belief: outlined marker.
+- Prediction: dashed/fading trajectory ending in a labeled prediction marker.
+- Sender and receiver: different shapes as well as different colors.
+- Message: moving packet with direction and payload label.
+- Before/after: dotted amber versus solid blue, always labeled.
+- Typography: readable system sans-serif with a monospace layer only for raw values and provenance.
+- Motion: short causal transitions with a global pause and reduced-motion mode.
 
-## Interaction states
+## Components
 
-- **Missing input:** name the missing file and the action that creates it.
-- **Running:** run the fixed local service synchronously.
-- **Success:** show the exact written artifact path.
-- **Failure:** show the original exception or command output.
-- **Recorded:** never regenerate an artifact merely because it is being viewed.
+- `WorldReplay`: shared coordinate system, entities, FOVs, beliefs, predictions.
+- `CausalTrace`: live stages that expose the concrete datum at the current tick.
+- `PlaybackControls`: play, pause, step, restart, synchronized scrubber.
+- `MethodToggle`: no communication versus implemented message methods.
+- `ContextInspector`: selection-driven agent/message/prediction detail.
+- `GuidedWalkthrough`: at most seven highlights anchored to live elements.
 
-## Implementation boundary
-
-- `src/predictive_comm/ui/app.py` owns presentation only.
-- `src/predictive_comm/ui/services.py` owns local actions and the pure teaching
-  trace builder.
-- Scientific behavior remains in `data.py`, `world_models/`, and `evaluation/`.
-- CLI scripts remain the full reproducibility surface for communication studies.
-- No new dependency or component framework is justified by this workbench.
+The replay schema owns scientific values. Components never invent missing model outputs.
 
 ## Accessibility
 
-Use native labels, headings, tables, buttons, and callouts. Every chart must have
-adjacent text or tabular values. Meaning must not depend on color.
+- Controls and timeline are keyboard operable.
+- Every color distinction also uses shape, line style, label, or icon.
+- Focus indicators are visible.
+- Animation can be paused and respects `prefers-reduced-motion`.
+- SVG elements have names and descriptions; current state is available as terse text for assistive technology.
+- Desktop is primary; smaller screens stack the inspector below the world.
+
+## Responsive behavior
+
+- ≥1100 px: world plus contextual inspector, with comparison lanes side by side.
+- 720–1099 px: world remains full width; inspector moves below.
+- <720 px: counterfactual lanes stack but share one timeline; controls wrap.
+- No interaction depends only on hover.
+
+## Interaction states
+
+- **Loading:** reserve the world canvas and identify the artifact being loaded.
+- **Playing:** advance a deterministic tick and animate message phases.
+- **Paused:** preserve the exact state; inspectors remain interactive.
+- **Selected:** emphasize one agent/message/prediction without hiding context.
+- **No benefit:** explicitly show unchanged or worse error; never celebrate it.
+- **Unavailable evidence:** disable unsupported semantics and say what evidence is missing in one sentence.
+- **Error:** show artifact/schema failure without substituting demo data.
+
+## Content voice
+
+Use brief present-tense observations: “B cannot see the target” and “A sends 28 bytes.” Avoid milestone IDs, paper language, acronyms before need, and explanatory paragraphs. Tooltips may use one or two sentences.
+
+## Implementation constraints
+
+- Static HTML/CSS/JavaScript consumes a versioned JSON replay exported by Python.
+- Heavy inference and training stay in the research pipeline.
+- The first scenario uses the current constant-velocity two-agent fixture; it is not labeled as acceleration.
+- The existing Streamlit workbench remains available separately for developer operations.
+- No frontend framework or runtime dependency is required for the first vertical slice; the interaction surface is small enough for project-owned SVG and DOM code.
+- Tests validate replay schema, artifact provenance, DOM semantics, and launch behavior.
+
+## Open questions
+
+- [ ] Add semantic probe overlays only after probe artifacts exist. Owner: research pipeline. Impact: representation inspector depth.
+- [ ] Add receiver-specific multi-recipient comparison only after a third agent and corresponding trained artifact exist. Owner: research pipeline. Impact: receiver-conditioning demonstration.
+- [ ] Decide public hosting target after the static vertical slice is accepted. Owner: author. Impact: deployment only, not local functionality.

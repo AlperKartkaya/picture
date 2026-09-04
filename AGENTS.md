@@ -630,7 +630,7 @@ Do not add heavy infrastructure without need.
 Before the project grows beyond a small experiment, provide a local browser
 workbench that makes the current pipeline operable by the author:
 
-- launch with `uv run predictive-comm-ui`;
+- launch with `uv run predictive-comm-workbench`;
 - generate trajectories and train the current model through controls rather
   than copied shell commands;
 - show simulation/trajectory views, metrics, rollout figures, and pipeline
@@ -940,10 +940,22 @@ These are stages, not promises.
 
 This project must be demonstrable.
 
-## 12.1 Local developer workbench
+## 12.1 Interactive experiment replay
 
-The primary local interaction surface is a small browser workbench launched by
-`uv run predictive-comm-ui`. It should make the safe, reversible operations a
+The primary explanatory surface is a world-first interactive replay launched by
+`uv run predictive-comm-ui`. It must consume exported experiment episodes,
+preserve the same world state across counterfactual methods, and teach through
+spatial visualization, playback, selection, and comparison rather than prose or
+dashboard conventions. Its detailed contract lives in `docs/demo/UX_SPEC.md`.
+
+The replay is not a training surface. It must never invent uncertainty,
+semantic probes, channel behavior, or physical capabilities absent from the
+recorded artifacts.
+
+## 12.2 Local developer workbench
+
+The separate developer workbench is launched by
+`uv run predictive-comm-workbench`. It should make the safe, reversible operations a
 developer otherwise performs in a terminal directly available as controls:
 
 - run simulator/data smoke checks;
@@ -964,7 +976,7 @@ render without requiring a human-operated browser.
 
 The README should eventually contain a short visual that makes the system understandable in seconds.
 
-## 12.2 Clarity gate before adding scope
+## 12.3 Clarity gate before adding scope
 
 The workbench and book must make the current experiment understandable before a
 new mechanism is added. Every evidence view/table must state:
@@ -1669,7 +1681,7 @@ Definition of done:
 
 Definition of done:
 
-- `uv run predictive-comm-ui` opens a local workbench;
+- `uv run predictive-comm-workbench` opens a local workbench;
 - safe data, training, simulation, and inspection actions are available without
   copying terminal commands;
 - the workbench shows metrics, plots, pipeline boundaries, and captured errors;
@@ -1844,6 +1856,7 @@ uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml
 uv run python scripts/evaluate_communication.py --config configs/comm/full_latent.yaml
 quarto render docs/book
 uv run predictive-comm-ui
+uv run predictive-comm-workbench
 ```
 
 Do not force these exact commands if the implementation evolves, but preserve the principle:

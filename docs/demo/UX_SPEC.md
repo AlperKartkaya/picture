@@ -1,0 +1,158 @@
+# Interactive experiment replay: UX specification
+
+## Primary user story
+
+A technically curious newcomer opens the demo and watches one recorded world. They see that two agents have different access to the target, watch the receiver maintain an outdated estimate, observe a real message move from sender to receiver, and see the receiver prediction change. With one control they replay the identical world without communication.
+
+The interface succeeds when the viewer can answer: what A saw, what B missed, what B believed, what A sent, how B changed, whether it helped, and what would have happened without the message.
+
+## First 20 seconds
+
+1. Load directly into a playing recorded episode; no landing page.
+2. The world consumes most of the viewport.
+3. Agent A's and Agent B's sensor boundaries are visible and labeled.
+4. The target crosses a period where A sees it and B does not.
+5. B's no-message prediction and communicated prediction separate.
+6. A packet travels A → B.
+7. B's updated prediction moves relative to the next ground-truth target.
+8. One prompt offers “Compare without communication.”
+
+## Information hierarchy
+
+### Observe
+
+Ground-truth target and path; agent locations and fields of view; visibility state; receiver belief; before/after next-step predictions; message send/receive animation.
+
+### Understand
+
+Selecting an agent, message, or prediction opens one contextual inspector answering only the selected question.
+
+### Inspect
+
+An advanced disclosure exposes raw observation/message vectors, tensor widths, payload bytes, model labels, seed, source artifacts, and evidence caveats. No latent dimension receives a semantic label.
+
+## Interaction model
+
+- Play/pause, exact one-tick step, restart, and synchronized timeline scrub.
+- Communication method: no communication, raw observation, structured state, full predictive state, fixed learned bottleneck, explicit innovation, or receiver-conditioned learned message.
+- Compare: same world and tick, no communication versus selected method.
+- Select: click A, B, target, either prediction, or message.
+- Guide: seven anchored highlights over the live interface.
+- Keyboard: Space plays/pauses; Left/Right steps; Home restarts; C toggles compare; Escape closes guide/inspector.
+
+## Visual semantics
+
+| Meaning | Rendering |
+|---|---|
+| Ground truth | solid dark target and continuous history trail |
+| Agent A / sender | blue triangle plus label |
+| Agent B / receiver | orange diamond plus label |
+| Field of view | labeled translucent circle with distinct dash pattern |
+| Agent belief | hollow target marker |
+| No-message prediction | amber dotted path and cross marker |
+| Updated prediction | blue solid path and ring marker |
+| Future ground truth | dark bullseye marker |
+| Message | directional moving packet with method/payload label |
+| Error | spatial line from prediction to future ground truth |
+
+Ground truth, observation, belief, and prediction are never merged. Labels and line styles duplicate color meaning.
+
+## Concrete wireframe
+
+```text
+┌ Hidden motion ─ Receiver-conditioned message ─ [Compare] ─ [Guide] ┐
+│                                                                    │
+│                         RECORDED WORLD                             │
+│                                                                    │
+│    . . . A sensor . . .                - - B sensor - -            │
+│   .       △ A          .              -       ◇ B      -           │
+│   .         ╲           .            -         ◌ belief -          │
+│   .          ● target ──◎ future     -          ···× before        │
+│   .           ══ 28 B ═══════════════════════════► ○ after         │
+│                                                                    │
+│  A sees target       B target hidden       message changed B       │
+├ live trace: see ● → remember ● → predict ● → send ● → update ● ──┤
+│  |◀  ◀  ▶  ▶|  t=1.8 s    ├────────●──────────────┤               │
+└──────────────── selected: MESSAGE A→B ─────────────────────────────┘
+   Learned vector, 7 floats / 28 bytes
+   Before error: spatial line 0.31       After error: spatial line 0.02
+   [Advanced: raw values and artifact provenance]
+```
+
+This passes the no-paragraph test: visibility, predictions, message direction, payload, and spatial error are visible in the world.
+
+## Scenario system
+
+### Implemented: Hidden motion
+
+Select a real validation episode containing sender-visible/receiver-blind transitions. The target uses constant-velocity dynamics. The scenario must not claim acceleration, packet delay, uncertainty, or autonomy beyond the scripted controller.
+
+### Deferred
+
+- Redundant observation: only after a curated no-benefit replay is verified.
+- Limited communication: payload sizes may be compared, but there is no learned budget response.
+- Different receiver knowledge: requires a third receiver and trained evidence.
+- Communication unavailable: requires an explicit channel or schedule.
+
+## Artifact schema
+
+Canonical schema: `predictive-comm-replay/v1`.
+
+```json
+{
+  "schema": "predictive-comm-replay/v1",
+  "metadata": {"scenario": "Hidden motion", "seed": 0, "dt": 0.1},
+  "world": {"limit": 2.0, "sensor_range": 0.6},
+  "methods": [{"id": "learned", "label": "Receiver-conditioned message", "payload_bytes": 28}],
+  "frames": [{
+    "tick": 0,
+    "time_s": 0.0,
+    "ground_truth": {"target": [0, 0], "target_next": [0, 0]},
+    "agents": {"sender": {}, "receiver": {}},
+    "methods": {"learned": {
+      "message": {"sent": true, "values": [], "payload_bytes": 28},
+      "receiver_prediction_before": [0, 0],
+      "receiver_prediction_after": [0, 0],
+      "error_before": 0.0,
+      "error_after": 0.0
+    }}
+  }]
+}
+```
+
+Coordinates and predictions come from existing artifacts or deterministic project functions. Animation phase within a tick is explanatory, not measured radio latency.
+
+## Comparison behavior
+
+Both lanes reference the same frame and world coordinates. No communication is always available. Methods change only message/prediction overlays, not world motion or visibility. Divergence is spatial. Aggregate MAE remains advanced evidence.
+
+## Agent inspector
+
+Sender selection shows sensor status, observed target when visible, local belief, and learned-state width. Receiver selection shows sensor status, last-known target, no-message prediction, and updated prediction. Raw vectors are advanced-only.
+
+## Message inspector
+
+Show sender, receiver, method, tick, payload, before/after spatial error, and recorded values. Learned channels remain unnamed. Receiver-conditioned messages disclose the optimistic receiver-context assumption.
+
+## Timeline
+
+One scrubber owns world, comparison, trace, message, and inspector state. Send/receive/update phases explain causality but are not measured network latency.
+
+## Guided mode
+
+Seven anchored steps: ground-truth world; sensor regions; B loses sight; B predicts from history; A has fresher information; A sends; B's result is compared with the unchanged-world counterfactual. It is not a tutorial modal.
+
+## Intentionally omitted
+
+Training controls; long prose; milestone IDs; paper navigation; semantic latent bars without probes; uncertainty without a probabilistic model; acceleration; packet loss; latency; gating; variable-rate allocation; multi-recipient behavior; human meanings for arbitrary learned dimensions.
+
+## Implementation sequence
+
+1. Export one real versioned replay window.
+2. Validate schema, synchronized methods, provenance, and errors.
+3. Render world/FOV/entities/predictions in accessible SVG.
+4. Add playback, stepping, scrubber, and method selection.
+5. Add synchronized counterfactual comparison.
+6. Add live causal trace, contextual inspector, and guide.
+7. Add responsive, reduced-motion, and keyboard behavior.
+8. Run unit, lint, static-server, browser, accessibility, and visual checks.

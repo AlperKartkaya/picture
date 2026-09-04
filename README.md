@@ -10,17 +10,17 @@ uv sync
 uv run predictive-comm-ui
 ```
 
-The first page does not start with a learned latent or an aggregate dashboard.
-It opens one real recorded transition and shows, in order:
+The application opens directly into a real recorded world. Play, pause, step,
+or scrub while Agent A sees a target that Agent B cannot. Switch message
+strategies and compare the same world against no communication. Click an agent,
+prediction, or message to inspect the concrete data behind it.
 
-1. the diagnostic world state;
-2. each agent's seven-value local observation;
-3. the exact two-value prediction target;
-4. the no-communication prediction;
-5. the four-float ideal structured message;
-6. the before/after mean absolute error and the limits of that evidence.
+For trajectory generation, training, and documentation rendering, launch the
+separate developer workbench:
 
-Every number names its source artifact, episode, step, shape, and unit.
+```bash
+uv run predictive-comm-workbench
+```
 
 ## Minimal experiment
 
@@ -55,8 +55,8 @@ The repository also contains recorded experiments for:
 - explicit innovation and a learned receiver-conditioned message;
 - expected receiver-context byte accounting and a five-seed repetition.
 
-These artifacts remain inspectable in the workbench's **Recorded evidence**
-view, but they are not the entry point. The context audit is expected-byte
+These artifacts power the interactive replay and remain inspectable in the
+developer workbench. The context audit is expected-byte
 accounting, not a packet trace or radio simulation. The five-seed result is
 descriptive, not a general superiority or significance claim.
 
@@ -72,6 +72,7 @@ uv run python scripts/evaluate_communication_baselines.py --config configs/commu
 uv run python scripts/evaluate_learned_communication.py --config configs/communication/m4_receiver_conditioned.yaml
 uv run python scripts/evaluate_m5_cost.py --config configs/communication/m5_cost_audit.yaml
 uv run python scripts/evaluate_m5_seed_replication.py --config configs/communication/m5_seed_replication.yaml
+uv run python scripts/export_demo_replay.py
 uvx --from quarto-cli==1.10.18 quarto render docs/book
 ```
 
@@ -87,7 +88,9 @@ uvx --from quarto-cli==1.10.18 quarto render docs/book
 - `src/predictive_comm/evaluation/m3_baselines.py` — causal message comparisons.
 - `src/predictive_comm/evaluation/m4_learned.py` — learned-message experiment.
 - `src/predictive_comm/evaluation/m5_cost.py` — receiver-context accounting.
-- `src/predictive_comm/ui/app.py` — guided Streamlit explanation and basic actions.
+- `src/predictive_comm/demo/replay.py` — artifact-to-replay data contract.
+- `demo/` — static world-first interactive experiment replay.
+- `src/predictive_comm/ui/app.py` — separate Streamlit developer workbench.
 - `experiments/artifacts/` — recorded metrics, checkpoints, figures, and
   trajectories.
 - `docs/book/` — the living technical book.
