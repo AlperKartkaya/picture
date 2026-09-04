@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>5&nbsp; JEPA and predictive representations – Predictive Communication Between Distributed World Models</title>
+<title>10&nbsp; Why predict representations instead of observations? – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -23,10 +23,29 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -36,8 +55,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./05-communication.html" rel="next">
-<link href="./03-world-models.html" rel="prev">
+<link href="./10-results.html" rel="next">
+<link href="./09-interpretability.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -117,8 +136,8 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-jepa.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-jepa.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -132,7 +151,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Predictive Communication Between Distributed World Models</a>
+      <a href="./">Predictive Communication Between Distributed World Models</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -140,88 +159,88 @@ window.Quarto = {
         <div id="quarto-search" class="" title="Search"></div>
         </div>
         </div>
-    <div class="sidebar-menu-container">
+    <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">A living textbook for predictive communication</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The project question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./02-multi-agent-setting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The multi-agent setting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./03-world-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./10-results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Results</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./11-failures-and-lessons.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failures and lessons</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./12-related-work.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Related work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
   </div>
@@ -234,12 +253,12 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-
+   
   <ul>
-  <li><a href="#the-problem-jepa-addresses" id="toc-the-problem-jepa-addresses" class="nav-link active" data-scroll-target="#the-problem-jepa-addresses"><span class="header-section-number">5.1</span> The problem JEPA addresses</a></li>
-  <li><a href="#intuition-and-formal-sketch" id="toc-intuition-and-formal-sketch" class="nav-link" data-scroll-target="#intuition-and-formal-sketch"><span class="header-section-number">5.2</span> Intuition and formal sketch</a></li>
-  <li><a href="#repository-status" id="toc-repository-status" class="nav-link" data-scroll-target="#repository-status"><span class="header-section-number">5.3</span> Repository status</a></li>
-  <li><a href="#when-this-comparison-becomes-justified" id="toc-when-this-comparison-becomes-justified" class="nav-link" data-scroll-target="#when-this-comparison-becomes-justified"><span class="header-section-number">5.4</span> When this comparison becomes justified</a></li>
+  <li><a href="#the-joint-embedding-predictive-idea" id="toc-the-joint-embedding-predictive-idea" class="nav-link active" data-scroll-target="#the-joint-embedding-predictive-idea"><span class="header-section-number">10.1</span> The joint-embedding predictive idea</a></li>
+  <li><a href="#why-this-could-matter-for-communication" id="toc-why-this-could-matter-for-communication" class="nav-link" data-scroll-target="#why-this-could-matter-for-communication"><span class="header-section-number">10.2</span> Why this could matter for communication</a></li>
+  <li><a href="#what-the-current-code-is-not" id="toc-what-the-current-code-is-not" class="nav-link" data-scroll-target="#what-the-current-code-is-not"><span class="header-section-number">10.3</span> What the current code is not</a></li>
+  <li><a href="#a-justified-comparison" id="toc-a-justified-comparison" class="nav-link" data-scroll-target="#a-justified-comparison"><span class="header-section-number">10.4</span> A justified comparison</a></li>
   </ul>
 </nav>
     </div>
@@ -248,51 +267,80 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></h1>
+<h1 class="title"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
-
-
-
+    
+  
+    
   </div>
-
+  
 
 
 </header>
 
 
-<section id="the-problem-jepa-addresses" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="the-problem-jepa-addresses"><span class="header-section-number">5.1</span> The problem JEPA addresses</h2>
-<p>Pixel reconstruction asks a model to reproduce every visible detail, including details that may not matter for predicting what happens next. A predictive representation objective instead asks a context encoder to produce a state from which a predictor can estimate a target encoder’s representation of a future observation. The goal is to retain predictable structure without treating perfect reconstruction as the definition of understanding.</p>
-</section>
-<section id="intuition-and-formal-sketch" class="level2" data-number="5.2">
-<h2 data-number="5.2" class="anchored" data-anchor-id="intuition-and-formal-sketch"><span class="header-section-number">5.2</span> Intuition and formal sketch</h2>
-<p>Let <span class="math inline">\(x_c\)</span> be a context window and <span class="math inline">\(x_t\)</span> a future target window. A context encoder produces <span class="math inline">\(s_c=f_\theta(x_c)\)</span>. A target encoder produces <span class="math inline">\(s_t=g_\xi(x_t)\)</span>, often with its gradient stopped or its parameters updated by a slow-moving rule. A predictor receives the context state and a time or action condition:</p>
-<p><span class="math display">\[
-\hat s_t=p_\phi(s_c,\text{condition}),
-\qquad
-\mathcal L_{\text{pred}}=d(\hat s_t,\operatorname{stopgrad}(s_t)).
-\]</span></p>
-<p>The exact target-encoder update and distance function are design choices. The important distinction is that the prediction target is a representation, not necessarily the raw observation.</p>
-</section>
-<section id="repository-status" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="repository-status"><span class="header-section-number">5.3</span> Repository status</h2>
-<p>M1 and M4 are <strong>not JEPA implementations</strong>. M1 trains a small GRU to predict the next seven-value observation. M4 freezes that GRU and trains a message projection plus receiver head to predict the next two-value target position. There is no pretrained visual backbone and no large checkpoint to hide the data flow. Calling these components “JEPA” would therefore be inaccurate.</p>
-</section>
-<section id="when-this-comparison-becomes-justified" class="level2" data-number="5.4">
-<h2 data-number="5.4" class="anchored" data-anchor-id="when-this-comparison-becomes-justified"><span class="header-section-number">5.4</span> When this comparison becomes justified</h2>
-<p>An M7 comparison should answer one bounded question, for example:</p>
+<p>The recurrent model currently predicts the next seven-value observation. That is manageable because the observation is small and already structured. Now imagine replacing it with a camera image.</p>
+<p>Predicting every future pixel forces a model to spend capacity on details that may not matter for tracking: texture, lighting noise, or the exact appearance of the road. This creates a new question:</p>
 <blockquote class="blockquote">
-<p>At the same trajectory split and measured message budget, does predicting a future representation preserve receiver-useful motion information better than M1’s next-observation predictor?</p>
+<p>Can the model predict a useful representation of the future instead of reconstructing every observation detail?</p>
 </blockquote>
-<p>It should keep the environment, seed protocol, receiver target, and cost accounting fixed. It should run on a small fixture first and report negative results. A newer architecture is not a reason by itself to change the current pipeline.</p>
-<p><strong>Open question.</strong> We do not yet know whether a JEPA-like objective changes what is communicated. The current work deliberately establishes a simpler baseline first.</p>
+<section id="the-joint-embedding-predictive-idea" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="the-joint-embedding-predictive-idea"><span class="header-section-number">10.1</span> The joint-embedding predictive idea</h2>
+<p>A Joint-Embedding Predictive Architecture (JEPA) uses an encoder to map an observation to a representation. A predictor uses context to estimate the representation of a target observation.</p>
+<pre class="text"><code>context observation -&gt; context encoder -&gt; context representation
+                                             |
+                                             v
+                                          predictor
+                                             |
+                                             v
+target observation  -&gt; target encoder  -&gt; target representation
+                                      compare here</code></pre>
+<p>In a simplified notation,</p>
+<p><span class="math display">\[
+z_t = E(o_t), \qquad z_{t+1}^{\text{target}} = E_{\text{target}}(o_{t+1}),
+\]</span></p>
+<p><span class="math display">\[
+\hat z_{t+1} = P(z_t, a_t),
+\qquad
+\mathcal{L}=d(\hat z_{t+1},z_{t+1}^{\text{target}}).
+\]</span></p>
+<p>The loss is applied in representation space. Avoiding trivial collapsed representations requires architectural or training choices beyond this sketch.</p>
+</section>
+<section id="why-this-could-matter-for-communication" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="why-this-could-matter-for-communication"><span class="header-section-number">10.2</span> Why this could matter for communication</h2>
+<p>The project contains two abstraction questions:</p>
+<pre class="text"><code>observation
+    -&gt; representation useful for predicting the future
+    -&gt; message useful for improving another agent's prediction</code></pre>
+<p>A representation-prediction objective might change which information enters the world state and therefore what becomes easy to communicate. That is a hypothesis, not a conclusion.</p>
+</section>
+<section id="what-the-current-code-is-not" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="what-the-current-code-is-not"><span class="header-section-number">10.3</span> What the current code is not</h2>
+<p>The GRU predicts the next observation with supervised mean-squared error. The receiver-conditioned network predicts next target position. Neither is a JEPA: there is no learned target encoder and no objective that matches predicted and target embeddings.</p>
+</section>
+<section id="a-justified-comparison" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="a-justified-comparison"><span class="header-section-number">10.4</span> A justified comparison</h2>
+<p>A future comparison should hold the tracking task, communication budget, receiver, split, and evaluation metrics fixed. Change only the predictive objective:</p>
+<pre class="text"><code>next-observation prediction
+versus
+next-representation prediction</code></pre>
+<p>Then compare local prediction, message-conditioned prediction, message interventions, and probe recoverability. A large visual backbone is unnecessary until image ambiguity is part of the question.</p>
+<p>For broader motivation, see <span class="citation" data-cites="lecun2022path">LeCun (<a href="#ref-lecun2022path" role="doc-biblioref">2022</a>)</span> and the visual implementation example in <span class="citation" data-cites="bardes2024vjepa"><span class="nocase">Bardes et al.</span> (<a href="#ref-bardes2024vjepa" role="doc-biblioref">2024</a>)</span>.</p>
 
 
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bardes2024vjepa" class="csl-entry" role="listitem">
+<span class="nocase">Bardes, Adrien et al.</span> 2024. <em>V-JEPA: Self-Supervised Learning of Visual Features by Predicting Representations</em>. <a href="https://arxiv.org/abs/2404.08471">https://arxiv.org/abs/2404.08471</a>.
+</div>
+<div id="ref-lecun2022path" class="csl-entry" role="listitem">
+LeCun, Yann. 2022. <em>A Path Towards Autonomous Machine Intelligence</em>. <a href="https://arxiv.org/abs/2303.18243">https://arxiv.org/abs/2303.18243</a>.
+</div>
+</div>
 </section>
 
 </main> <!-- /main -->
@@ -307,7 +355,7 @@ window.Quarto = {
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
+        if (clz.startsWith('code-annotation-')) {                     
           return true;
         }
       }
@@ -327,11 +375,11 @@ window.Quarto = {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();
+        tooltip.show();    
       }
       setTimeout(function() {
         if (tooltip) {
@@ -408,7 +456,7 @@ window.Quarto = {
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config);
+      window.tippy(el, config); 
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -483,7 +531,7 @@ window.Quarto = {
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined;
+        let hash = undefined; 
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -511,7 +559,7 @@ window.Quarto = {
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              }
+              } 
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -535,7 +583,7 @@ window.Quarto = {
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            }
+            } 
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -575,7 +623,7 @@ window.Quarto = {
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it
+              // cook up a div (if necessary) and position it 
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
@@ -698,13 +746,13 @@ window.Quarto = {
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./03-world-models.html" class="pagination-link" aria-label="World models">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></span>
-      </a>
+      <a href="./09-interpretability.html" class="pagination-link" aria-label="How to ask what a learned message contains">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span>
+      </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./05-communication.html" class="pagination-link" aria-label="Communication: start with the information gap">
-        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./10-results.html" class="pagination-link" aria-label="Worked evidence from the repository">
+        <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

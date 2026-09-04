@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>7&nbsp; Representations and resource use – Predictive Communication Between Distributed World Models</title>
+<title>6&nbsp; What should a message contain? – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -23,7 +23,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
 </style>
@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./07-experimental-design.html" rel="next">
+<link href="./08-implementation.html" rel="next">
 <link href="./05-communication.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -117,8 +117,8 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-representations.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-representations.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -132,7 +132,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Predictive Communication Between Distributed World Models</a>
+      <a href="./">Predictive Communication Between Distributed World Models</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -140,88 +140,88 @@ window.Quarto = {
         <div id="quarto-search" class="" title="Search"></div>
         </div>
         </div>
-    <div class="sidebar-menu-container">
+    <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">A living textbook for predictive communication</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The project question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./02-multi-agent-setting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The multi-agent setting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./03-world-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./10-results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Results</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./11-failures-and-lessons.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failures and lessons</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./12-related-work.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Related work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
   </div>
@@ -234,12 +234,14 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-
+   
   <ul>
-  <li><a href="#two-representations-two-jobs" id="toc-two-representations-two-jobs" class="nav-link active" data-scroll-target="#two-representations-two-jobs"><span class="header-section-number">7.1</span> Two representations, two jobs</a></li>
-  <li><a href="#current-message-suite" id="toc-current-message-suite" class="nav-link" data-scroll-target="#current-message-suite"><span class="header-section-number">7.2</span> Current message suite</a></li>
-  <li><a href="#what-is-and-is-not-measured" id="toc-what-is-and-is-not-measured" class="nav-link" data-scroll-target="#what-is-and-is-not-measured"><span class="header-section-number">7.3</span> What is and is not measured</a></li>
-  <li><a href="#m5-effective-cost-context-is-a-resource-too" id="toc-m5-effective-cost-context-is-a-resource-too" class="nav-link" data-scroll-target="#m5-effective-cost-context-is-a-resource-too"><span class="header-section-number">7.4</span> M5 effective cost: context is a resource too</a></li>
+  <li><a href="#world-representation-and-message-representation-are-different-jobs" id="toc-world-representation-and-message-representation-are-different-jobs" class="nav-link active" data-scroll-target="#world-representation-and-message-representation-are-different-jobs"><span class="header-section-number">6.1</span> World representation and message representation are different jobs</a></li>
+  <li><a href="#concrete-payload-examples" id="toc-concrete-payload-examples" class="nav-link" data-scroll-target="#concrete-payload-examples"><span class="header-section-number">6.2</span> Concrete payload examples</a></li>
+  <li><a href="#innovation-as-a-hand-designed-example" id="toc-innovation-as-a-hand-designed-example" class="nav-link" data-scroll-target="#innovation-as-a-hand-designed-example"><span class="header-section-number">6.3</span> Innovation as a hand-designed example</a></li>
+  <li><a href="#compression-is-not-just-fewer-dimensions" id="toc-compression-is-not-just-fewer-dimensions" class="nav-link" data-scroll-target="#compression-is-not-just-fewer-dimensions"><span class="header-section-number">6.4</span> Compression is not just fewer dimensions</a></li>
+  <li><a href="#cost-bookkeeping" id="toc-cost-bookkeeping" class="nav-link" data-scroll-target="#cost-bookkeeping"><span class="header-section-number">6.5</span> Cost bookkeeping</a></li>
+  <li><a href="#what-is-learned" id="toc-what-is-learned" class="nav-link" data-scroll-target="#what-is-learned"><span class="header-section-number">6.6</span> What is learned?</a></li>
   </ul>
 </nav>
     </div>
@@ -248,144 +250,124 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></h1>
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
-
-
-
+    
+  
+    
   </div>
-
+  
 
 
 </header>
 
 
-<section id="two-representations-two-jobs" class="level2" data-number="7.1">
-<h2 data-number="7.1" class="anchored" data-anchor-id="two-representations-two-jobs"><span class="header-section-number">7.1</span> Two representations, two jobs</h2>
-<p>The world-model state <span class="math inline">\(z_i\)</span> is an internal predictive state. A communication message <span class="math inline">\(m_{i\rightarrow j}\)</span> is a payload chosen for a receiver. They may have different shapes and semantics. A message can be a structured track, a residual, a selected token, or a learned projection; it is not automatically a slice of the world-model vector.</p>
+<p>The sender has many possible descriptions of the same scene. Choosing among them is a representation problem.</p>
+<section id="world-representation-and-message-representation-are-different-jobs" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="world-representation-and-message-representation-are-different-jobs"><span class="header-section-number">6.1</span> World representation and message representation are different jobs</h2>
+<p>The recurrent hidden state must support the sender’s own predictions. A message must improve a particular receiver’s prediction under a communication cost. Those objectives need not preserve the same information.</p>
+<pre class="text"><code>sender observation history
+          |
+          v
+predictive state z_A          useful for A's future prediction
+          |
+          v
+message m_A-&gt;B                useful for B under a cost</code></pre>
+<p>A smaller copy of <span class="math inline">\(z_A\)</span> is only one hypothesis. The message could instead be a track, an uncertainty estimate, a residual, selected tokens, or a forecast.</p>
 </section>
-<section id="current-message-suite" class="level2" data-number="7.2">
-<h2 data-number="7.2" class="anchored" data-anchor-id="current-message-suite"><span class="header-section-number">7.2</span> Current message suite</h2>
-<p>The M4 evaluator reports the following baselines. A <code>float32</code> value occupies four measured payload bytes; this is a simulator-side accounting rule, not a claim about headers, encryption, or a physical radio.</p>
+<section id="concrete-payload-examples" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="concrete-payload-examples"><span class="header-section-number">6.2</span> Concrete payload examples</h2>
+<p>Assume <code>float32</code>, so every transmitted value costs four bytes.</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 28%">
-<col style="width: 28%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>baseline</th>
-<th>message sent</th>
+<th>message</th>
 <th style="text-align: right;">values</th>
-<th style="text-align: right;">measured payload</th>
+<th style="text-align: right;">payload</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>B0 no communication</td>
-<td>nothing</td>
+<td>no message</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">0 bytes/step</td>
+<td style="text-align: right;">0 bytes</td>
 </tr>
 <tr class="even">
-<td>B1 raw observation</td>
-<td>sender’s seven-value observation</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">28 bytes/step</td>
-</tr>
-<tr class="odd">
-<td>B2 structured track</td>
-<td>sender-local position and velocity</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">16 bytes/step</td>
-</tr>
-<tr class="even">
-<td>B3 full representation</td>
-<td>frozen GRU state</td>
-<td style="text-align: right;">64</td>
-<td style="text-align: right;">256 bytes/step</td>
-</tr>
-<tr class="odd">
-<td>B4 fixed bottleneck</td>
-<td>learned projection of GRU state</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">28 bytes/step</td>
-</tr>
-<tr class="even">
-<td>B5 innovation</td>
-<td>sender track minus receiver estimate</td>
+<td>position innovation</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">8 bytes/step</td>
+<td style="text-align: right;">8 bytes</td>
 </tr>
 <tr class="odd">
-<td>B6 learned conditioned message</td>
-<td>projection of sender state and receiver context</td>
+<td>position and velocity</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">16 bytes</td>
+</tr>
+<tr class="even">
+<td>raw local observation</td>
 <td style="text-align: right;">7</td>
-<td style="text-align: right;">28 bytes/step</td>
+<td style="text-align: right;">28 bytes</td>
+</tr>
+<tr class="odd">
+<td>learned seven-value message</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">28 bytes</td>
+</tr>
+<tr class="even">
+<td>full 64-value hidden state</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">256 bytes</td>
 </tr>
 </tbody>
 </table>
-<p>B4 and B6 therefore form an equal-<em>measured-payload</em> comparison. Equal bytes do not imply equal compute, parameter count, or network overhead. B5 and B6 also use simulator-side receiver context that is currently treated as zero-cost side information; the evaluator records that caveat rather than hiding it.</p>
+<p>Equal dimension does not mean equal information. Two seven-value messages can contain very different functions of the sender’s history.</p>
 </section>
-<section id="what-is-and-is-not-measured" class="level2" data-number="7.3">
-<h2 data-number="7.3" class="anchored" data-anchor-id="what-is-and-is-not-measured"><span class="header-section-number">7.3</span> What is and is not measured</h2>
-<p>M0–M5 measure per-step payload bytes, total validation bytes, message count, target-position MAE, and the focused sender-visible/receiver-blind subset. They do not yet measure packet headers, airtime, latency, retransmission, energy, serialization time, or a no-send policy. Those are separate resource hypotheses, not silently folded into the byte column.</p>
-<p>The M4 measured cost fields and M5 effective-cost fields live in m4_metrics.json and m5_cost_audit.json. Both are displayed in the workbench’s <strong>Inspect evidence</strong> view. The M4 figure is experiments/artifacts/m4_communication_tradeoff.png.</p>
+<section id="innovation-as-a-hand-designed-example" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="innovation-as-a-hand-designed-example"><span class="header-section-number">6.3</span> Innovation as a hand-designed example</h2>
+<p>Suppose the sender estimates the target at <code>(0.8, 0.4)</code> and believes the receiver’s last estimate is <code>(0.5, 0.4)</code>.</p>
+<p><span class="math display">\[
+m = (0.8,0.4) - (0.5,0.4) = (0.3,0.0).
+\]</span></p>
+<p>The receiver adds the innovation to its old estimate. Only the disagreement is sent. This is interpretable, but it assumes the sender knows the receiver’s reference estimate.</p>
 </section>
-<section id="m5-effective-cost-context-is-a-resource-too" class="level2" data-number="7.4">
-<h2 data-number="7.4" class="anchored" data-anchor-id="m5-effective-cost-context-is-a-resource-too"><span class="header-section-number">7.4</span> M5 effective cost: context is a resource too</h2>
-<p>M5 audits the free-context assumption without changing any prediction. B5 uses two receiver-context floats (the receiver’s last-known target estimate), while B6 uses nine receiver-context floats (the receiver observation and that estimate). With four bytes per float and a fresh context exchange at every evaluated step, the measured and effective costs are:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 26%">
-<col style="width: 26%">
-<col style="width: 26%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>baseline</th>
-<th style="text-align: right;">measured payload</th>
-<th style="text-align: right;">context charge</th>
-<th style="text-align: right;">effective cost</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>B0 no communication</td>
-<td style="text-align: right;">0 bytes/step</td>
-<td style="text-align: right;">0 bytes/step</td>
-<td style="text-align: right;">0 bytes/step</td>
-</tr>
-<tr class="even">
-<td>B4 fixed bottleneck</td>
-<td style="text-align: right;">28 bytes/step</td>
-<td style="text-align: right;">0 bytes/step</td>
-<td style="text-align: right;">28 bytes/step</td>
-</tr>
-<tr class="odd">
-<td>B5 innovation</td>
-<td style="text-align: right;">8 bytes/step</td>
-<td style="text-align: right;">8 bytes/step</td>
-<td style="text-align: right;">16 bytes/step</td>
-</tr>
-<tr class="even">
-<td>B6 learned conditioned message</td>
-<td style="text-align: right;">28 bytes/step</td>
-<td style="text-align: right;">36 bytes/step</td>
-<td style="text-align: right;">64 bytes/step</td>
-</tr>
-</tbody>
-</table>
-<p>The context charge is an expected payload cost, not a packet capture. It assumes that the context can be exchanged at the selected refresh frequency and omits headers, serialization, latency, loss, airtime, and energy. A frequency of zero reproduces M4’s optimistic free-context accounting. The complete audit is stored in experiments/artifacts/m5_cost_audit.json and records its source M4 path, frequency, inherited errors, and assumptions.</p>
-<p><strong>Open question.</strong> Does charging context change which representation is worth communicating, and is repeated-seed evidence more informative than modeling a second resource? Do not add quantization or gating until that decision is grounded in the measured comparison.</p>
+<section id="compression-is-not-just-fewer-dimensions" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="compression-is-not-just-fewer-dimensions"><span class="header-section-number">6.4</span> Compression is not just fewer dimensions</h2>
+<p>A communication resource could be reduced through:</p>
+<ul>
+<li>fewer values;</li>
+<li>lower numerical precision;</li>
+<li>sending less often;</li>
+<li>selecting only some tokens or objects;</li>
+<li>sending a change rather than a complete state;</li>
+<li>entropy coding;</li>
+<li>choosing fewer receivers.</li>
+</ul>
+<p>These mechanisms should be added only when a measured constraint makes them relevant. A 28-byte vector is not automatically a meaningful bandwidth problem.</p>
+</section>
+<section id="cost-bookkeeping" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="cost-bookkeeping"><span class="header-section-number">6.5</span> Cost bookkeeping</h2>
+<p>If a seven-value message is sent on every evaluated step,</p>
+<p><span class="math display">\[
+\text{payload per step}=7\times4=28\text{ bytes}.
+\]</span></p>
+<p>If composing it requires nine receiver-context values refreshed every step,</p>
+<p><span class="math display">\[
+\text{effective cost}=28 + 9\times4 = 64\text{ bytes/step}.
+\]</span></p>
+<p>At a context refresh frequency of <span class="math inline">\(0.25\)</span>, the expected context charge becomes <span class="math inline">\(9\times4\times0.25=9\)</span> bytes per step. This calculation says nothing about staleness or packet timing; it is only expected-byte accounting.</p>
+</section>
+<section id="what-is-learned" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="what-is-learned"><span class="header-section-number">6.6</span> What is learned?</h2>
+<p>The receiver-conditioned model concatenates sender state <code>[64]</code> and receiver context <code>[9]</code>, projects them through a small network to message <code>[7]</code>, and uses another network to predict target position <code>[2]</code>.</p>
+<pre class="text"><code>[sender state 64 | receiver context 9]
+                 -&gt; message network -&gt; message 7
+[receiver context 9 | message 7]
+                 -&gt; prediction head -&gt; next position 2</code></pre>
+<p>The seven message coordinates have no assigned human meaning. Interpretation requires interventions and probes, discussed later.</p>
 
 
 </section>
@@ -402,7 +384,7 @@ window.Quarto = {
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
+        if (clz.startsWith('code-annotation-')) {                     
           return true;
         }
       }
@@ -422,11 +404,11 @@ window.Quarto = {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();
+        tooltip.show();    
       }
       setTimeout(function() {
         if (tooltip) {
@@ -503,7 +485,7 @@ window.Quarto = {
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config);
+      window.tippy(el, config); 
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -578,7 +560,7 @@ window.Quarto = {
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined;
+        let hash = undefined; 
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -606,7 +588,7 @@ window.Quarto = {
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              }
+              } 
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -630,7 +612,7 @@ window.Quarto = {
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            }
+            } 
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -670,7 +652,7 @@ window.Quarto = {
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it
+              // cook up a div (if necessary) and position it 
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
@@ -793,13 +775,13 @@ window.Quarto = {
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./05-communication.html" class="pagination-link" aria-label="Communication: start with the information gap">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span>
-      </a>
+      <a href="./05-communication.html" class="pagination-link" aria-label="The blind spot creates a communication problem">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span>
+      </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./07-experimental-design.html" class="pagination-link" aria-label="Experimental design">
-        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./08-implementation.html" class="pagination-link" aria-label="Follow one transition through the code">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

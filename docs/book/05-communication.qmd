@@ -1,263 +1,118 @@
-# Communication: start with the information gap
+# The blind spot creates a communication problem
 
-A communication representation $m_{i\rightarrow j}$ need not be a compressed
-copy of the sender's state. It could be an innovation, selected tokens,
-structured tracks, uncertainty, or a receiver-conditioned summary. Baselines
-B0–B4 precede a receiver-conditioned message policy.
+Memory helps an agent use its own past. It cannot reveal a target that only the
+other agent currently sees. At that point communication is not an architectural
+decoration; it is a possible source of missing evidence.
 
-## M2 project decision: demonstrate need before learning a message
+## Begin with two transparent cases
 
-**Project decision.** M2 uses the deterministic tracking fixture with a narrow
-`sensor_range` of `0.6`. The resulting trajectories contain steps where agent 0
-can see the target while agent 1 cannot. This is the smallest controlled setting
-in which communication can answer a real question rather than merely adding a
-network between two already-complete observations.
+Before learning a message, compare two cases whose behavior can be checked by
+hand.
 
-The receiver predicts the target position one step ahead. The two first
-baselines are:
+### No communication
 
-| baseline | receiver estimate | payload |
-|---|---|---:|
-| **B0 no communication** | keep the last target position seen locally; assume it is stationary | 0 bytes |
-| **B2 ideal structured state** | receive target position and velocity, then advance by $\Delta t$ | 16 bytes/step |
-
-B2 is intentionally an **oracle upper bound**: the evaluator reads the
-diagnostic ground-truth state recorded alongside trajectories to form the
-structured message. It is not a deployable sensor path, and it is not a learned
-communicator. The boundary lets us establish whether the receiver's blind spot
-is measurable before spending complexity on sender-side inference, quantization,
-or end-to-end learning.
-
-The evaluator reports both all-step error and the complementary subset
-(`sender visible and receiver blind`). The latter is the focused evidence for the
-claim that the sender possesses information the receiver lacks. It also reports
-actual payload bytes, total messages, and visibility counts; vector dimension is
-not used as a proxy for link cost without stating the byte representation.
-
-The reproducible command is:
-
-```bash
-uv run python scripts/evaluate_communication.py \
-  --config configs/communication/m2_structured.yaml
-```
-
-The **Run pipeline** view of `uv run predictive-comm-ui` calls the same
-project-owned evaluator. The **Inspect evidence** view displays the JSON metrics
-plus a prediction/cost figure and their provenance. M2 does not make a claim
-about learned communication superiority; its oracle remains a historical
-control for M3.
-
-## M3 project decision: sender-local baselines before adaptive sending
-
-**Project decision.** M3 keeps the same task and visibility split but removes
-ground truth from the deployable comparison. The sender-side baselines derive
-messages from local observation histories, and the learned baselines use a
-frozen copy of the M1 local GRU. This isolates representation choice from the
-later question of whether a sender should decide *when* or *for whom* to send.
-
-The five M3 baselines are:
-
-| baseline | message construction | default payload |
-|---|---|---:|
-| **B0 no communication** | receiver keeps its last locally observed target position | 0 bytes |
-| **B1 raw observation sharing** | sender observation vector, seven `float32` values | 28 bytes |
-| **B2 sender structured state** | sender-local constant-velocity track, four `float32` values | 16 bytes |
-| **B3 full world representation** | frozen sender GRU state $z_i$ with 64 floats | 256 bytes |
-| **B4 fixed learned bottleneck** | learned linear projection of $z_i$ to seven floats | 28 bytes |
-
-B1 and B2 are causal: when the sender sees the target, they reconstruct its
-position from the sender position plus the relative target observation; between
-visible observations they extrapolate with the last estimated velocity. If the
-sender has not seen a target yet, the receiver's local estimate is retained as
-a fallback. B1 and B2 therefore deliberately share an estimator but differ in
-what the message says explicitly: the structured form uses fewer floats.
-
-B3 and B4 first train `LocalPredictiveGRU` on next-observation prediction,
-freeze every GRU/encoder parameter, and then train a small receiver fusion head
-to predict the next target position. The receiver input has shape `[9]`: its
-seven-value local observation plus a two-value causal last-known target. The
-sender message has shape `[64]` for B3 or `[7]` for B4. The fusion head maps the
-concatenated context/message to `[2]` target position. Gradients update only
-the fusion head (and B4's projection); the local world model receives no
-communication-training gradients. Ground-truth target position supplies the
-offline training label, but never enters either transmitted message.
-
-The comparison is split by episode. Fusion training uses all training
-transitions, weighting sender-visible/receiver-blind transitions eight times so
-the intended information gap is not drowned out by easy locally visible steps.
-All reported metrics are held-out transitions. The focused complementary MAE
-is the primary measure; all-step MAE shows the cost of applying the same message
-policy outside the blind subset.
-
-The default B4 width is seven floats, making its 28-byte payload exactly equal
-to B1. This does **not** make their encoders or parameter counts equal; it only
-supports a controlled communication-cost comparison. B3's larger payload is a
-useful test of whether more representation bytes automatically translate into
-better prediction (they may not).
-
-The reproducible command is:
-
-```bash
-uv run python scripts/evaluate_communication_baselines.py \
-  --config configs/communication/m3_baselines.yaml
-```
-
-The workbench's **Run pipeline** view calls the same service. It exposes
-episode, sensor, model, bottleneck, and training controls; **Inspect evidence**
-then displays the JSON metrics, checkpoint path, cost table, equal-cost flag,
-and trade-off figure.
-This is still a fixed-message baseline suite: send/no-send gating, packet loss,
-receiver-conditioned allocation, quantization, and innovation coding remain
-later hypotheses rather than hidden assumptions.
-
-## M4 project decision: condition the message, not the world model
-
-**Project decision.** M4 preserves B0–B4 and introduces two bounded message
-forms. B5 is an explicit innovation: the sender's causal target-track estimate
-minus the receiver's current last-known target estimate. It is a two-float
-message (8 bytes with `float32`) and reconstructs the sender track when the
-receiver adds the innovation back to its own estimate. B5 is interpretable, but
-it assumes the sender knows the receiver context.
-
-B6 is the first learned receiver-conditioned message. The frozen sender GRU
-produces a latent $z_i$ with shape `[E,T,64]`. A project-owned projection sees
-`[z_i, receiver_context]` with shape `[73]` and emits seven message floats. The
-receiver head concatenates those seven values with its nine-value context and
-predicts a two-value next target position:
+The receiver carries forward its last locally observed target position.
 
 ```text
-sender latent [64] + receiver context [9]
-                 ↓
-       message projection [7]
-                 ↓
-receiver context [9] + message [7]
-                 ↓
-       next target position [2]
+last receiver sighting: [0.10, 0.20]
+message:                none
+next prediction:        [0.10, 0.20]
+payload:                0 bytes
 ```
 
-Only the B6 message projection and receiver head receive gradients. The local
-GRU is loaded from the M3 checkpoint and frozen. Training uses the same episode
-split, supervised target, and eight-times complementary visibility weight as
-M3. The default seven-float B6 message is exactly 28 bytes, so B4/B6 form an
-equal-cost comparison.
+This is causal and cheap, but it ignores motion after the last sighting.
 
-The current result is a controlled one-seed experiment, not a general
-superiority claim. On 119 held-out sender-visible/receiver-blind steps, B4 had
-MAE `0.0269` and B6 `0.0203` at 28 bytes. Zeroing B6's message raised MAE to
-`0.2725`; shuffling messages across validation steps raised it to `0.5260`.
-Those interventions are evidence that the head uses message content in this
-run, not separate baselines. The receiver context is simulator-side zero-cost side information in the
-original M4 metrics; M5 audits that assumption below without changing M4.
+### Ideal structured message
 
-The reproducible command is:
+The sender supplies current target position and velocity:
 
-```bash
-uv run python scripts/evaluate_learned_communication.py \
-  --config configs/communication/m4_receiver_conditioned.yaml
+```text
+message = [target_x, target_y, velocity_x, velocity_y]
+shape   = [4]
+type    = float32
+cost    = 4 values * 4 bytes = 16 bytes
 ```
 
-The workbench runs the same service, shows the B0–B6 table and ablations, and
-surfaces the exact M4 JSON/checkpoint/figure paths. The learned message is not
-called a JEPA, quantizer, or wireless protocol: its objective is supervised
-next-position prediction with a fixed measured payload.
-
-## M5: charge the receiver context explicitly
-
-**Project decision.** M5 is an accounting audit, not a new communicator. M4
-gave B5 and B6 receiver context for free because that isolated the message
-representation question. That shortcut is useful only if it is named. B5
-needs the receiver's two-value last-known target estimate to form its
-innovation. B6 currently receives all nine values in the receiver context
-(receiver observation [7] plus last-known target [2]) when its message
-projection runs.
-
-The audit keeps the M4 predictions, split, and errors unchanged and adds an
-expected context charge:
+The receiver computes
 
 $$
-\begin{aligned}
-\text{effective bytes/step} ={}&
-\text{measured message bytes/step}\\
-&+ \text{context dimensions} \times \text{float bytes}\\
-&\times \text{refresh frequency}.
-\end{aligned}
+\hat p_{t+1} = p_t + v_t\Delta t.
 $$
 
-The default refresh frequency is 1.0, meaning one fresh context exchange per
-evaluated transition. Under this explicit counterfactual scenario, B5 changes
-from 8 measured bytes to 16 effective bytes per step, while B6 changes from 28
-to 64 effective bytes per step. B0–B4 remain unchanged because their current
-message composition does not use sender-conditioning context. A frequency of
-0.0 reproduces M4's optimistic free-context accounting.
+In the deterministic fixture this prediction is exact. That does **not** make
+the message realistic: the evaluator reads diagnostic simulator state. It is an
+oracle upper bound whose only purpose is to answer “could information from the
+other side help at all?”
 
-Run the audit after an M4 artifact exists:
+## From an upper bound to causal messages
 
-    uv run python scripts/evaluate_m5_cost.py \
-      --config configs/communication/m5_cost_audit.yaml
+A deployable sender should construct a message from information it actually
+possesses. Several progressively less explicit choices are useful comparisons:
 
-The output is experiments/artifacts/m5_cost_audit.json. The workbench's
-Run pipeline view exposes the same action and refresh-frequency control;
-Inspect evidence shows measured payload, context dimensions, effective bytes,
-inherited focused mean absolute error, and the source M4 path.
+1. **Raw local observation:** send the sender's seven observed values.
+2. **Structured local track:** send estimated target position, velocity, and a
+   visibility flag.
+3. **Full predictive state:** send the recurrent hidden vector.
+4. **Fixed learned projection:** map the hidden vector to a smaller fixed-size
+   message.
+5. **Innovation:** send the difference between the sender's track and what the
+   receiver is believed to know.
+6. **Receiver-conditioned learned message:** let a network use sender state and
+   receiver context to decide the message contents.
 
-**Evidence boundary.** This is expected-byte accounting, not a captured packet
-trace. It does not yet model headers, serialization, airtime, latency, packet
-loss, stale context, energy, or a send/no-send policy. The next decision should
-be based on whether this explicit cost changes the comparison—not on adding
-another mechanism automatically.
+This list is introduced after the transparent cases because each choice answers
+a concrete question: send measurements, state estimates, internal features,
+differences, or receiver-specific information?
 
-## M5 continuation: repeat the unchanged protocol across seeds
+## Receiver conditioning
 
-**Project decision.** Before adding another resource model, M5 now repeats the
-unchanged M4/M5 protocol on five deterministic seeds (`0` through `4`). The
-purpose is descriptive stability, not a significance test: the evaluator
-re-generates the same 128-episode vector fixture for each seed, trains the same
-frozen-GRU B4/B6 heads, applies the same visibility split, and then applies the
-same receiver-context accounting. No new model, gate, quantizer, packet format,
-or task is introduced.
-
-For every seed, the primary target remains next target position on the held-out
-sender-visible/receiver-blind transitions. The paired quantity is:
+The same fact is not equally useful to every receiver. If B already knows the
+target position but lacks velocity, repeating position wastes payload. A
+receiver-conditioned communicator has the form
 
 $$
-\Delta_{B6-B4} = \operatorname{MAE}_{B6} - \operatorname{MAE}_{B4}.
+m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
 $$
 
-A negative value means B6 has lower focused error for that seed. The aggregate
-report stores the raw per-seed values and summarizes each baseline with the
-mean, sample standard deviation, minimum, and maximum. It also retains the
-normal, zero-message, and shuffled-message B6 interventions so that stability
-of message use is not confused with stability of a single scalar score.
+where $z_A$ is the sender's predictive state and $c_B$ summarizes what the
+sender assumes about B.
 
-The default replication produced the following compact result:
+The receiver then predicts using both context and message:
 
-| quantity | descriptive result |
-|---|---:|
-| seeds | 0, 1, 2, 3, 4 |
-| B6 lower focused MAE than B4 | 5 / 5 seeds |
-| paired $\Delta_{B6-B4}$ mean | -0.008381 |
-| paired $\Delta_{B6-B4}$ sample SD | 0.004386 |
-| paired difference range | [-0.014730, -0.003478] |
-| B4 effective cost | 28 bytes/step |
-| B6 effective cost | 64 bytes/step |
+$$
+\hat y_{B,t+1} = U(c_{B,t}, m_{A\rightarrow B,t}).
+$$
 
-The result is consistent with a B6 improvement in this fixture, but it is not
-a general superiority claim: five seeds share the same task, dynamics, model
-size, and held-out episode protocol. The effective B6 cost is also higher than
-the measured 28-byte message because nine receiver-context values are charged
-at every step. The next defensible comparison is therefore a deliberately
-chosen additional resource or held-out dynamics condition, not automatic
-invention of an adaptive communication mechanism.
+In the current experiment, the communicator and prediction head are learned
+while the local GRU is frozen. Gradients update the message projection and
+receiver head, not the world model. This isolates the message representation
+question.
 
-Run the replication directly with:
+## The hidden assumption in receiver context
 
-```bash
-uv run python scripts/evaluate_m5_seed_replication.py \\
-  --config configs/communication/m5_seed_replication.yaml
+Receiver conditioning requires the sender to obtain $c_B$. The current
+software experiment supplies this context from simulator-side state. Treating
+it as free would make the learned message look cheaper than the complete
+information exchange.
+
+The repository therefore records two costs:
+
+```text
+measured message payload
++ expected receiver-context delivery
+= effective bytes per evaluated step
 ```
 
-The aggregate JSON is `experiments/artifacts/m5_seed_replication.json`, and
-the paired/cost figure is `experiments/artifacts/m5_seed_replication.png`.
-The same action is available in the workbench's **Run pipeline** view; the
-**Inspect evidence** view shows the per-seed table, summary statistics, exact
-config, and artifact paths.
+This remains accounting, not a network simulation. There are no packets,
+headers, delays, losses, queues, radios, or energy model.
+
+## Repository mapping
+
+- Transparent comparison: `evaluation/communication.py`
+- Causal message baselines: `evaluation/m3_baselines.py`
+- Innovation and receiver-conditioned model: `evaluation/m4_learned.py`
+- Context-cost audit: `evaluation/m5_cost.py`
+- Repeated-seed summary: `evaluation/m5_replication.py`
+
+The filenames retain historical identifiers so artifacts remain reproducible;
+the concepts do not depend on those identifiers.

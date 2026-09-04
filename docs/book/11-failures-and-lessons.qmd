@@ -1,85 +1,67 @@
-# Failures and lessons
+# Failure modes and lessons
 
-The lab notebook records failed hypotheses and implementation surprises. This chapter will summarize them without rewriting history.
+The most useful lessons are general reasoning checks, not a chronology of
+features.
 
-## M1 lessons
+## A latent vector is not automatically a world model
 
-- A learned embedding is not automatically a world model. The M1 model earns that label by predicting a defined next observation from history and actions.
-- Teacher-forced loss and autoregressive rollout are different measurements; both are now exposed in code.
-- The contract fixture is useful for tensor/API learning but is not evidence of realistic vehicle or channel behavior.
-- Keeping diagnostics (`ground_truth_state`, `visibility`) outside the model input makes the information boundary testable.
-- Communication has not been added yet, so no M1 result can support a claim about message efficiency.
+An encoder can produce an embedding without representing dynamics. Require a
+defined temporal update, prediction target, and measurable loss before using the
+term world model.
 
-## M2 lessons
+## Communication cannot help if the task has no information gap
 
-- An ideal structured state can establish that the receiver lacks useful
-  information, but it is an oracle when formed from diagnostic ground truth.
-- The complementary sender-visible/receiver-blind mask is more informative for
-  this question than an aggregate score over easy locally visible steps.
-- Payload bytes must be reported explicitly; a four-value vector is not a
-  complete channel model, but it is a more honest first cost than latent width.
+If sender and receiver always observe the same facts, a learned communicator may
+learn a redundant shortcut. Inspect visibility masks and construct a focused
+subset before interpreting message performance.
 
-## M3 lessons
+## An oracle can answer the wrong question correctly
 
-- Removing the M2 oracle does not remove the information gap: sender-local B1/B2
-  messages still improve held-out blind-step prediction in the first run.
-- Raw observation sharing and structured sharing use the same causal estimator
-  here, so equal behavior is expected; B2's lower byte count is the meaningful
-  distinction, not a mysterious learned advantage.
-- The 256-byte full latent does not automatically beat a 28-byte projection.
-  Latent dimensionality alone is therefore not a sufficient efficiency metric.
-- B3/B4 are supervised fusion baselines with a frozen GRU, not a learned
-  send/no-send or receiver-conditioned communication policy. Their close scores
-  should not be promoted to a superiority claim from one seed.
+The ideal structured message proves that missing information would help. It does
+not prove that a real sender can estimate that information. Label diagnostic
+state access and replace it with sender-local estimates for deployable
+comparisons.
 
-## M4 lessons
+## Training loss can hide rollout failure
 
-- Receiver conditioning is a distinct hypothesis from compressing a sender
-  latent. B6 receives the receiver context while B4 does not; both still use a
-  frozen local GRU and the same seven-float/28-byte default payload.
-- An explicit innovation can be cheaper than a learned message. B5 matches the
-  sender-local B1/B2 estimate at eight bytes in this fixture, so learning is not
-  justified merely because the message is called a residual.
-- Zero and shuffled message interventions are useful early observability tools:
-  B6's normal message is substantially better than both in the current run.
-  They do not replace repeated seeds, probes, or causal analysis.
-- Receiver context is currently optimistic simulator-side side information. A
-  B6 result cannot be described as a complete communication protocol until that
-  context's acquisition cost and synchronization semantics are measured.
-- The current B6 gain is one controlled result, not evidence of general
-  superiority. M5 now charges an explicit receiver-context resource before adding send/no-send,
-  quantization, or realistic channel machinery.
+Teacher forcing supplies correct observations at every step. Deployment-like
+rollout feeds predictions back into the model. Always inspect both because error
+accumulation appears only in the second path.
 
-## M5 lessons
+## Equal payload can hide unequal side information
 
-- The free-context shortcut was useful for isolating M4's representation
-  question, but it made the measured byte comparison incomplete for B5 and B6.
-- A small message is not automatically a small communication protocol. Under
-  the default fresh-context audit, B5's 8-byte message requires 8 additional
-  context bytes and B6's 28-byte message requires 36 additional context bytes.
-- M5 can change the cost ranking without changing a single prediction. This is
-  why resource accounting must be kept separate from prediction loss and why
-  the audit is a new artifact rather than an overwritten M4 result.
-- The audit is an expected-byte scenario, not a packet trace. Headers,
-  serialization, latency, loss, airtime, energy, and stale context remain open
-  measurements. No adaptive gate or quantizer is justified yet.
+Two messages may each contain 28 bytes while one also requires 36 bytes of
+receiver context. Count every information input needed to compose and decode the
+message.
 
-## M5 repeated-seed lessons
+## Small message dimension is not the same as low communication cost
 
-- Repeating the unchanged M4 protocol across seeds was a better next step than
-  immediately adding another mechanism. It tests whether the observed B4/B6
-  ordering is tied to one random initialization without changing the question.
-- B6 had lower focused MAE than B4 on all five default seeds, with paired
-  difference mean `-0.008381` and sample SD `0.004386`. This is useful
-  descriptive stability evidence, not a significance test or a claim of
-  generalization.
-- The cost audit remains important after replication: B6's 28-byte measured
-  message becomes 64 effective bytes per step when its nine context values are
-  refreshed every step. A stable error comparison can still be an incomplete
-  efficiency comparison.
-- The raw per-seed rows and normal/zero/shuffled interventions are retained in
-  `m5_seed_replication.json`; aggregating first and discarding the seed-level
-  evidence would make later diagnosis harder.
-- The bounded result does not justify a send/no-send gate, quantizer, packet
-  simulator, or adaptive rate allocator. The next question must name the
-  resource or held-out condition that such a component would measure.
+Frequency, numerical precision, headers, recipients, contention, airtime,
+latency, and energy can dominate dimension. The repository currently measures
+only explicit payload and expected context bytes.
+
+## Aggregate means can hide the only interesting steps
+
+Most steps may be easy because the receiver sees the target. Report the
+sender-visible/receiver-blind subset separately and retain its sample count.
+
+## A normal message score does not prove the message is used
+
+Compare normal, zero, and shuffled messages. If predictions do not change, the
+receiver may be ignoring the communication path.
+
+## One seed is a software smoke result
+
+A single deterministic run can verify plumbing but is weak evidence about
+training stability. Paired repeated seeds improve the description without
+creating a universal claim.
+
+## More machinery is not automatically more research
+
+Gates, quantizers, packet-loss models, multi-agent reinforcement learning, and
+visual encoders should each answer a measured limitation. Adding them before the
+current information flow is understood makes the result harder to interpret.
+
+Historical experiment-by-experiment notes are preserved in
+`docs/research/lab-notebook/`. Consequential design choices and their alternatives
+are preserved in `docs/adr/`.

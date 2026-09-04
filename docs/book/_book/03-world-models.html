@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>4&nbsp; World models – Predictive Communication Between Distributed World Models</title>
+<title>4&nbsp; Prediction needs memory – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -23,43 +23,8 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -71,7 +36,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./04-jepa.html" rel="next">
+<link href="./05-communication.html" rel="next">
 <link href="./02-multi-agent-setting.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -152,8 +117,8 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-world-models.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-world-models.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -167,7 +132,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Predictive Communication Between Distributed World Models</a>
+      <a href="./">Predictive Communication Between Distributed World Models</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -175,88 +140,88 @@ window.Quarto = {
         <div id="quarto-search" class="" title="Search"></div>
         </div>
         </div>
-    <div class="sidebar-menu-container">
+    <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">A living textbook for predictive communication</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The project question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./02-multi-agent-setting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The multi-agent setting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./03-world-models.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./10-results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Results</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./11-failures-and-lessons.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failures and lessons</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./12-related-work.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Related work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
   </div>
@@ -269,15 +234,12 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-
+   
   <ul>
-  <li><a href="#problem" id="toc-problem" class="nav-link active" data-scroll-target="#problem"><span class="header-section-number">4.1</span> Problem</a></li>
-  <li><a href="#m1-intuition" id="toc-m1-intuition" class="nav-link" data-scroll-target="#m1-intuition"><span class="header-section-number">4.2</span> M1 intuition</a></li>
-  <li><a href="#formal-objective" id="toc-formal-objective" class="nav-link" data-scroll-target="#formal-objective"><span class="header-section-number">4.3</span> Formal objective</a></li>
-  <li><a href="#repository-mapping-and-tensor-flow" id="toc-repository-mapping-and-tensor-flow" class="nav-link" data-scroll-target="#repository-mapping-and-tensor-flow"><span class="header-section-number">4.4</span> Repository mapping and tensor flow</a></li>
-  <li><a href="#what-the-framework-hides" id="toc-what-the-framework-hides" class="nav-link" data-scroll-target="#what-the-framework-hides"><span class="header-section-number">4.5</span> What the framework hides</a></li>
-  <li><a href="#failure-modes-and-limits" id="toc-failure-modes-and-limits" class="nav-link" data-scroll-target="#failure-modes-and-limits"><span class="header-section-number">4.6</span> Failure modes and limits</a></li>
-  <li><a href="#experiment" id="toc-experiment" class="nav-link" data-scroll-target="#experiment"><span class="header-section-number">4.7</span> Experiment</a></li>
+  <li><a href="#from-history-to-a-predictive-state" id="toc-from-history-to-a-predictive-state" class="nav-link active" data-scroll-target="#from-history-to-a-predictive-state"><span class="header-section-number">4.1</span> From history to a predictive state</a></li>
+  <li><a href="#a-tiny-memory-example" id="toc-a-tiny-memory-example" class="nav-link" data-scroll-target="#a-tiny-memory-example"><span class="header-section-number">4.2</span> A tiny memory example</a></li>
+  <li><a href="#when-world-model-is-an-earned-term" id="toc-when-world-model-is-an-earned-term" class="nav-link" data-scroll-target="#when-world-model-is-an-earned-term"><span class="header-section-number">4.3</span> When “world model” is an earned term</a></li>
+  <li><a href="#training-and-rollout" id="toc-training-and-rollout" class="nav-link" data-scroll-target="#training-and-rollout"><span class="header-section-number">4.4</span> Training and rollout</a></li>
   </ul>
 </nav>
     </div>
@@ -286,91 +248,81 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></h1>
+<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
-
-
-
+    
+  
+    
   </div>
-
+  
 
 
 </header>
 
 
-<section id="problem" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="problem"><span class="header-section-number">4.1</span> Problem</h2>
-<p>A single observation is not necessarily a sufficient description of the world. An agent may have seen a target one step ago, may be moving toward it, or may be uncertain because it is outside the sensor range. A <strong>world model</strong> is useful here only if it turns observation/action history into a state that predicts something about the future.</p>
-</section>
-<section id="m1-intuition" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="m1-intuition"><span class="header-section-number">4.2</span> M1 intuition</h2>
-<p>M1 uses a small recurrent predictor as a deliberately inspectable learning instrument:</p>
-<pre class="text"><code>obs_t --encoder--+
-                 +--&gt; GRU h_t --&gt; obs_hat_t+1
-act_t -----------+</code></pre>
-<p>The GRU hidden state is the model’s predictive state for one agent. The same parameters are reused for both agents, but their hidden states are separate. There is no communication path in M1, so this experiment cannot silently prove that communication helps.</p>
-</section>
-<section id="formal-objective" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="formal-objective"><span class="header-section-number">4.3</span> Formal objective</h2>
-<p>For each agent, the model receives the local sequence <span class="math inline">\(o_{1:T}\)</span> and actions <span class="math inline">\(a_{1:T}\)</span>. The recurrent update is:</p>
+<p>Aircraft B cannot see the vehicle now, but it may have seen it a moment ago. A single-frame predictor throws that information away. This creates the need for an internal state that summarizes useful history.</p>
+<section id="from-history-to-a-predictive-state" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="from-history-to-a-predictive-state"><span class="header-section-number">4.1</span> From history to a predictive state</h2>
+<p>Let <span class="math inline">\(o_t\)</span> be the current local observation and <span class="math inline">\(a_{t-1}\)</span> the previous action. A recurrent update has the form</p>
 <p><span class="math display">\[
-e_t = \operatorname{ReLU}(W_e o_t + b_e),\qquad
-h_t = \operatorname{GRU}([e_t, a_t], h_{t-1}),
+z_t = F(z_{t-1}, o_t, a_{t-1}),
+\qquad
+\hat y_{t+1} = P(z_t).
 \]</span></p>
-<p>and the one-step prediction is:</p>
+<p>The important idea is that the prediction depends on a compressed history, not only the current frame.</p>
+</section>
+<section id="a-tiny-memory-example" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="a-tiny-memory-example"><span class="header-section-number">4.2</span> A tiny memory example</h2>
+<p>Suppose B last saw the target at <code>(0.20, 0.10)</code> moving right at <code>0.30</code> units per second. The target is hidden for two steps of <code>0.1</code> seconds.</p>
+<pre class="text"><code>last seen x:      0.20
+elapsed time:     0.20
+velocity x:       0.30
+predicted x now:  0.20 + 0.30 * 0.20 = 0.26</code></pre>
+<p>This hand calculation already maintains predictive state. A learned recurrent model tries to discover a useful state from data instead of receiving position, velocity, and elapsed time as named variables.</p>
+</section>
+<section id="when-world-model-is-an-earned-term" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="when-world-model-is-an-earned-term"><span class="header-section-number">4.3</span> When “world model” is an earned term</h2>
+<p>A <strong>world model</strong> is an internal predictive representation of how relevant parts of the environment change over time. An encoder output is not a world model merely because it is called a latent. It must participate in a defined predictive update and predict something measurable.</p>
+<p>The repository uses a deliberately small model:</p>
+<pre class="text"><code>local observation [7]
+        |
+        v
+MLP encoder [32]
+        |
+        + previous action [2]
+        v
+GRU hidden state [64]
+        |
+        v
+next local observation prediction [7]</code></pre>
+<p>The Gated Recurrent Unit (GRU) learns gates that decide which parts of the previous hidden state to retain or replace. PyTorch implements the cell and automatic differentiation; the project chooses the inputs, dimensions, target, and loss.</p>
+</section>
+<section id="training-and-rollout" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="training-and-rollout"><span class="header-section-number">4.4</span> Training and rollout</h2>
+<p>The teacher-forced mean-squared objective is</p>
 <p><span class="math display">\[
-\hat{o}_{t+1} = W_p h_t + b_p.
+\mathcal{L} = \frac{1}{BTAO}\sum(\hat o_{t+1}-o_{t+1})^2.
 \]</span></p>
-<p>Training minimizes mean-squared error over the teacher-forced sequence:</p>
-<p><span class="math display">\[
-\mathcal{L}_{\mathrm{M1}} = \frac{1}{BTAO}
-\sum_{b,t,a,k}(\hat{o}_{b,t,a,k} - o_{b,t+1,a,k})^2.
-\]</span></p>
-<p>The target is the next observation, not the hidden ground-truth state. Ground truth remains a diagnostic so that later experiments can measure task-relevant prediction separately.</p>
-</section>
-<section id="repository-mapping-and-tensor-flow" class="level2" data-number="4.4">
-<h2 data-number="4.4" class="anchored" data-anchor-id="repository-mapping-and-tensor-flow"><span class="header-section-number">4.4</span> Repository mapping and tensor flow</h2>
-<p><code>src/predictive_comm/data.py</code> collects fixed-length trajectories. A batch has:</p>
-<pre class="text"><code>observations          [episodes, time, agents, 7] float32
-actions               [episodes, time, agents, 2] float32
-next_observations     [episodes, time, agents, 7] float32
-ground_truth_state    [episodes, time, 8]         float32 (diagnostic)
-visibility             [episodes, time, agents]    bool    (diagnostic)</code></pre>
-<p><code>LocalPredictiveGRU</code> in <code>src/predictive_comm/world_models/gru.py</code> encodes the first three arrays as:</p>
-<pre class="text"><code>obs                  [B, T, A, 7]
-encoded              [B, T, A, 32]
-encoded + action     [B, T, A, 34]
-per-agent GRU input   [B*A, T, 34]
-latent h              [B, T, A, 64]
-prediction            [B, T, A, 7]</code></pre>
-<p>The implementation flattens only the batch and agent axes for the GRU. That makes the independence assumption explicit: no agent can see another agent’s observation until a communication module is added. The model has <strong>19,911 trainable parameters</strong> with the default configuration (7→32 encoder, 34→64 GRU, 64→7 head); there are no frozen parameters or pretrained checkpoints.</p>
-<p><code>prediction_loss</code> is ordinary PyTorch MSE. <code>train_world_model</code> uses the first 75% of episodes for optimization and the remaining episodes for validation, without shuffling across time. <code>predict_rollout</code> carries the GRU hidden state forward while feeding each predicted observation back as the next input, which exposes compounding error that teacher-forced loss can hide.</p>
-</section>
-<section id="what-the-framework-hides" class="level2" data-number="4.5">
-<h2 data-number="4.5" class="anchored" data-anchor-id="what-the-framework-hides"><span class="header-section-number">4.5</span> What the framework hides</h2>
-<p>PyTorch supplies tensor operations, automatic differentiation, the GRU gate equations, and the Adam optimizer. Project-owned code chooses the feature layout, parameter sizes, target, episode split, and rollout protocol. If PyTorch did not provide <code>nn.GRU</code>, we would need to implement update/reset gates, recurrent matrix multiplications, hidden-state initialization, and their backward pass; none of those are the research question here.</p>
-</section>
-<section id="failure-modes-and-limits" class="level2" data-number="4.6">
-<h2 data-number="4.6" class="anchored" data-anchor-id="failure-modes-and-limits"><span class="header-section-number">4.6</span> Failure modes and limits</h2>
+<p>During teacher forcing, the model receives the recorded observation at every step. During an autoregressive rollout, it consumes its own previous prediction. Small errors can therefore accumulate.</p>
 <ul>
-<li>Next-observation MSE is not a complete world-model evaluation: low loss can coexist with poor long-horizon tracking.</li>
-<li>Teacher forcing trains on true observations, while deployment-style rollout consumes predictions; the two distributions differ.</li>
-<li>The contract fixture has simple deterministic point dynamics and no sensor noise, occlusion geometry, delay, or packet loss.</li>
-<li>The predictor only models local observations. It has no receiver context, message budget, or communication decision.</li>
+<li>The encoder, GRU, and prediction head are learned.</li>
+<li>No pretrained model is downloaded.</li>
+<li>Both agents share parameters but maintain separate hidden states.</li>
+<li>No agent’s tensor crosses into the other agent’s stream here.</li>
 </ul>
-<p>These limitations are intentional. M1 establishes that trajectories and predictive state are real, measurable software objects before M2 asks whether one agent should transmit anything to another.</p>
-</section>
-<section id="experiment" class="level2" data-number="4.7">
-<h2 data-number="4.7" class="anchored" data-anchor-id="experiment"><span class="header-section-number">4.7</span> Experiment</h2>
-<p>Run:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/generate_data.py <span class="at">--config</span> configs/tracking.yaml</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/train_world_model.py <span class="at">--config</span> configs/world_model/gru.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The second command writes ignored artifacts under <code>experiments/artifacts/</code>, prints train/validation loss, and produces <code>gru_rollout.png</code> comparing actual and autoregressive agent position. The run is CPU-friendly and deterministic under the configured seed.</p>
+<p>Code mapping:</p>
+<ul>
+<li>Model: <code>src/predictive_comm/world_models/gru.py</code></li>
+<li>Training loop: <code>src/predictive_comm/training.py</code></li>
+<li>Training script: <code>scripts/train_world_model.py</code></li>
+<li>Tests: <code>tests/test_world_model.py</code></li>
+</ul>
+<p>The GRU is a learning instrument, not a claim that neural tracking is superior to a Kalman filter or explicit constant-velocity estimator.</p>
 
 
 </section>
@@ -387,7 +339,7 @@ prediction            [B, T, A, 7]</code></pre>
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
+        if (clz.startsWith('code-annotation-')) {                     
           return true;
         }
       }
@@ -407,11 +359,11 @@ prediction            [B, T, A, 7]</code></pre>
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();
+        tooltip.show();    
       }
       setTimeout(function() {
         if (tooltip) {
@@ -488,7 +440,7 @@ prediction            [B, T, A, 7]</code></pre>
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config);
+      window.tippy(el, config); 
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -563,7 +515,7 @@ prediction            [B, T, A, 7]</code></pre>
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined;
+        let hash = undefined; 
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -591,7 +543,7 @@ prediction            [B, T, A, 7]</code></pre>
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              }
+              } 
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -615,7 +567,7 @@ prediction            [B, T, A, 7]</code></pre>
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            }
+            } 
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -655,7 +607,7 @@ prediction            [B, T, A, 7]</code></pre>
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it
+              // cook up a div (if necessary) and position it 
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
@@ -778,13 +730,13 @@ prediction            [B, T, A, 7]</code></pre>
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./02-multi-agent-setting.html" class="pagination-link" aria-label="The multi-agent setting">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The multi-agent setting</span></span>
-      </a>
+      <a href="./02-multi-agent-setting.html" class="pagination-link" aria-label="What each agent can observe">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span>
+      </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./04-jepa.html" class="pagination-link" aria-label="JEPA and predictive representations">
-        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./05-communication.html" class="pagination-link" aria-label="The blind spot creates a communication problem">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

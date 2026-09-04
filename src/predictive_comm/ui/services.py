@@ -205,6 +205,96 @@ class CommandResult:
         return self.returncode == 0
 
 
+@dataclass(frozen=True)
+class TrackingStepTrace:
+    """One recorded transition that demonstrates why communication can help.
+
+    The structured message is the M2 oracle upper bound: current target position
+    and velocity from diagnostic simulator state. It is intentionally not a
+    deployable sensor message or a learned representation.
+    """
+
+    episode: int
+    step: int
+    sender_visible: bool
+    receiver_visible: bool
+    sender_observation: np.ndarray
+    receiver_observation: np.ndarray
+    current_target: np.ndarray
+    next_target: np.ndarray
+    no_communication_prediction: np.ndarray
+    structured_message: np.ndarray
+    with_communication_prediction: np.ndarray
+    no_communication_mae: float
+    with_communication_mae: float
+
+
+def build_tracking_step_trace(
+    *,
+    observations: np.ndarray,
+    ground_truth_state: np.ndarray,
+    visibility: np.ndarray,
+    dt: float,
+    sender_index: int = 0,
+    receiver_index: int = 1,
+) -> TrackingStepTrace:
+    """Extract the first sender-visible/receiver-blind transition.
+
+    B0 carries forward the receiver's last locally observed target position.
+    B2 sends ``[target_x, target_y, velocity_x, velocity_y]`` and therefore
+    predicts the next position exactly in this deterministic fixture.
+    """
+    if observations.ndim != 4 or observations.shape[-1] != 7:
+        raise ValueError("observations must have shape [episode, time, agent, 7]")
+    if ground_truth_state.shape[:2] != observations.shape[:2]:
+        raise ValueError("ground_truth_state must match episode and time axes")
+    if visibility.shape != observations.shape[:3]:
+        raise ValueError("visibility must match episode, time, and agent axes")
+    if dt <= 0:
+        raise ValueError("dt must be positive")
+
+    for episode in range(observations.shape[0]):
+        last_known: np.ndarray | None = None
+        for step in range(observations.shape[1]):
+            receiver_observation = observations[episode, step, receiver_index]
+            if visibility[episode, step, receiver_index]:
+                last_known = receiver_observation[:2] + receiver_observation[4:6]
+            if not (
+                visibility[episode, step, sender_index]
+                and not visibility[episode, step, receiver_index]
+            ):
+                continue
+
+            state = ground_truth_state[episode, step]
+            current_target = state[:2].copy()
+            velocity = state[2:4].copy()
+            next_target = current_target + velocity * np.float32(dt)
+            no_communication = (
+                np.zeros(2, dtype=np.float32)
+                if last_known is None
+                else last_known.astype(np.float32, copy=True)
+            )
+            message = np.concatenate((current_target, velocity)).astype(np.float32)
+            return TrackingStepTrace(
+                episode=episode,
+                step=step,
+                sender_visible=True,
+                receiver_visible=False,
+                sender_observation=observations[episode, step, sender_index].copy(),
+                receiver_observation=receiver_observation.copy(),
+                current_target=current_target,
+                next_target=next_target,
+                no_communication_prediction=no_communication,
+                structured_message=message,
+                with_communication_prediction=next_target.copy(),
+                no_communication_mae=float(
+                    np.mean(np.abs(no_communication - next_target))
+                ),
+                with_communication_mae=0.0,
+            )
+    raise ValueError("no sender-visible/receiver-blind transition exists")
+
+
 def generate_trajectories(
     paths: WorkbenchPaths,
     *,

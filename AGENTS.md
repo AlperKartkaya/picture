@@ -976,14 +976,13 @@ new mechanism is added. Every evidence view/table must state:
 - where the metrics, checkpoint, and figure are stored;
 - what the result does **not** establish.
 
-The workbench uses four views—Overview, Run pipeline, Inspect evidence, and Read
-the book—rather than a flat collection of controls. Historical milestones may
-remain reproducible, but the active milestone and its evidence must be visually
-primary. M5 is limited to receiver-context accounting plus a bounded repeated-
-seed stability check over the recorded M4 protocol. Do not add M6 probes or
-another model/channel mechanism until the seed spread and cost interpretation
-are understood and the same clarity checks remain true after a clean render and
-UI smoke test.
+The workbench uses three views—Understand one step, Run the basics, and Recorded
+evidence. It starts from one concrete sender-visible/receiver-blind transition,
+not from an aggregate dashboard or advanced learned-message result. Historical
+milestones remain reproducible, but M4/M5 are read-only advanced evidence in the
+UI; their full rerun surface is the reproducible CLI. Do not add M6 probes or
+another model/channel mechanism until the existing pipeline is understood and
+the same clarity checks remain true after a clean render and UI smoke test.
 
 Ideal demo UI:
 

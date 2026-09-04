@@ -1,44 +1,74 @@
-# Interpreting messages
+# How to ask what a learned message contains
 
-## Why interpretation needs an experiment
+A seven-dimensional message is not seven named facts. Neural networks usually
+distribute information across coordinates. Calling one coordinate “velocity”
+because it correlates with velocity in one plot would be an unsupported story.
 
-Neural message coordinates do not acquire human meanings merely because they
-are numbered. Information can be distributed across many coordinates, and a
-receiver can use a nonlinear combination. We therefore ask whether a message
-contains recoverable or causally useful information, rather than naming a
-dimension by inspection.
+## First ask whether the message matters
 
-## Evidence already available in M4
+The zero and shuffle interventions answer a causal question about the receiver:
 
-M4 evaluates the trained B6 message on the same held-out transitions in three
-conditions:
+```text
+normal message   -> expected transition-specific information
+zero message     -> no varying message information
+shuffled message -> information from the wrong transition
+```
 
-- **normal:** the learned message is passed to the receiver head;
-- **zero:** the message is replaced by seven zeros;
-- **shuffled:** messages are permuted across validation steps.
+If normal messages outperform both interventions on held-out data, the contents
+matter to the prediction path. This still does not tell us what property is
+encoded.
 
-On the default focused subset, normal B6 MAE is `0.0203`, zero-message MAE is
-`0.2725`, and shuffled-message MAE is `0.5260`. These values support the
-narrow statement that message content affects this receiver head in this run.
-They do not identify which coordinate means velocity or prove robustness.
+## Probe recoverable information
 
-The raw rows and protocol fields are in
-`experiments/artifacts/m4_metrics.json`; the workbench labels the interventions
-and shows the same source path.
+Freeze the communicator. Collect pairs `(message, property)` and train a small
+probe to recover one property, such as target velocity.
 
-## Next probes
+For a linear probe:
 
-Once the current data/evaluation boundary is stable, add small, explicit tests:
+$$
+\hat v = Wm + b.
+$$
 
-- linear probes for target position, velocity, visibility, and future position;
-- feature-group ablations, message blocking, stale messages, and wrong-agent
-  messages;
-- message-budget plots showing MAE and probe accuracy together.
+Good held-out probe performance means velocity is linearly recoverable from the
+message. It does not prove the receiver uses velocity or that one coordinate has
+that semantic meaning.
 
-Each probe must name its split, target, baseline, and artifact. A probe can show
-that information is recoverable; an intervention is stronger evidence that the
-receiver depends on it for prediction.
+Useful probe targets for the tracking scene include:
 
-**Open question.** We have not yet established whether B6 preserves motion,
-uncertainty, or only a task-specific shortcut. The current ablations justify
-measuring that question; they do not answer it.
+- current target position;
+- target velocity;
+- next target position;
+- sender pose;
+- receiver visibility;
+- time since the receiver's last sighting.
+
+## Use controlled swaps
+
+Suppose two transitions share similar target position but different velocity.
+Swap their messages while keeping receiver context fixed. If the predicted
+motion changes with the swapped message, this is stronger evidence that the
+message carries motion-related information.
+
+Other controlled tests include stale messages, wrong-sender messages, and
+removing groups of message coordinates.
+
+## Plot information against cost
+
+Interpretation becomes more useful when paired with a communication budget:
+
+```text
+message cost
+    vs prediction error
+    vs probe error for position
+    vs probe error for velocity
+```
+
+Only then could we support a claim such as “under a tighter budget, motion
+information is preserved more reliably than sender pose.”
+
+## Current evidence boundary
+
+The repository already records normal, zero, and shuffled prediction errors.
+It does not yet contain the full probe and controlled-swap suite. Therefore the
+current evidence supports statements about whether message perturbations affect
+prediction, not a semantic interpretation of individual latent coordinates.

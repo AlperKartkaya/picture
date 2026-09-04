@@ -1,37 +1,46 @@
 # Glossary
 
-- **Action:** a command supplied by an agent to the environment. In the contract
-  fixture it is a two-value float vector in `[-1,1]`.
-- **Ablation:** an intervention that removes, replaces, shuffles, or corrupts a
-  component to test whether it matters. M4 uses zero and shuffled messages.
-- **Agent:** an autonomous embodied or networked system with observations,
-  internal state, actions, and communication capability; not an LLM by default.
-- **Belief state:** an internal state summarizing what an agent currently knows
-  or estimates about the world.
-- **Communication representation:** the payload selected for another agent; it
-  need not equal the sender's world-model state.
-- **Complementary subset:** held-out steps where the sender sees the target and
-  the receiver is blind. It is the focused M2--M4 evaluation condition.
-- **Distortion:** prediction error caused by an imperfect estimate or message.
-  This repository primarily reports two-coordinate mean absolute error (MAE).
-- **Innovation:** a residual between a sender's estimate and a receiver's
-  estimate. M4 B5 sends a two-float target-track difference.
-- **Latent / embedding:** a learned numeric representation. A coordinate has no
-  human meaning unless a controlled analysis supports that interpretation.
-- **Message:** data transmitted from one agent to another at a step. Its cost is
-  measured separately from the sender's internal state size.
-- **Partial observability:** each agent receives an incomplete view of the
-  environment; here the target-relative coordinates are zero when out of range.
-- **Predictive representation:** a representation trained or designed to retain
-  information useful for predicting a relevant future state or representation.
-- **Receiver context:** information already available to the receiving side.
-  In M4 some context is simulator-side and currently treated as zero-cost, an
-  explicit caveat rather than a network claim.
-- **Rollout:** feeding a model's own prediction back as the next input to expose
-  compounding error, unlike teacher-forced evaluation.
-- **Validation split:** held-out episodes used for reporting, not optimization.
-  M4 uses the final 25% of its deterministic episode set.
-- **World model:** an internal learned or model-based predictive representation
-  of environment state or dynamics.
-- **JEPA-like objective:** a predictive-representation objective that predicts a
-  target embedding from context; M1 and M4 do not currently implement it.
+**Action.** A command issued by an agent to the environment. Here it is a
+two-value velocity command.
+
+**Autoregressive rollout.** Multi-step prediction in which a model consumes its
+own previous predictions, allowing errors to accumulate.
+
+**Baseline.** A simpler comparison used to determine whether added complexity
+actually helps.
+
+**Belief or predictive state.** Internal memory summarizing history for future
+prediction. It need not equal the true world state.
+
+**Embedding / latent representation.** A learned vector representation. The
+name alone does not imply dynamics, semantics, compression, or interpretability.
+
+**Focused subset.** Evaluated transitions where the sender sees the target and
+the receiver does not.
+
+**Innovation.** Difference between new information and a reference estimate.
+
+**JEPA.** Joint-Embedding Predictive Architecture; predicts a target
+representation from context rather than reconstructing every observation value.
+
+**Mean absolute error (MAE).** Mean of absolute coordinate differences between
+prediction and target.
+
+**Message representation.** Values transmitted to improve another agent's
+prediction. It need not copy the sender's world representation.
+
+**Multi-agent reinforcement learning (MARL).** Learning agent policies from
+reward in a multi-agent environment. The current trajectory controller is
+scripted, so MARL is not part of the implemented experiment.
+
+**Partial observability.** The current local observation does not uniquely
+determine the relevant world state.
+
+**Receiver conditioning.** Constructing a message using information about what
+the receiver knows or needs.
+
+**Teacher forcing.** Training a sequence model with recorded inputs at each time
+step rather than feeding back its own predictions.
+
+**World model.** An internal predictive representation and update mechanism used
+to predict relevant future state or observations.

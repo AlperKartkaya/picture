@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>9&nbsp; Implementation: simulator, data, predictor, and message evaluation – Predictive Communication Between Distributed World Models</title>
+<title>7&nbsp; Follow one transition through the code – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -23,8 +23,43 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -36,8 +71,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./09-interpretability.html" rel="next">
-<link href="./07-experimental-design.html" rel="prev">
+<link href="./07-experimental-design.html" rel="next">
+<link href="./06-representations.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -88,8 +123,8 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-implementation.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-implementation.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -103,7 +138,7 @@ ul.task-list li input[type="checkbox"] {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Predictive Communication Between Distributed World Models</a>
+      <a href="./">Predictive Communication Between Distributed World Models</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -111,88 +146,88 @@ ul.task-list li input[type="checkbox"] {
         <div id="quarto-search" class="" title="Search"></div>
         </div>
         </div>
-    <div class="sidebar-menu-container">
+    <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">A living textbook for predictive communication</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The project question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./02-multi-agent-setting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The multi-agent setting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./03-world-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./10-results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Results</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./11-failures-and-lessons.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failures and lessons</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./12-related-work.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Related work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
   </div>
@@ -205,20 +240,16 @@ ul.task-list li input[type="checkbox"] {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-
+   
   <ul>
-  <li><a href="#tensordata-shapes" id="toc-tensordata-shapes" class="nav-link active" data-scroll-target="#tensordata-shapes"><span class="header-section-number">9.1</span> Tensor/data shapes</a></li>
-  <li><a href="#fixture-timestep-and-scope" id="toc-fixture-timestep-and-scope" class="nav-link" data-scroll-target="#fixture-timestep-and-scope"><span class="header-section-number">9.2</span> Fixture timestep and scope</a></li>
-  <li><a href="#external-mpe2-smoke-contract" id="toc-external-mpe2-smoke-contract" class="nav-link" data-scroll-target="#external-mpe2-smoke-contract"><span class="header-section-number">9.3</span> External MPE2 smoke contract</a></li>
-  <li><a href="#what-pettingzoo-hides" id="toc-what-pettingzoo-hides" class="nav-link" data-scroll-target="#what-pettingzoo-hides"><span class="header-section-number">9.4</span> What PettingZoo hides</a></li>
-  <li><a href="#m1-trajectory-collector" id="toc-m1-trajectory-collector" class="nav-link" data-scroll-target="#m1-trajectory-collector"><span class="header-section-number">9.5</span> M1 trajectory collector</a></li>
-  <li><a href="#m1-predictor-boundary" id="toc-m1-predictor-boundary" class="nav-link" data-scroll-target="#m1-predictor-boundary"><span class="header-section-number">9.6</span> M1 predictor boundary</a></li>
-  <li><a href="#m1.5-developer-workbench" id="toc-m1.5-developer-workbench" class="nav-link" data-scroll-target="#m1.5-developer-workbench"><span class="header-section-number">9.7</span> M1.5 developer workbench</a></li>
-  <li><a href="#m2-structured-communication-evaluator" id="toc-m2-structured-communication-evaluator" class="nav-link" data-scroll-target="#m2-structured-communication-evaluator"><span class="header-section-number">9.8</span> M2 structured communication evaluator</a></li>
-  <li><a href="#m3-baseline-implementation-boundary" id="toc-m3-baseline-implementation-boundary" class="nav-link" data-scroll-target="#m3-baseline-implementation-boundary"><span class="header-section-number">9.9</span> M3 baseline implementation boundary</a></li>
-  <li><a href="#m4-receiver-conditioned-implementation-boundary" id="toc-m4-receiver-conditioned-implementation-boundary" class="nav-link" data-scroll-target="#m4-receiver-conditioned-implementation-boundary"><span class="header-section-number">9.10</span> M4 receiver-conditioned implementation boundary</a></li>
-  <li><a href="#m5-cost-audit-implementation-boundary" id="toc-m5-cost-audit-implementation-boundary" class="nav-link" data-scroll-target="#m5-cost-audit-implementation-boundary"><span class="header-section-number">9.11</span> M5 cost-audit implementation boundary</a></li>
-  <li><a href="#m5-repeated-seed-implementation-boundary" id="toc-m5-repeated-seed-implementation-boundary" class="nav-link" data-scroll-target="#m5-repeated-seed-implementation-boundary"><span class="header-section-number">9.12</span> M5 repeated-seed implementation boundary</a></li>
+  <li><a href="#create-the-world" id="toc-create-the-world" class="nav-link active" data-scroll-target="#create-the-world"><span class="header-section-number">7.1</span> 1. Create the world</a></li>
+  <li><a href="#choose-actions-without-learning-control" id="toc-choose-actions-without-learning-control" class="nav-link" data-scroll-target="#choose-actions-without-learning-control"><span class="header-section-number">7.2</span> 2. Choose actions without learning control</a></li>
+  <li><a href="#record-supervised-transitions" id="toc-record-supervised-transitions" class="nav-link" data-scroll-target="#record-supervised-transitions"><span class="header-section-number">7.3</span> 3. Record supervised transitions</a></li>
+  <li><a href="#update-predictive-memory" id="toc-update-predictive-memory" class="nav-link" data-scroll-target="#update-predictive-memory"><span class="header-section-number">7.4</span> 4. Update predictive memory</a></li>
+  <li><a href="#construct-a-transparent-communication-comparison" id="toc-construct-a-transparent-communication-comparison" class="nav-link" data-scroll-target="#construct-a-transparent-communication-comparison"><span class="header-section-number">7.5</span> 5. Construct a transparent communication comparison</a></li>
+  <li><a href="#train-a-message-while-freezing-local-prediction" id="toc-train-a-message-while-freezing-local-prediction" class="nav-link" data-scroll-target="#train-a-message-while-freezing-local-prediction"><span class="header-section-number">7.6</span> 6. Train a message while freezing local prediction</a></li>
+  <li><a href="#write-evidence-as-artifacts" id="toc-write-evidence-as-artifacts" class="nav-link" data-scroll-target="#write-evidence-as-artifacts"><span class="header-section-number">7.7</span> 7. Write evidence as artifacts</a></li>
+  <li><a href="#verify-boundaries" id="toc-verify-boundaries" class="nav-link" data-scroll-target="#verify-boundaries"><span class="header-section-number">7.8</span> 8. Verify boundaries</a></li>
   </ul>
 </nav>
     </div>
@@ -227,158 +258,96 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></h1>
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
-
-
-
+    
+  
+    
   </div>
-
+  
 
 
 </header>
 
 
-<p>This chapter maps the descriptive concepts to the current files. M0 defines the environment and tensor contracts, M1 trains a local predictor, M2 demonstrates that a receiver can be blind, M3 compares causal message baselines, and M4 adds an explicit innovation plus a learned receiver-conditioned message. The workbench calls these same project-owned services; it does not contain another implementation.</p>
-<p>M0 has two deliberately separate simulator surfaces:</p>
-<ol type="1">
-<li><code>CooperativeTrackingEnv</code> in <code>src/predictive_comm/envs/tracking.py</code> is a deterministic contract fixture. It makes the data contract easy to inspect and test; it is <strong>not</strong> a realistic physics simulator.</li>
-<li><code>make_mpe2_reference_env</code> in <code>src/predictive_comm/envs/mpe2_adapter.py</code> is a thin boundary around MPE2’s maintained <code>simple_reference_v3</code> environment. MPE2 owns its dynamics, spaces, and episode semantics.</li>
-</ol>
-<section id="tensordata-shapes" class="level2" data-number="9.1">
-<h2 data-number="9.1" class="anchored" data-anchor-id="tensordata-shapes"><span class="header-section-number">9.1</span> Tensor/data shapes</h2>
-<p>At reset, observations are a dictionary with one entry per live agent:</p>
-<pre class="text"><code>observations: dict[str, np.ndarray]
-observations[agent]: [7] float32</code></pre>
-<p>The seven values are:</p>
-<pre class="text"><code>[agent_x, agent_y, velocity_x, velocity_y,
- relative_target_x, relative_target_y, target_visible]</code></pre>
-<p>The relative target vector is zero when the target is outside that agent’s sensor range. This is the deliberate partial-observability boundary.</p>
-<p>Actions are passed simultaneously:</p>
-<pre class="text"><code>actions: dict[str, np.ndarray]
-actions[agent]: [2] float32 in [-1, 1]</code></pre>
-<p>The environment’s private target/agent state is eight <code>float32</code> values in diagnostic info only:</p>
-<pre class="text"><code>[target_x, target_y, target_velocity_x, target_velocity_y,
- agent_0_x, agent_0_y, agent_1_x, agent_1_y]</code></pre>
-<p>The hidden state is useful for trajectory collection and evaluation; exposing it in <code>info</code> does not make it part of the local observation.</p>
+<p>This chapter maps the physical story to files and tensors. Read it after the scenario, observation, prediction, and communication chapters; otherwise the module names are just labels.</p>
+<section id="create-the-world" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="create-the-world"><span class="header-section-number">7.1</span> 1. Create the world</h2>
+<p><code>CooperativeTrackingEnv</code> in <code>src/predictive_comm/envs/tracking.py</code> stores agent positions, target position, target velocity, sensor range, and time step.</p>
+<pre class="text"><code>reset(seed)
+    -&gt; observations: dict[agent_name, float32[7]]
+    -&gt; infos: diagnostic state and visibility</code></pre>
+<p>The environment implements PettingZoo’s <code>ParallelEnv</code>. PettingZoo standardizes reset/step semantics and agent dictionaries; project code defines the actual tracking state and observation meaning.</p>
 </section>
-<section id="fixture-timestep-and-scope" class="level2" data-number="9.2">
-<h2 data-number="9.2" class="anchored" data-anchor-id="fixture-timestep-and-scope"><span class="header-section-number">9.2</span> Fixture timestep and scope</h2>
-<p>For the contract fixture, one <code>step</code> advances one tick of <code>dt=0.1</code>: each action updates an agent’s point position and a constant-velocity target advances. Episodes truncate after <code>max_cycles</code>; <code>reset(seed=...)</code> restores fixed agent positions and deterministically samples the target position. The fixture simulates only 2-D point motion and a range-based visibility flag. It does not simulate collisions, occlusion geometry, sensor noise, vehicle dynamics, packet loss, latency, airtime, or rendering.</p>
+<section id="choose-actions-without-learning-control" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="choose-actions-without-learning-control"><span class="header-section-number">7.2</span> 2. Choose actions without learning control</h2>
+<p><code>scripted_pursuit_actions</code> reads only each agent’s local observation.</p>
+<pre class="text"><code>visible target -&gt; move toward relative target coordinates
+hidden target  -&gt; deterministic sweeping motion</code></pre>
+<p>This separation matters: prediction and communication can be studied without also debugging a reinforcement-learning policy.</p>
 </section>
-<section id="external-mpe2-smoke-contract" class="level2" data-number="9.3">
-<h2 data-number="9.3" class="anchored" data-anchor-id="external-mpe2-smoke-contract"><span class="header-section-number">9.3</span> External MPE2 smoke contract</h2>
-<p>With locked MPE2 <code>1.1.0</code>, <code>simple_reference_v3</code> exposes two agents, <code>float32</code> observations of shape <code>[21]</code>, and discrete action spaces with 50 actions. These dimensions belong to MPE2 and are checked through the adapter without copying its dynamics into this repository. The adapter test verifies that reset/step outputs satisfy the advertised spaces and the PettingZoo parallel lifecycle.</p>
+<section id="record-supervised-transitions" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="record-supervised-transitions"><span class="header-section-number">7.3</span> 3. Record supervised transitions</h2>
+<p><code>collect_tracking_trajectories</code> stores the transition</p>
+<pre class="text"><code>observation[t] + action[t] -&gt; next_observation[t+1]</code></pre>
+<p>inside <code>TrajectoryBatch</code>:</p>
+<pre class="text"><code>observations:          [B, T, A, 7]
+actions:               [B, T, A, 2]
+next_observations:     [B, T, A, 7]
+ground_truth_state:    [B, T, 8]
+visibility:            [B, T, A]</code></pre>
+<p><code>B</code> is episodes, <code>T</code> time, and <code>A</code> agents. Ground truth and visibility are diagnostics; they are not silently appended to the model input.</p>
 </section>
-<section id="what-pettingzoo-hides" class="level2" data-number="9.4">
-<h2 data-number="9.4" class="anchored" data-anchor-id="what-pettingzoo-hides"><span class="header-section-number">9.4</span> What PettingZoo hides</h2>
-<p>PettingZoo provides the multi-agent lifecycle, action/observation-space conventions, and API validation. It does not provide this task’s dynamics, sensor visibility rule, reward, or ground-truth data contract. Those are project-owned and therefore testable here.</p>
+<section id="update-predictive-memory" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="update-predictive-memory"><span class="header-section-number">7.4</span> 4. Update predictive memory</h2>
+<p><code>LocalPredictiveGRU.forward</code> reshapes the agent axis so the same network processes each agent independently:</p>
+<pre class="text"><code>observations [B,T,A,7]
+actions      [B,T,A,2]
+    -&gt; encode observations
+    -&gt; concatenate actions
+    -&gt; recurrent update
+latent       [B,T,A,64]
+prediction   [B,T,A,7]</code></pre>
+<p>The training loop performs a deterministic episode split. The first portion is used for gradient updates; the held-out portion is used for validation and an autoregressive rollout.</p>
 </section>
-<section id="m1-trajectory-collector" class="level2" data-number="9.5">
-<h2 data-number="9.5" class="anchored" data-anchor-id="m1-trajectory-collector"><span class="header-section-number">9.5</span> M1 trajectory collector</h2>
-<p><code>collect_tracking_trajectories</code> in <code>src/predictive_comm/data.py</code> runs a deterministic scripted pursuit policy. The policy uses only each agent’s seven-value local observation: it pursues the relative target vector when visible and otherwise executes a phase-shifted sweep. It does not read <code>ground_truth_state</code>, the other agent’s observation, or any message. Each environment tick records the current observation, action, next observation, diagnostic ground truth, and visibility flag. <code>TrajectoryBatch.save</code> uses a compressed named-array <code>.npz</code>; it is an artifact format, not a framework-specific replay buffer.</p>
-<p>This gives M1 a reproducible supervised dataset without introducing reinforcement learning. The default configuration collects 16 episodes × 32 transitions × 2 agents. Generated data and checkpoints are ignored by Git; the configuration and code are the reproducible source of truth.</p>
+<section id="construct-a-transparent-communication-comparison" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="construct-a-transparent-communication-comparison"><span class="header-section-number">7.5</span> 5. Construct a transparent communication comparison</h2>
+<p><code>evaluate_structured_communication</code> computes the next target position and a boolean mask:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sender_only <span class="op">=</span> sender_visible <span class="op">&amp;</span> <span class="op">~</span>receiver_visible</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>It evaluates no communication and the ideal structured message on both all steps and this focused subset. Because the structured message uses diagnostic state, the code and prose label it as an upper bound.</p>
 </section>
-<section id="m1-predictor-boundary" class="level2" data-number="9.6">
-<h2 data-number="9.6" class="anchored" data-anchor-id="m1-predictor-boundary"><span class="header-section-number">9.6</span> M1 predictor boundary</h2>
-<p><code>LocalPredictiveGRU</code> owns the project-specific predictive model. PyTorch owns the <code>Linear</code>, <code>GRU</code>, MSE, Adam, and autograd implementations. The model consumes <code>[B,T,A,7]</code> observations and <code>[B,T,A,2]</code> actions and returns <code>[B,T,A,7]</code> predictions plus <code>[B,T,A,64]</code> latent states. <code>train_world_model</code> splits by episode, so validation transitions never come from an episode used for optimization. The rollout path is separate from the training path and feeds predictions back into the model.</p>
-<p>The model’s 19,911 parameters are all trainable. Nothing is pretrained or frozen. This is intentionally a local predictor: no tensor in M1 crosses from agent A’s recurrent stream into agent B’s stream. The future communication component will have to demonstrate a measurable receiver improvement against no-communication and structured-state baselines.</p>
-<p>The choice to predict before adding reinforcement learning is recorded in <a href="../adr/0002-predict-before-rl.md"><code>docs/adr/0002-predict-before-rl.md</code></a>. It keeps control learning and communication learning from becoming confounded at this milestone.</p>
+<section id="train-a-message-while-freezing-local-prediction" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="train-a-message-while-freezing-local-prediction"><span class="header-section-number">7.6</span> 6. Train a message while freezing local prediction</h2>
+<p>The causal baseline evaluator first trains the local GRU. The receiver-conditioned evaluator then restores that state, calls <code>requires_grad_(False)</code> on its parameters, and trains only:</p>
+<pre class="text"><code>message_projection parameters
+prediction_head parameters</code></pre>
+<p>This prevents an improved local world model from being mistaken for an improved communication representation.</p>
 </section>
-<section id="m1.5-developer-workbench" class="level2" data-number="9.7">
-<h2 data-number="9.7" class="anchored" data-anchor-id="m1.5-developer-workbench"><span class="header-section-number">9.7</span> M1.5 developer workbench</h2>
-<p><code>src/predictive_comm/ui/app.py</code> defines a local Streamlit workbench with five surfaces: status/results (including the fixed simulator smoke test), trajectory simulation, data and model controls, pipeline visualization, and documentation output. It launches through <code>uv run predictive-comm-ui</code> and is intended to remove command memorization from ordinary local development.</p>
-<p>The UI does not own the scientific implementation. Reusable operations live in <code>src/predictive_comm/ui/services.py</code>, which calls <code>collect_tracking_trajectories</code>, <code>train_world_model</code>, <code>LocalPredictiveGRU</code>, and the project visualization functions. Streamlit owns widget rendering, browser transport, reruns, and session interaction. All model parameters remain trainable exactly as in the CLI path; the UI freezes or alters nothing.</p>
-<p>The latest workbench training action writes named trajectory, checkpoint, rollout, and JSON-metrics artifacts under <code>experiments/artifacts/</code>. The JSON records seed, configuration, parameter count, dependency/platform context, loss histories, validation split, and held-out rollout error. Generated experiment artifacts remain ignored by Git; code, configs, tests, notebook entries, and the compiled book are the reproducible repository record.</p>
-<p>The <strong>Docs</strong> surface invokes the pinned Quarto renderer, captures stdout/stderr, and exposes the canonical HTML/PDF paths. Unlike experiment artifacts, the <code>docs/book/_book/</code> output is deliberately visible in version control so the author can inspect compiled documentation without reconstructing the toolchain. This decision is recorded in <a href="../adr/0003-local-developer-workbench.md"><code>docs/adr/0003-local-developer-workbench.md</code></a>.</p>
+<section id="write-evidence-as-artifacts" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="write-evidence-as-artifacts"><span class="header-section-number">7.7</span> 7. Write evidence as artifacts</h2>
+<p>Scripts under <code>scripts/</code> resolve YAML configuration, run the project functions, and write named artifacts under <code>experiments/artifacts/</code>:</p>
+<pre class="text"><code>trajectory .npz   arrays used by the experiment
+checkpoint .pt    learned parameter state
+metrics .json     config, seed, split, errors, costs, caveats
+figure .png       human-readable summary</code></pre>
+<p>The Streamlit workbench uses the same files and services. Its first view extracts one exact transition with <code>build_tracking_step_trace</code>; it does not invent a separate demonstration dataset.</p>
 </section>
-<section id="m2-structured-communication-evaluator" class="level2" data-number="9.8">
-<h2 data-number="9.8" class="anchored" data-anchor-id="m2-structured-communication-evaluator"><span class="header-section-number">9.8</span> M2 structured communication evaluator</h2>
-<p><code>evaluate_structured_communication</code> in <code>src/predictive_comm/evaluation/communication.py</code> is deliberately independent of PyTorch. It consumes the trajectory contract:</p>
-<pre class="text"><code>observations:       [episodes, time, agents, 7]
-ground_truth_state: [episodes, time, 8]       # diagnostics only
-visibility:         [episodes, time, agents]</code></pre>
-<p>For each transition it computes the next target position from the recorded position and constant velocity. B0 maintains a causal <code>last_known</code> position from the receiver’s own seven-value observation. B2 uses the four diagnostic state values <code>[target_x, target_y, target_velocity_x, target_velocity_y]</code> as an ideal structured message. <code>CommunicationBaselineResult</code> records error, message count, bytes per message, total bytes, and the complementary visibility subset.</p>
-<p>The workbench service <code>run_m2_structured_comparison</code> writes a separate <code>tracking_m2_trajectories.npz</code>, <code>m2_metrics.json</code>, and <code>m2_communication_tradeoff.png</code>, so running M2 cannot silently overwrite the M1 training artifact. The CLI script and UI both call the same evaluator and visualization function. No model parameters are learned in M2; its purpose is to establish the phenomenon that a future communicator must explain.</p>
-</section>
-<section id="m3-baseline-implementation-boundary" class="level2" data-number="9.9">
-<h2 data-number="9.9" class="anchored" data-anchor-id="m3-baseline-implementation-boundary"><span class="header-section-number">9.9</span> M3 baseline implementation boundary</h2>
-<p><code>evaluate_m3_baselines</code> in <code>src/predictive_comm/evaluation/m3_baselines.py</code> reuses the trajectory contract and adds only the components needed to compare message representations. It deliberately does <strong>not</strong> add a new simulator, reinforcement-learning loop, packet channel, or large pretrained encoder.</p>
-<p>The data flow is:</p>
-<pre class="text"><code>TrajectoryBatch [E,T,A,F]
-    ├─ sender/receiver visibility masks
-    ├─ B0/B1/B2 causal NumPy estimators
-    └─ frozen LocalPredictiveGRU
-           ├─ sender latent z_i [E,T,L]
-           └─ receiver context [E,T,9]
-                  ↓
-        B3 fusion head (message L)
-        B4 projection (L → 7) + fusion head (message 7)
-                  ↓
-        next target position [E,T,2]</code></pre>
-<p><code>LocalPredictiveGRU.forward</code> still receives observations <code>[B,T,A,7]</code> and actions <code>[B,T,A,2]</code>, returning latent states <code>[B,T,A,L]</code>. M3 selects only the sender stream, so no sender-to-receiver information is accidentally introduced inside the world model. The receiver context is <code>[agent_x, agent_y, velocity_x, velocity_y, relative_target_x, relative_target_y, target_visible, last_target_x, last_target_y]</code>, a nine-value tensor built causally from the receiver observation. Each fusion head concatenates that context with its message and maps it to a two-value next-position estimate.</p>
-<p>The training boundary is explicit:</p>
-<ol type="1">
-<li>train the local GRU with the existing M1 teacher-forced next-observation MSE;</li>
-<li>set every world-model parameter to <code>requires_grad=False</code> and switch it to evaluation mode;</li>
-<li>train B3’s receiver head, or B4’s projection plus receiver head, with the same supervised next-target-position label;</li>
-<li>evaluate all baselines on the held-out episode split.</li>
-</ol>
-<p>PyTorch owns <code>Linear</code>, <code>GRU</code>, MSE, Adam, and autograd. Project-owned code owns the sender-local track estimator, message dimensions, payload byte accounting, the complementary visibility mask, and the fusion boundary. The checkpoint contains the frozen world-model state and both fusion states so a result can be inspected without retraining. The metrics JSON records model dimensions, training losses, parameter counts, seed, split, and payload calculations.</p>
-<p>The fixed bottleneck is intentionally a single linear projection. It is not called a JEPA, vector-quantizer, entropy coder, or receiver-conditioned policy: those names would imply objectives or channel behavior that M3 does not yet implement.</p>
-</section>
-<section id="m4-receiver-conditioned-implementation-boundary" class="level2" data-number="9.10">
-<h2 data-number="9.10" class="anchored" data-anchor-id="m4-receiver-conditioned-implementation-boundary"><span class="header-section-number">9.10</span> M4 receiver-conditioned implementation boundary</h2>
-<p><code>evaluate_m4_learned_communication</code> in <code>src/predictive_comm/evaluation/m4_learned.py</code> reuses the complete M3 evaluator before adding B5 and B6. This keeps the baseline comparison additive: a change to the learned message cannot silently change the no-communication, raw, structured, full-latent, or fixed-bottleneck rows.</p>
-<p>The B6 tensor path is:</p>
-<pre class="text"><code>TrajectoryBatch
-  observations [E,T,A,7], actions [E,T,A,2]
-       ↓ frozen LocalPredictiveGRU
-sender latent z_i [E,T,64]
-receiver context [E,T,9]
-       ↓ ReceiverConditionedMessageModel
-message m_i→j [E,T,7]
-       ↓ receiver prediction head
-next target position [E,T,2]</code></pre>
-<p><code>ReceiverConditionedMessageModel</code> owns two small project-specific MLPs. Its message projection maps <code>[64 + 9]</code> to <code>[64]</code> to <code>[7]</code>; its prediction head maps <code>[9 + 7]</code> to <code>[64]</code> to <code>[2]</code>. PyTorch owns the linear layers, ReLU, Adam, and autograd. The training labels are diagnostic next target positions, but labels never enter the transmitted message. <code>requires_grad=False</code> is applied to every GRU parameter before the communicator is trained.</p>
-<p>B5 does not use PyTorch: the causal sender track and receiver last-known target are NumPy arrays, and the message is their two-value difference. This makes the explicit residual easy to inspect and gives B6 an interpretable lower-cost reference. Both B5 and B6 currently receive simulator-side receiver context at zero measured upstream cost. This is an intentional side-information assumption, not a claim that a real sender knows the receiver’s belief for free.</p>
-<p>The evaluator also runs two diagnostic interventions. A zero-message call passes an all-zero tensor through the trained receiver head. A shuffled-message call applies a seeded permutation over validation messages while leaving receiver contexts fixed. Their errors are stored under <code>message_analysis</code> rather than mixed into the communication trade-off baseline rows. The checkpoint stores the frozen M3 world-model state and B6 state dict, so the exact message path can be inspected without retraining.</p>
-</section>
-<section id="m5-cost-audit-implementation-boundary" class="level2" data-number="9.11">
-<h2 data-number="9.11" class="anchored" data-anchor-id="m5-cost-audit-implementation-boundary"><span class="header-section-number">9.11</span> M5 cost-audit implementation boundary</h2>
-<p><code>audit_receiver_context_cost</code> in <code>src/predictive_comm/evaluation/m5_cost.py</code> is a pure accounting function. Its input is the already-written M4 metrics dictionary; its output is an immutable <code>M5CostAudit</code>. It never imports the simulator, world model, optimizer, or B6 checkpoint, so it cannot silently retrain or create a second prediction path.</p>
-<p>For each inherited M4 row it copies:</p>
+<section id="verify-boundaries" class="level2" data-number="7.8">
+<h2 data-number="7.8" class="anchored" data-anchor-id="verify-boundaries"><span class="header-section-number">7.8</span> 8. Verify boundaries</h2>
 <ul>
-<li>measured payload bytes per evaluated step;</li>
-<li>message count, evaluated-step count, and total payload bytes;</li>
-<li>all-step and sender-visible/receiver-blind mean absolute error.</li>
+<li><code>tests/test_tracking_env.py</code>: environment contract and determinism</li>
+<li><code>tests/test_data.py</code>: trajectory shapes and serialization</li>
+<li><code>tests/test_world_model.py</code>: model shapes and training smoke behavior</li>
+<li><code>tests/test_communication.py</code>: masks, cost accounting, and baselines</li>
+<li><code>tests/test_ui_services.py</code>: artifact persistence and teaching trace</li>
+<li><code>tests/test_ui.py</code>: reader-facing workbench structure</li>
 </ul>
-<p>It then assigns zero context dimensions to B0–B4, two dimensions to B5, and nine dimensions to B6. The context calculation is:</p>
-<pre class="text"><code>context bytes per refresh = context dimensions × float bytes
-context bytes per step    = context bytes per refresh × refresh frequency
-effective bytes per step  = measured payload + context bytes per step</code></pre>
-<p>The CLI <code>scripts/evaluate_m5_cost.py</code> reads <code>configs/communication/m5_cost_audit.yaml</code>, loads the named M4 JSON, calls the pure audit, and writes <code>experiments/artifacts/m5_cost_audit.json</code>. The workbench service <code>run_m5_cost_audit</code> calls the same audit function and writes the same artifact path. Streamlit owns only the frequency widget, action state, and result table.</p>
-<p>The tests separate concerns: <code>tests/test_m5_cost.py</code> checks default, zero, and invalid frequencies plus JSON serialization; <code>tests/test_ui_services.py</code> checks artifact persistence; <code>tests/test_ui.py</code> checks that the action and evidence section remain discoverable. The implementation deliberately has no learned gate, quantizer, packet class, or network simulator.</p>
-</section>
-<section id="m5-repeated-seed-implementation-boundary" class="level2" data-number="9.12">
-<h2 data-number="9.12" class="anchored" data-anchor-id="m5-repeated-seed-implementation-boundary"><span class="header-section-number">9.12</span> M5 repeated-seed implementation boundary</h2>
-<p><code>evaluate_m5_seed_replication</code> in <code>src/predictive_comm/evaluation/m5_replication.py</code> is a thin repetition layer around the existing M4 evaluator and the pure M5 accounting function. For each requested seed it calls the same trajectory collector and <code>evaluate_m4_learned_communication</code> with the values resolved from the unchanged M4 YAML configuration. It then applies <code>audit_receiver_context_cost</code> to that seed’s metrics and passes the resulting rows to <code>summarize_m5_seed_replication</code>.</p>
-<p>The important boundary is what this layer does <strong>not</strong> own:</p>
-<ul>
-<li>it does not define a second world model or message architecture;</li>
-<li>it does not change the M4 train/validation split, visibility mask, target, or loss weights;</li>
-<li>it does not train across seeds or average predictions before measuring error;</li>
-<li>it does not make a claim about statistical significance;</li>
-<li>it does not create per-seed checkpoints or hide failed seeds.</li>
-</ul>
-<p>The aggregate <code>M5SeedReplication</code> object preserves raw per-seed baseline rows, paired B4/B6 focused errors, normal/zero/shuffled B6 ablations, and descriptive summary statistics. Its JSON representation is therefore inspectable without rerunning the evaluator. The plotting function <code>m5_seed_replication_figure</code> creates two deliberately small panels: paired B4 and B6 focused MAE by seed, and baseline mean focused MAE with sample-standard- deviation bars against M5 effective bytes per step. The figure is a reporting aid, not an additional metric.</p>
-<p>The CLI <code>scripts/evaluate_m5_seed_replication.py</code> and the workbench service <code>run_m5_seed_replication</code> call this same evaluator. The UI owns only bounded seed/refresh controls, captured status, and artifact links. The source config, resolved seeds, git commit, platform, and PyTorch version are written with the aggregate JSON so the run can be located and interpreted later.</p>
-<p>The focused subset is still the sender-visible/receiver-blind transition mask; the all-step score remains in the raw rows. Thus the replication adds a stability axis while preserving the original evidence boundary. It is a software experiment on the vector fixture, not a packet trace, radio test, physical acceptance result, or new communication protocol.</p>
+<p>Frameworks own tensor operations, optimization, plotting, and browser widgets. Project code owns the scientific target, information boundary, message definitions, and evidence claims.</p>
 
 
 </section>
@@ -395,7 +364,7 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
+        if (clz.startsWith('code-annotation-')) {                     
           return true;
         }
       }
@@ -415,11 +384,11 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();
+        tooltip.show();    
       }
       setTimeout(function() {
         if (tooltip) {
@@ -496,7 +465,7 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config);
+      window.tippy(el, config); 
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -571,7 +540,7 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined;
+        let hash = undefined; 
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -599,7 +568,7 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              }
+              } 
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -623,7 +592,7 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            }
+            } 
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -663,7 +632,7 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it
+              // cook up a div (if necessary) and position it 
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
@@ -786,13 +755,13 @@ effective bytes per step  = measured payload + context bytes per step</code></pr
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./07-experimental-design.html" class="pagination-link" aria-label="Experimental design">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span>
-      </a>
+      <a href="./06-representations.html" class="pagination-link" aria-label="What should a message contain?">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span>
+      </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./09-interpretability.html" class="pagination-link" aria-label="Interpreting messages">
-        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./07-experimental-design.html" class="pagination-link" aria-label="How to make the comparison fair">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

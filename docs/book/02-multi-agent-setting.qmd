@@ -1,79 +1,77 @@
-# The multi-agent setting
+# What each agent can observe
 
-## Problem and intuition
+The two aircraft occupy the same world but do not receive the same information.
+This is the first important distinction between **world state** and
+**observation**.
 
-The fixture deliberately gives two agents different views of one moving target.
-At a given step, one agent may have a current target measurement while the
-other has only an older estimate. The environment is small enough that we can
-inspect every value and still contains a genuine receiver blind spot.
+## World state is not local knowledge
 
-Each agent receives a local observation $o_{i,t}$, maintains an internal state
-$z_{i,t}$, and may later send $m_{i\rightarrow j,t}$. The first implementation
-uses the PettingZoo `ParallelEnv` API, meaning one call advances all live agents
-together rather than alternating hidden turns.
+The simulator stores a diagnostic vector containing the target state and agent
+states. Evaluators use it to determine what really happened. An agent does not
+automatically receive that vector.
 
-## Exact simulator contract
-
-`CooperativeTrackingEnv` in `src/predictive_comm/envs/tracking.py` starts the
-agents at `(-1, 0)` and `(1, 0)`, samples a target in the central region, and
-advances a constant target velocity with `dt=0.1`. The M2--M4 configuration
-uses `sensor_range=0.6` and a world limit of `2.0`. Actions directly update 2-D
-point-agent positions and are clipped to `[-1,1]`.
-
-The observation is exactly seven `float32` values:
+Agent $i$ instead receives a seven-value local observation:
 
 ```text
-[agent_x, agent_y, velocity_x, velocity_y,
- relative_target_x, relative_target_y, target_visible]
+index  meaning                         sender example  receiver example
+0      agent x position                   -1.00             1.00
+1      agent y position                    0.00             0.00
+2      agent x velocity                    0.00             0.00
+3      agent y velocity                    0.00             0.00
+4      relative target x                   0.38             0.00
+5      relative target y                  -0.39             0.00
+6      target visible                      1.00             0.00
 ```
 
-Its shape is `(7,)` per agent. When the target is outside range, the relative
-target coordinates are zero and `target_visible` is `0`; the receiver cannot
-recover the hidden target position from that observation alone.
-
-The action is two `float32` values with shape `(2,)` in `[-1,1]`. Diagnostic
-ground truth, which is not part of the observation or transmitted message, has
-shape `(8,)`:
+The tensor shapes for recorded trajectories are:
 
 ```text
-[target_x, target_y, target_velocity_x, target_velocity_y,
- agent_0_x, agent_0_y, agent_1_x, agent_1_y]
+observations: [episodes, time, agents, 7]
+actions:      [episodes, time, agents, 2]
+visibility:   [episodes, time, agents]
+world state:  [episodes, time, 8]       # diagnostic only
 ```
 
-Visibility is recorded separately as a boolean array with shape `(agents,)`.
+## Why hidden coordinates are zero
 
-## Trajectory data and provenance
+When an agent cannot see the target, relative target coordinates are zero and
+the visibility flag is zero. The flag matters because `(0, 0)` could otherwise
+mean either “the target is exactly here” or “there is no measurement.”
 
-The scripted collector in `src/predictive_comm/data.py` stores fixed-length
-episodes with arrays shaped as follows:
+> Missing information must not be confused with a valid numerical value.
+
+## Partial observability
+
+A system is **partially observable** when the current observation does not
+uniquely determine the relevant world state. Aircraft B's vector cannot tell us
+where the hidden vehicle is. Several vehicle positions would produce the same
+receiver observation.
+
+The term becomes useful only after seeing this ambiguity: a function of the
+current receiver observation alone cannot always make the correct prediction.
+
+## Time and actions
+
+At each step:
 
 ```text
-observations       [episodes, time, agents, 7] float32
-actions            [episodes, time, agents, 2] float32
-next_observations  [episodes, time, agents, 7] float32
-ground_truth_state [episodes, time, 8]         float32
-visibility         [episodes, time, agents]    bool
+observation[t]
+    -> scripted controller chooses action[t]
+    -> simulator advances by dt = 0.1
+    -> next_observation[t]
 ```
 
-M4's default configuration is
-`configs/communication/m4_receiver_conditioned.yaml`: seed `0`, 128 episodes,
-32 transitions per episode, and a held-out final 25% episode split. The
-trajectory source is written to
-`experiments/artifacts/tracking_m4_trajectories.npz`; the evaluator records the
-same configuration and seed in `m4_metrics.json`.
+The action is a bounded two-value velocity command in `[-1, 1]^2`. The scripted
+controller pursues a visible target and performs a deterministic sweep when the
+target is hidden. No reinforcement learning is used to collect these sequences.
 
-## What the simulator does not claim
+## Repository mapping
 
-This is a deterministic point-dynamics contract fixture, not a flight or
-wireless simulator. It has no collision model, camera geometry, sensor noise,
-occlusion, packet loss, delay, airtime, energy model, or physical vehicle
-constraints. `src/predictive_comm/envs/mpe2_adapter.py` separately provides a
-thin MPE2 smoke boundary; its spaces belong to MPE2 and are not copied into the
-research fixture.
+- Environment: `src/predictive_comm/envs/tracking.py`
+- Scripted controller and collection: `src/predictive_comm/data.py`
+- Tensor validation and serialization: `TrajectoryBatch`
+- Contract tests: `tests/test_tracking_env.py` and `tests/test_data.py`
 
-## How to verify the contract
-
-Run `uv run python scripts/smoke_test.py` for the local lifecycle check and
-`uv run pytest tests/test_env.py tests/test_data.py tests/test_mpe2_adapter.py`
-for shape, determinism, trajectory, and adapter tests. The exact assertions are
-part of the evidence, not just explanatory prose.
+PettingZoo supplies the standard parallel multi-agent API. The fixture omits
+cameras, occluding geometry, sensor noise, identity confusion, radio behavior,
+and real flight dynamics.

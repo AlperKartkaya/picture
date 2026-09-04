@@ -1,211 +1,120 @@
-# Results
+# Worked evidence from the repository
 
-## M1 CPU smoke run {#sec-m1-smoke}
+This chapter reads the recorded artifacts as worked examples. The section names
+describe the question being tested rather than the order in which code was
+written.
 
-The first end-to-end run uses the checked-in `configs/world_model/gru.yaml`, seed `0`, 16 scripted episodes, 32 transitions per episode, a 75/25 episode split, and 20 Adam epochs on CPU. It is a pipeline smoke result, not a tuned benchmark:
+## Can the recurrent predictor roll forward?
 
-| quantity | value |
-|---|---:|
-| train loss, epoch 1 | 0.268926 |
-| train loss, epoch 20 | 0.090047 |
-| validation loss, epoch 20 | 0.088521 |
-| model parameters | 19,911 |
-| held-out agent 0 position rollout MAE, step 1 | 0.410 |
-| held-out agent 0 position rollout MAE, step 32 | 0.191 |
-| communication | none |
-| reinforcement learning | none |
+The small GRU has 19,911 trainable parameters. In one recorded held-out rollout,
+position MAE is `0.4102` at the first predicted step and `0.1907` at the last.
+The values show that the data, model, training loop, and rollout path execute.
+They do not establish superiority over a classical tracker or broad
+generalization.
 
-The scripts print the losses and write `gru_rollout.png`. Teacher-forced loss falls, while the held-out rollout remains visibly biased from the actual path; one rollout's final position error is not a generalization claim. The pipeline is wired and exposes the difference between teacher forcing and autoregression; it is not evidence of useful communication, robustness, or baseline superiority. The M2 comparison below adds complementary observations and an explicit communication-cost baseline.
+Artifact: `experiments/artifacts/m1_metrics.json`
 
-## M2 communication need {#sec-m2-communication-need}
+## Does the receiver have a real information gap?
 
-**Result (seed 0, 128 episodes × 32 transitions).** With `sensor_range=0.6`,
-the evaluator recorded 496 sender-visible/receiver-blind transitions. On those
-steps, causal no communication (B0) had target-position MAE **0.3231** while
-ideal structured state sharing (B2) had MAE **0.0000**. B0 sent **0 bytes**;
-B2 sent four `float32` values, **16 bytes per step** (65,536 bytes over the
-4,096 evaluated transitions).
+On 496 sender-visible/receiver-blind transitions:
 
-| baseline | sender-only steps | sender-only MAE | all-step MAE | bytes / step |
-|---|---:|---:|---:|---:|
-| B0 no communication | 496 | 0.3231 | 0.2513 | 0 |
-| B2 ideal structured state | 496 | 0.0000 | 0.0000 | 16 |
-
-![M2 prediction quality versus measured payload cost](figures/m2-communication-tradeoff.png){#fig-m2-tradeoff}
-
-This is evidence that the controlled task contains information useful to the
-receiver, not evidence that a learned latent message is superior. B2 reads
-diagnostic ground truth and therefore supplies an upper bound. The next fair
-comparison should derive a structured message from the sender's local sensor,
-then compare it with a learned message at equal measured cost. The generated
-JSON artifact records the full visibility counts and baseline fields.
-
-\newpage
-
-## M3 communication baseline suite {#sec-m3-communication-baselines}
-
-**Result (seed 0, 128 episodes × 32 transitions).** M3 uses the same
-`sensor_range=0.6` task but evaluates only the held-out 25% of episodes. The
-validation split contains 119 sender-visible/receiver-blind transitions. B1 and
-B2 derive their messages causally from sender observations; B3 and B4 train
-receiver fusion heads after freezing the local GRU. B4's seven-float message is
-exactly the same 28-byte payload as B1.
-
-| baseline | sender-only MAE | all-step MAE | bytes / step | total validation bytes |
-|---|---:|---:|---:|---:|
-| B0 no communication | 0.3195 | 0.2591 | 0 | 0 |
-| B1 raw observations | 0.0275 | 0.2252 | 28 | 28,672 |
-| B2 structured track | 0.0275 | 0.2252 | 16 | 16,384 |
-| B3 full representation | 0.0274 | 0.1711 | 256 | 262,144 |
-| B4 fixed bottleneck | 0.0269 | 0.1773 | 28 | 28,672 |
-
-![M3 prediction quality versus measured payload cost](figures/m3-communication-tradeoff.png){#fig-m3-tradeoff}
-
-On the focused complementary subset, every message baseline improves over B0
-in this run. B1 and B2 have identical error because they use the same causal
-sender-side estimator; B2 spends 16 bytes rather than 28, so this result favors
-the explicit structured representation at this stage. B3's full 256-byte latent
-and B4's 28-byte learned projection are close on the complementary metric;
-there is no evidence here that more latent bytes alone buy a meaningful gain.
-B4 is slightly lower than B3 in this run, but the difference is a single
-seed/configuration result, not a superiority claim. The all-step metric shows
-that the frozen latent heads generalize better outside the blind subset than
-the causal track fallback, while the focused metric remains the primary
-communication-need measure.
-
-The learned heads use ground-truth next target position as an offline label, not
-as a transmitted feature. The GRU is frozen before fusion training, and the
-messages are sent every validation transition; no learned send/no-send gate,
-quantization, packet loss, latency, or receiver-conditioned allocation is
-included. The JSON artifact records the split, visibility counts, parameter
-counts, losses, and cost-equivalence flag. These are baseline measurements, not
-evidence of a novel method or a live wireless link.
-
-## M4 receiver-conditioned message {#sec-m4-receiver-conditioned}
-
-**Result (seed 0, 128 episodes × 32 transitions).** M4 keeps the M3 split and
-adds B5/B6. The validation set contains 119 sender-visible/receiver-blind
-transitions. B6 emits seven `float32` values, exactly 28 bytes per step, matching
-B4's measured cost.
-
-| baseline | sender-only MAE | all-step MAE | bytes / step |
-|---|---:|---:|---:|
-| B0 no communication | 0.3195 | 0.2591 | 0 |
-| B1 raw observations | 0.0275 | 0.2252 | 28 |
-| B2 structured track | 0.0275 | 0.2252 | 16 |
-| B3 full representation | 0.0274 | 0.1711 | 256 |
-| B4 fixed bottleneck | 0.0269 | 0.1773 | 28 |
-| B5 explicit innovation/residual | 0.0275 | 0.2252 | 8 |
-| B6 receiver-conditioned learned message | **0.0203** | 0.1715 | 28 |
-
-![M4 prediction quality versus measured payload cost](figures/m4-communication-tradeoff.png){#fig-m4-tradeoff}
-
-B5 exactly matches the sender-local B1/B2 estimate here while using only two
-floats; this is an explicit representation result, not a learned advantage.
-B6 is lower-error than B4 on the focused complementary subset in this one run,
-but the difference must be tested across seeds and task variations before any
-stronger statement. The B6 all-step error is close to B3/B4, showing why both
-focused and all-step metrics remain visible.
-
-| B6 message condition | sender-only MAE | all-step MAE |
+| case | focused next-position MAE | payload per step |
 |---|---:|---:|
-| normal message | 0.0203 | 0.1715 |
-| zero message | 0.2725 | 0.4246 |
-| shuffled message | 0.5260 | 0.3360 |
+| no communication | 0.3231 | 0 bytes |
+| ideal structured upper bound | 0.0000 | 16 bytes |
 
-Zeroing and shuffling are diagnostic interventions at B6's 28-byte cost, not
-extra baselines. Their degradation supports the narrow claim that message
-content is used by the trained head in this run. The communicator sees
-simulator-side receiver context as zero-cost side information; this optimistic
-assumption is recorded in the JSON; M5 audits it as expected context bytes
-without changing the original prediction result. The run still has no packet loss, latency, quantization, send/no-send
-gate, RL policy, visual perception, or physical-link evidence.
+![Prediction quality versus measured payload for the transparent comparison](figures/m2-communication-tradeoff.png){#fig-communication-need}
 
-## M5 receiver-context cost audit
+The zero error is expected because the structured case uses diagnostic current
+position and velocity. The useful conclusion is narrower: the fixture contains
+steps where information available on the sender side can eliminate receiver
+prediction error.
 
-**Result (M4 metrics reused, context refresh frequency 1.0).** M5 does not
-retrain B5 or B6. It adds an expected cost for the receiver context that M4
-had treated as simulator-side free information. The source is
-experiments/artifacts/m4_metrics.json; the audit is
-experiments/artifacts/m5_cost_audit.json.
+Artifact: `experiments/artifacts/m2_metrics.json`
 
-| baseline | measured payload | context dimensions | context charge | effective bytes / step | focused MAE inherited from M4 |
-|---|---:|---:|---:|---:|---:|
-| B0 no communication | 0 | 0 | 0 | 0 | 0.3195 |
-| B4 fixed bottleneck | 28 | 0 | 0 | 28 | 0.0269 |
-| B5 explicit innovation/residual | 8 | 2 | 8 | 16 | 0.0275 |
-| B6 receiver-conditioned learned message | 28 | 9 | 36 | 64 | 0.0203 |
+## How do causal message choices compare?
 
-The accounting changes the interpretation of the equal measured-cost B4/B6
-comparison: B6 still has lower focused error in this one run, but its effective
-cost is 64 bytes per step when its nine context values are refreshed every
-step. B5 remains as accurate as the sender-local B1/B2 estimate in this run,
-with an effective 16-byte cost. These are inherited one-seed software results,
-not a claim about a real link or a general optimum.
+The sender-local comparison removes the diagnostic oracle from the messages.
+The focused errors for one recorded seed are:
 
-The audit is intentionally counterfactual. It does not capture packet headers,
-serialization, airtime, latency, packet loss, context staleness, energy, or a
-send/no-send policy. We therefore repeated this unchanged protocol across seeds
-before selecting another resource model.
+| message | focused MAE | payload per step |
+|---|---:|---:|
+| no communication | 0.3195 | 0 bytes |
+| raw local observation | 0.0275 | 28 bytes |
+| structured local track | 0.0275 | 16 bytes |
+| full 64-value predictive state | 0.0274 | 256 bytes |
+| learned seven-value projection | 0.0269 | 28 bytes |
 
-## M5 repeated-seed replication {#sec-m5-repeated-seed}
+![Causal message choices at their measured payloads](figures/m3-communication-tradeoff.png){#fig-message-baselines}
 
-**Result (seeds 0–4, unchanged M4 protocol).** Each seed regenerates the same
-128-episode × 32-transition vector fixture, trains the same frozen-GRU B4/B6
-heads, evaluates the final 25% of episodes, and applies the default M5 context
-refresh frequency of 1.0. The table reports focused sender-visible/receiver-
-blind next-target-position MAE. The standard deviation is the **sample** SD
-across seeds; it is descriptive and not a significance estimate.
+The structured track nearly matches larger learned representations in this
+simple fixture. That is evidence against assuming a learned latent is
+automatically necessary.
 
-| baseline | effective bytes / step | focused MAE mean | sample SD | focused MAE range |
-|---|---:|---:|---:|---:|
-| B0 no communication | 0 | 0.319455 | 0.000000 | [0.319455, 0.319455] |
-| B1 raw observations | 28 | 0.027500 | 0.000000 | [0.027500, 0.027500] |
-| B2 structured track | 16 | 0.027500 | 0.000000 | [0.027500, 0.027500] |
-| B3 full representation | 256 | 0.040258 | 0.010829 | [0.027402, 0.058299] |
-| B4 fixed bottleneck | 28 | 0.036214 | 0.007150 | [0.026940, 0.043209] |
-| B5 innovation/residual | 16 | 0.027500 | 0.000000 | [0.027500, 0.027500] |
-| B6 receiver-conditioned message | 64 | 0.027834 | 0.006459 | [0.020266, 0.036896] |
+Artifact: `experiments/artifacts/m3_metrics.json`
 
-The paired comparison is more direct than comparing two independently sorted
-averages. For each seed, B4 and B6 are evaluated on the same held-out focused
-steps, and the paired difference is $\Delta_{B6-B4} = MAE_{B6} - MAE_{B4}$:
+## Does receiver conditioning help at equal payload?
 
-| seed | B4 focused MAE | B6 focused MAE | $\Delta_{B6-B4}$ |
-|---:|---:|---:|---:|
-| 0 | 0.026940 | 0.020266 | -0.006673 |
-| 1 | 0.038562 | 0.023832 | -0.014730 |
-| 2 | 0.043209 | 0.036896 | -0.006313 |
-| 3 | 0.030523 | 0.027046 | -0.003478 |
-| 4 | 0.041838 | 0.031129 | -0.010708 |
-| **mean** | — | — | **-0.008381** |
-| **sample SD** | — | — | **0.004386** |
+The fixed learned projection and receiver-conditioned message both contain seven
+`float32` values, so each measured message payload is 28 bytes.
 
-B6 has lower focused MAE than B4 on **5/5 seeds** in this bounded fixture. The
-result is consistent with the one-seed M4 observation, but the accounting
-matters: B4 remains 28 effective bytes per step while B6 is 64 because its nine
-receiver-context values are charged at every step. The replication therefore
-does not say that B6 is the best communication policy; it says that the paired
-comparison is stable across these five seeds under this explicit cost scenario.
+| seven-value message | focused MAE |
+|---|---:|
+| fixed projection | 0.0269 |
+| receiver-conditioned | 0.0203 |
 
-![M5 repeated-seed focused error and effective cost](figures/m5-seed-replication.png){#fig-m5-seed-replication}
+The message interventions are more important than the small difference alone:
 
-The B6 message-use interventions remain separate from the baseline table. Across
-the five seeds, normal-message focused MAE is `0.027834 ± 0.006459`, while
-zero-message is `0.276394 ± 0.015120` and shuffled-message is
-`0.517272 ± 0.033198` (mean ± sample SD). These values support a narrow
-observability statement: the trained head uses message content in every
-replication. They do not establish that the message generalizes beyond the
-fixture or that the intervention distribution represents a real channel.
+| receiver input | focused MAE |
+|---|---:|
+| normal message | 0.0203 |
+| zero message | 0.2725 |
+| shuffled message | 0.5260 |
 
-The exact aggregate is
-`experiments/artifacts/m5_seed_replication.json`; the figure is
-`experiments/artifacts/m5_seed_replication.png`. The source configuration is
-`configs/communication/m5_seed_replication.yaml`, and the workbench's Inspect
-evidence view presents the same paths and raw per-seed rows.
+![Receiver-conditioned message and comparison baselines](figures/m4-communication-tradeoff.png){#fig-receiver-conditioned}
 
-**Evidence boundary.** This is still small-fixture software evidence. It does
-not vary dynamics, sensor models, held-out tasks, packet traces, headers,
-latency, loss, airtime, energy, or physical hardware. The next milestone must
-choose one concrete measured resource or held-out condition from this evidence;
-adding adaptive machinery without that choice would be overengineering.
+Normal messages outperform zero and shuffled messages, showing that
+transition-specific message content affects prediction. The experiment still
+uses simulator-side receiver context.
+
+Artifact: `experiments/artifacts/m4_metrics.json`
+
+## What changes when receiver context is charged?
+
+Charging fresh context on every evaluated step changes the effective cost:
+
+| method | measured message | context charge | effective cost |
+|---|---:|---:|---:|
+| innovation | 8 bytes | 8 bytes | 16 bytes/step |
+| receiver-conditioned message | 28 bytes | 36 bytes | 64 bytes/step |
+
+No prediction changes in this audit. Only the interpretation of resource use
+changes. This is why cost assumptions must be stored separately from prediction
+outputs.
+
+Artifact: `experiments/artifacts/m5_cost_audit.json`
+
+## Does the equal-payload observation survive new seeds?
+
+For seeds `0` through `4`, the receiver-conditioned message has lower focused
+error than the fixed projection in all five paired runs. The mean difference
+`receiver-conditioned - fixed` is `-0.0084`, with sample standard deviation
+`0.0044`.
+
+![Paired seed variation and effective cost](figures/m5-seed-replication.png){#fig-seed-repetition}
+
+Five seeds provide descriptive stability evidence. They are not a statistical
+significance test, a new-environment evaluation, or a physical communication
+result.
+
+Artifact: `experiments/artifacts/m5_seed_replication.json`
+
+## The combined lesson
+
+The strongest current conclusion is not “the learned method wins.” It is:
+
+1. the task contains an observable information asymmetry;
+2. simple structured messages are strong baselines;
+3. receiver conditioning changes prediction behavior;
+4. charging required context changes the cost interpretation;
+5. all evidence remains limited to a small deterministic vector fixture.

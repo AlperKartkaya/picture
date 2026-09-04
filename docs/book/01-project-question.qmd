@@ -1,64 +1,80 @@
-# The project question
+# From the scene to a precise question
 
-## Problem
+The opening scene is easy to describe but still too vague to test. “Help the
+other aircraft” could mean improving detection, tracking, planning, collision
+avoidance, or task reward. A scientific experiment needs one output and one
+error measure.
 
-Autonomous systems often maintain different, partial views of a shared
-physical world. A message is useful only if it gives the receiver information
-that changes a prediction it could not make from its own history. Sending a
-smaller vector is therefore not automatically better: it may be cheaper but
-carry no useful information, or it may omit the one fact the receiver is
-missing.
+## Choose the prediction target
 
-## Intuition
-
-Imagine two observers tracking a moving target. Observer A currently sees the
-target; observer B does not. The interesting question is not whether A can send
-*something*, but whether A can send enough about the target's motion for B to
-predict the next position, while spending a measured amount of communication
-resource.
-
-## Formal question
-
-Agent $i$ receives a local observation $o_{i,t}$ and maintains a predictive
-state $z_{i,t}$:
+This repository asks the receiver to predict the vehicle's next two-dimensional
+position:
 
 $$
-z_{i,t}=F_\theta(z_{i,t-1},o_{i,t},a_{i,t-1}).
+y_t = (x_{t+1}, y_{t+1}).
 $$
 
-The sender produces a message $m_{i\rightarrow j,t}$. The receiver combines
-that message with its own context and predicts the next target position:
+The target has shape `[2]`. It is not a class label, image, control action, or
+mission reward.
+
+For one prediction $\hat y_t$, the mean absolute error is
 
 $$
-\hat y_{j,t+1}=P_\psi(z_{j,t},m_{i\rightarrow j,t}),
-\qquad
-\mathcal L=\operatorname{MAE}(\hat y_{j,t+1},y_{t+1}).
+\operatorname{MAE}(\hat y_t, y_t)
+= \frac{|\hat x_{t+1}-x_{t+1}| +
+         |\hat y_{t+1}-y_{t+1}|}{2}.
 $$
 
-The first question is therefore:
+Example:
 
-> Given partial observations and local predictive models, which communication
-> representation most improves the receiver's next-position prediction per
-> measured payload cost?
+```text
+true next position:        [-0.59, -0.41]
+receiver prediction:       [-0.45, -0.31]
+absolute coordinate error: [ 0.14,  0.10]
+MAE:                         0.12 world units
+```
 
-**Project decision.** We start with cooperative dynamic tracking because it is visually understandable, transferable to inspection/search/monitoring, and small enough to test on a CPU.
+Now “help” has an operational meaning: reduce this error.
 
-**Hypothesis.** Communication should be evaluated by predictive improvement per measured resource, not by latent dimensionality alone.
+## Isolate the step where communication matters
 
-## What is in scope now
+If both aircraft see the target, a message may be redundant. If neither sees
+it, the sender may have nothing useful to add. The most revealing case is:
 
-M0--M5 use two agents, a moving point target, vector observations, supervised
-prediction, and a sender-visible/receiver-blind validation subset. The current
-question does not include reinforcement learning, pixels, packet loss,
-wireless airtime, or a claim that the learned message is generally optimal.
-Those are possible later experiments only if the current evidence justifies
-them.
+```text
+sender sees target = true
+receiver sees target = false
+```
 
-## Where evidence lives
+The code calls this the sender-visible/receiver-blind subset. It isolates a real
+information asymmetry rather than averaging it away among easy steps.
 
-The input trajectories are `.npz` artifacts under
-`experiments/artifacts/`; the YAML configuration records the simulator and
-training choices; the JSON metrics record the split, subset counts, errors, and
-payload accounting; and the PNG trade-off figure is a human-readable summary.
-The workbench's **Inspect evidence** view shows these paths together so that a
-metric can be traced back to the data and command that produced it.
+## Add communication cost without assuming a bottleneck
+
+A prediction improvement alone is incomplete. A message with 256 floating-point
+values should not be compared as if it cost the same as four values. The first
+cost measure is payload bytes:
+
+$$
+\text{payload bytes} =
+\text{number of transmitted values} \times
+\text{bytes per value}.
+$$
+
+Four `float32` values cost $4 \times 4 = 16$ bytes. This is only payload
+accounting; it excludes headers, airtime, delay, loss, and energy.
+
+## The question we can actually test
+
+> On steps where the sender sees the moving target and the receiver does not,
+> how much does each message reduce next-position error, and how many measured
+> payload bytes does it require?
+
+Every noun in this question corresponds to a stored tensor, function, or metric:
+
+- Prediction target: `ground_truth_state[..., :2] + velocity * dt`
+- Visibility mask: `TrajectoryBatch.visibility`
+- Error calculation: `src/predictive_comm/evaluation/communication.py`
+- Recorded examples: `experiments/artifacts/*.json`
+- One-step trace: `build_tracking_step_trace` in
+  `src/predictive_comm/ui/services.py`

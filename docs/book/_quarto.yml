@@ -11,12 +11,12 @@ book:
     - 01-project-question.qmd
     - 02-multi-agent-setting.qmd
     - 03-world-models.qmd
-    - 04-jepa.qmd
     - 05-communication.qmd
     - 06-representations.qmd
-    - 07-experimental-design.qmd
     - 08-implementation.qmd
+    - 07-experimental-design.qmd
     - 09-interpretability.qmd
+    - 04-jepa.qmd
     - 10-results.qmd
     - 11-failures-and-lessons.qmd
     - 12-related-work.qmd

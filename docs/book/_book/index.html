@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Alper Kartkaya">
-<meta name="dcterms.date" content="2026-09-01">
+<meta name="dcterms.date" content="2026-09-04">
 
 <title>Predictive Communication Between Distributed World Models</title>
 <style>
@@ -25,7 +25,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
 </style>
@@ -77,6 +77,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -89,8 +118,8 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">A living textbook for predictive communication</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -104,7 +133,7 @@ ul.task-list li input[type="checkbox"] {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Predictive Communication Between Distributed World Models</a>
+      <a href="./">Predictive Communication Between Distributed World Models</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -112,88 +141,88 @@ ul.task-list li input[type="checkbox"] {
         <div id="quarto-search" class="" title="Search"></div>
         </div>
         </div>
-    <div class="sidebar-menu-container">
+    <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">A living textbook for predictive communication</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The project question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./02-multi-agent-setting.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The multi-agent setting</span></span></a>
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./03-world-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">World models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">JEPA and predictive representations</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Communication: start with the information gap</span></span></a>
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Representations and resource use</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
-  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Experimental design</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Implementation: simulator, data, predictor, and message evaluation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Interpreting messages</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
+  <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./10-results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Results</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./11-failures-and-lessons.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failures and lessons</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./12-related-work.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Related work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
   </div>
@@ -206,11 +235,13 @@ ul.task-list li input[type="checkbox"] {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-
+   
   <ul>
-  <li><a href="#a-living-textbook-for-predictive-communication" id="toc-a-living-textbook-for-predictive-communication" class="nav-link active" data-scroll-target="#a-living-textbook-for-predictive-communication"><span class="header-section-number">1</span> A living textbook for predictive communication</a>
+  <li><a href="#two-aircraft-one-hidden-target" id="toc-two-aircraft-one-hidden-target" class="nav-link active" data-scroll-target="#two-aircraft-one-hidden-target"><span class="header-section-number">1</span> Two aircraft, one hidden target</a>
   <ul class="collapse">
-  <li><a href="#how-to-read-this-book" id="toc-how-to-read-this-book" class="nav-link" data-scroll-target="#how-to-read-this-book"><span class="header-section-number">1.1</span> How to read this book</a></li>
+  <li><a href="#a-tiny-numerical-version" id="toc-a-tiny-numerical-version" class="nav-link" data-scroll-target="#a-tiny-numerical-version"><span class="header-section-number">1.1</span> A tiny numerical version</a></li>
+  <li><a href="#how-to-read-the-book" id="toc-how-to-read-the-book" class="nav-link" data-scroll-target="#how-to-read-the-book"><span class="header-section-number">1.2</span> How to read the book</a></li>
+  <li><a href="#evidence-boundary" id="toc-evidence-boundary" class="nav-link" data-scroll-target="#evidence-boundary"><span class="header-section-number">1.3</span> Evidence boundary</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -233,39 +264,70 @@ ul.task-list li input[type="checkbox"] {
              <p>Alper Kartkaya </p>
           </div>
   </div>
-
+    
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">September 1, 2026</p>
+      <p class="date">September 4, 2026</p>
     </div>
   </div>
-
-
+  
+    
   </div>
-
+  
 
 
 </header>
 
 
-<section id="a-living-textbook-for-predictive-communication" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> A living textbook for predictive communication</h1>
-<p>This book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.</p>
-<p>M1 documents a deterministic trajectory collector and a small supervised local GRU predictor. M1.5 adds a local developer workbench for running the pipeline, inspecting artifacts, and rebuilding this book. M2 establishes a measurable receiver blind spot with an ideal structured-state upper bound. M3 compares sender-local raw/structured messages with a frozen full representation and an equal-cost learned bottleneck. M4 adds an explicit innovation and a learned receiver-conditioned message with zero/shuffle ablations. M5 first charges the receiver context explicitly and then repeats that unchanged protocol across seeds 0–4; resource-aware gates and reinforcement learning remain later milestones.</p>
-<p>The compiled deliverables are kept at <code>docs/book/_book/index.html</code> and <code>docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf</code>. They are freshly regenerated whenever the book source changes.</p>
-<section id="how-to-read-this-book" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="how-to-read-this-book"><span class="header-section-number">1.1</span> How to read this book</h2>
-<p>This is a technical record, not a collection of unexplained model names. Read chapters 1–4 for the problem, simulator, local predictor, and the precise meaning of a JEPA-like comparison. Chapters 5–7 explain the communication baselines and the evaluation protocol. Chapter 8 maps those ideas to files and tensor shapes. Chapters 9–12 cover interpretation, current results, failures, and the related-work map. The glossary is a lookup table for terms used in the code and experiments.</p>
-<p>The labels below keep evidence separate from decisions:</p>
-<ul>
-<li><strong>Established concept</strong> means a definition or method described in the wider literature.</li>
-<li><strong>Project decision</strong> means a choice made to keep this repository small and inspectable.</li>
-<li><strong>Hypothesis</strong> means an expectation that still needs an experiment.</li>
-<li><strong>Result</strong> means a number produced by a recorded run; its seed, split, and artifact path must be stated.</li>
-<li><strong>Open question</strong> means deliberately unresolved work, not a hidden feature.</li>
-</ul>
-<p>When a chapter names a metric, it also names the target, validation split, focused subset, unit, and artifact that produced it. This is intentional: a number without its data provenance is not yet useful evidence.</p>
+<section id="two-aircraft-one-hidden-target" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Two aircraft, one hidden target</h1>
+<p>Imagine two small aircraft watching the same moving vehicle.</p>
+<pre class="text"><code>                         vehicle
+                           O  ---&gt;
+                          / \
+                         /   \
+              visible  /     \  blocked by a building
+                       /       [building]
+                aircraft A        aircraft B
+                    ^                  ^</code></pre>
+<p>Aircraft A can currently see the vehicle. Aircraft B cannot. Both aircraft must estimate where the vehicle will be one tenth of a second from now.</p>
+<p>This creates the entire problem studied in this repository:</p>
+<blockquote class="blockquote">
+<p>What should A send so that B makes a better prediction, and when is the improvement worth the communication cost?</p>
+</blockquote>
+<p>No specialist vocabulary is needed yet. We have only four facts:</p>
+<ol type="1">
+<li>the world changes over time;</li>
+<li>each aircraft sees only part of it;</li>
+<li>the aircraft must predict something concrete;</li>
+<li>a message may improve that prediction, but sending has a cost.</li>
+</ol>
+<section id="a-tiny-numerical-version" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="a-tiny-numerical-version"><span class="header-section-number">1.1</span> A tiny numerical version</h2>
+<p>Suppose the vehicle is at <span class="math inline">\(p_t = (-0.62, -0.39)\)</span> and moves with velocity <span class="math inline">\(v_t = (0.35, -0.20)\)</span>. With a time step of <span class="math inline">\(\Delta t = 0.1\)</span>,</p>
+<p><span class="math display">\[
+p_{t+1} = p_t + v_t\Delta t = (-0.585, -0.410).
+\]</span></p>
+<p>If B has no recent sighting, its estimate may be poor. If A sends current position and velocity, B can compute the next position. Later chapters ask whether four explicit numbers are the best message, whether a learned message can do better at equal cost, and what “better” means in a fair experiment.</p>
+</section>
+<section id="how-to-read-the-book" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="how-to-read-the-book"><span class="header-section-number">1.2</span> How to read the book</h2>
+<p>The chapters follow conceptual prerequisites rather than repository history:</p>
+<pre class="text"><code>physical scene
+    -&gt; local observations
+    -&gt; prediction over time
+    -&gt; memory and a world model
+    -&gt; a communication need
+    -&gt; message content and cost
+    -&gt; fair experiments
+    -&gt; interpretation
+    -&gt; representation prediction and JEPA</code></pre>
+<p>When a concept appears, the text gives its problem, intuition, minimal formalism, a small example, and the exact repository code that realizes it. Historical development notes belong in <code>docs/research/lab-notebook/</code> and design decisions belong in <code>docs/adr/</code>; they are not the organizing principle here.</p>
+</section>
+<section id="evidence-boundary" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="evidence-boundary"><span class="header-section-number">1.3</span> Evidence boundary</h2>
+<p>The repository uses a deterministic two-agent software fixture with vector observations. It does not contain physical aircraft, cameras, a radio channel, hardware-in-the-loop tests, or autonomous control learned through reinforcement learning.</p>
 
 
 </section>
@@ -283,7 +345,7 @@ ul.task-list li input[type="checkbox"] {
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {
+        if (clz.startsWith('code-annotation-')) {                     
           return true;
         }
       }
@@ -303,11 +365,11 @@ ul.task-list li input[type="checkbox"] {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button,
-          { trigger: "manual",
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();
+        tooltip.show();    
       }
       setTimeout(function() {
         if (tooltip) {
@@ -384,7 +446,7 @@ ul.task-list li input[type="checkbox"] {
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config);
+      window.tippy(el, config); 
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -459,7 +521,7 @@ ul.task-list li input[type="checkbox"] {
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined;
+        let hash = undefined; 
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -487,7 +549,7 @@ ul.task-list li input[type="checkbox"] {
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              }
+              } 
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -511,7 +573,7 @@ ul.task-list li input[type="checkbox"] {
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            }
+            } 
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -551,7 +613,7 @@ ul.task-list li input[type="checkbox"] {
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it
+              // cook up a div (if necessary) and position it 
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
@@ -676,8 +738,8 @@ ul.task-list li input[type="checkbox"] {
   <div class="nav-page nav-page-previous">
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./01-project-question.html" class="pagination-link" aria-label="The project question">
-        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">The project question</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./01-project-question.html" class="pagination-link" aria-label="From the scene to a precise question">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

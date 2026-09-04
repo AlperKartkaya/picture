@@ -5,6 +5,7 @@ import numpy as np
 
 from predictive_comm.ui.services import (
     WorkbenchPaths,
+    build_tracking_step_trace,
     generate_trajectories,
     load_m2_metrics,
     load_m3_metrics,
@@ -20,6 +21,27 @@ from predictive_comm.ui.services import (
     run_simulator_smoke,
     train_m1,
 )
+
+
+def test_tracking_trace_exposes_one_complementary_transition() -> None:
+    paths = WorkbenchPaths(Path(__file__).parents[1])
+    with np.load(paths.m4_trajectory_path) as trajectories:
+        trace = build_tracking_step_trace(
+            observations=trajectories["observations"],
+            ground_truth_state=trajectories["ground_truth_state"],
+            visibility=trajectories["visibility"],
+            dt=0.1,
+        )
+
+    assert trace.sender_visible is True
+    assert trace.receiver_visible is False
+    assert trace.sender_observation.shape == (7,)
+    assert trace.receiver_observation.shape == (7,)
+    assert trace.structured_message.shape == (4,)
+    assert trace.no_communication_prediction.shape == (2,)
+    assert trace.with_communication_prediction.shape == (2,)
+    assert trace.with_communication_mae == 0.0
+    assert trace.no_communication_mae > trace.with_communication_mae
 
 
 def test_workbench_services_persist_reproducible_artifacts(tmp_path) -> None:

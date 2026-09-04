@@ -1,93 +1,90 @@
-# World models
+# Prediction needs memory
 
-## Problem
+Aircraft B cannot see the vehicle now, but it may have seen it a moment ago. A
+single-frame predictor throws that information away. This creates the need for
+an internal state that summarizes useful history.
 
-A single observation is not necessarily a sufficient description of the world. An agent may have seen a target one step ago, may be moving toward it, or may be uncertain because it is outside the sensor range. A **world model** is useful here only if it turns observation/action history into a state that predicts something about the future.
+## From history to a predictive state
 
-## M1 intuition
+Let $o_t$ be the current local observation and $a_{t-1}$ the previous
+action. A recurrent update has the form
 
-M1 uses a small recurrent predictor as a deliberately inspectable learning instrument:
+$$
+z_t = F(z_{t-1}, o_t, a_{t-1}),
+\qquad
+\hat y_{t+1} = P(z_t).
+$$
+
+The important idea is that the prediction depends on a compressed history, not
+only the current frame.
+
+## A tiny memory example
+
+Suppose B last saw the target at `(0.20, 0.10)` moving right at `0.30` units per
+second. The target is hidden for two steps of `0.1` seconds.
 
 ```text
-obs_t --encoder--+
-                 +--> GRU h_t --> obs_hat_t+1
-act_t -----------+
+last seen x:      0.20
+elapsed time:     0.20
+velocity x:       0.30
+predicted x now:  0.20 + 0.30 * 0.20 = 0.26
 ```
 
-The GRU hidden state is the model's predictive state for one agent. The same parameters are reused for both agents, but their hidden states are separate. There is no communication path in M1, so this experiment cannot silently prove that communication helps.
+This hand calculation already maintains predictive state. A learned recurrent
+model tries to discover a useful state from data instead of receiving position,
+velocity, and elapsed time as named variables.
 
-## Formal objective
+## When “world model” is an earned term
 
-For each agent, the model receives the local sequence $o_{1:T}$ and actions
-$a_{1:T}$. The recurrent update is:
+A **world model** is an internal predictive representation of how relevant
+parts of the environment change over time. An encoder output is not a world
+model merely because it is called a latent. It must participate in a defined
+predictive update and predict something measurable.
 
-$$
-e_t = \operatorname{ReLU}(W_e o_t + b_e),\qquad
-h_t = \operatorname{GRU}([e_t, a_t], h_{t-1}),
-$$
-
-and the one-step prediction is:
-
-$$
-\hat{o}_{t+1} = W_p h_t + b_p.
-$$
-
-Training minimizes mean-squared error over the teacher-forced sequence:
-
-$$
-\mathcal{L}_{\mathrm{M1}} = \frac{1}{BTAO}
-\sum_{b,t,a,k}(\hat{o}_{b,t,a,k} - o_{b,t+1,a,k})^2.
-$$
-
-The target is the next observation, not the hidden ground-truth state. Ground truth remains a diagnostic so that later experiments can measure task-relevant prediction separately.
-
-## Repository mapping and tensor flow
-
-`src/predictive_comm/data.py` collects fixed-length trajectories. A batch has:
+The repository uses a deliberately small model:
 
 ```text
-observations          [episodes, time, agents, 7] float32
-actions               [episodes, time, agents, 2] float32
-next_observations     [episodes, time, agents, 7] float32
-ground_truth_state    [episodes, time, 8]         float32 (diagnostic)
-visibility             [episodes, time, agents]    bool    (diagnostic)
+local observation [7]
+        |
+        v
+MLP encoder [32]
+        |
+        + previous action [2]
+        v
+GRU hidden state [64]
+        |
+        v
+next local observation prediction [7]
 ```
 
-`LocalPredictiveGRU` in `src/predictive_comm/world_models/gru.py` encodes the first three arrays as:
+The Gated Recurrent Unit (GRU) learns gates that decide which parts of the
+previous hidden state to retain or replace. PyTorch implements the cell and
+automatic differentiation; the project chooses the inputs, dimensions, target,
+and loss.
 
-```text
-obs                  [B, T, A, 7]
-encoded              [B, T, A, 32]
-encoded + action     [B, T, A, 34]
-per-agent GRU input   [B*A, T, 34]
-latent h              [B, T, A, 64]
-prediction            [B, T, A, 7]
-```
+## Training and rollout
 
-The implementation flattens only the batch and agent axes for the GRU. That makes the independence assumption explicit: no agent can see another agent's observation until a communication module is added. The model has **19,911 trainable parameters** with the default configuration (7→32 encoder, 34→64 GRU, 64→7 head); there are no frozen parameters or pretrained checkpoints.
+The teacher-forced mean-squared objective is
 
-`prediction_loss` is ordinary PyTorch MSE. `train_world_model` uses the first 75% of episodes for optimization and the remaining episodes for validation, without shuffling across time. `predict_rollout` carries the GRU hidden state forward while feeding each predicted observation back as the next input, which exposes compounding error that teacher-forced loss can hide.
+$$
+\mathcal{L} = \frac{1}{BTAO}\sum(\hat o_{t+1}-o_{t+1})^2.
+$$
 
-## What the framework hides
+During teacher forcing, the model receives the recorded observation at every
+step. During an autoregressive rollout, it consumes its own previous prediction.
+Small errors can therefore accumulate.
 
-PyTorch supplies tensor operations, automatic differentiation, the GRU gate equations, and the Adam optimizer. Project-owned code chooses the feature layout, parameter sizes, target, episode split, and rollout protocol. If PyTorch did not provide `nn.GRU`, we would need to implement update/reset gates, recurrent matrix multiplications, hidden-state initialization, and their backward pass; none of those are the research question here.
+- The encoder, GRU, and prediction head are learned.
+- No pretrained model is downloaded.
+- Both agents share parameters but maintain separate hidden states.
+- No agent's tensor crosses into the other agent's stream here.
 
-## Failure modes and limits
+Code mapping:
 
-- Next-observation MSE is not a complete world-model evaluation: low loss can coexist with poor long-horizon tracking.
-- Teacher forcing trains on true observations, while deployment-style rollout consumes predictions; the two distributions differ.
-- The contract fixture has simple deterministic point dynamics and no sensor noise, occlusion geometry, delay, or packet loss.
-- The predictor only models local observations. It has no receiver context, message budget, or communication decision.
+- Model: `src/predictive_comm/world_models/gru.py`
+- Training loop: `src/predictive_comm/training.py`
+- Training script: `scripts/train_world_model.py`
+- Tests: `tests/test_world_model.py`
 
-These limitations are intentional. M1 establishes that trajectories and predictive state are real, measurable software objects before M2 asks whether one agent should transmit anything to another.
-
-## Experiment
-
-Run:
-
-```bash
-uv run python scripts/generate_data.py --config configs/tracking.yaml
-uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml
-```
-
-The second command writes ignored artifacts under `experiments/artifacts/`, prints train/validation loss, and produces `gru_rollout.png` comparing actual and autoregressive agent position. The run is CPU-friendly and deterministic under the configured seed.
+The GRU is a learning instrument, not a claim that neural tracking is superior
+to a Kalman filter or explicit constant-velocity estimator.

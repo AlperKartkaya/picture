@@ -1,305 +1,128 @@
-# Implementation: simulator, data, predictor, and message evaluation
+# Follow one transition through the code
 
-This chapter maps the descriptive concepts to the current files. M0 defines the
-environment and tensor contracts, M1 trains a local predictor, M2 demonstrates
-that a receiver can be blind, M3 compares causal message baselines, and M4
-adds an explicit innovation plus a learned receiver-conditioned message. The
-workbench calls these same project-owned services; it does not contain another
-implementation.
+This chapter maps the physical story to files and tensors. Read it after the
+scenario, observation, prediction, and communication chapters; otherwise the
+module names are just labels.
 
-M0 has two deliberately separate simulator surfaces:
+## 1. Create the world
 
-1. `CooperativeTrackingEnv` in `src/predictive_comm/envs/tracking.py` is a deterministic contract fixture. It makes the data contract easy to inspect and test; it is **not** a realistic physics simulator.
-2. `make_mpe2_reference_env` in `src/predictive_comm/envs/mpe2_adapter.py` is a thin boundary around MPE2's maintained `simple_reference_v3` environment. MPE2 owns its dynamics, spaces, and episode semantics.
-
-## Tensor/data shapes
-
-At reset, observations are a dictionary with one entry per live agent:
+`CooperativeTrackingEnv` in `src/predictive_comm/envs/tracking.py` stores agent
+positions, target position, target velocity, sensor range, and time step.
 
 ```text
-observations: dict[str, np.ndarray]
-observations[agent]: [7] float32
+reset(seed)
+    -> observations: dict[agent_name, float32[7]]
+    -> infos: diagnostic state and visibility
 ```
 
-The seven values are:
+The environment implements PettingZoo's `ParallelEnv`. PettingZoo standardizes
+reset/step semantics and agent dictionaries; project code defines the actual
+tracking state and observation meaning.
+
+## 2. Choose actions without learning control
+
+`scripted_pursuit_actions` reads only each agent's local observation.
 
 ```text
-[agent_x, agent_y, velocity_x, velocity_y,
- relative_target_x, relative_target_y, target_visible]
+visible target -> move toward relative target coordinates
+hidden target  -> deterministic sweeping motion
 ```
 
-The relative target vector is zero when the target is outside that agent's sensor range. This is the deliberate partial-observability boundary.
+This separation matters: prediction and communication can be studied without
+also debugging a reinforcement-learning policy.
 
-Actions are passed simultaneously:
+## 3. Record supervised transitions
+
+`collect_tracking_trajectories` stores the transition
 
 ```text
-actions: dict[str, np.ndarray]
-actions[agent]: [2] float32 in [-1, 1]
+observation[t] + action[t] -> next_observation[t+1]
 ```
 
-The environment's private target/agent state is eight `float32` values in diagnostic info only:
+inside `TrajectoryBatch`:
 
 ```text
-[target_x, target_y, target_velocity_x, target_velocity_y,
- agent_0_x, agent_0_y, agent_1_x, agent_1_y]
+observations:          [B, T, A, 7]
+actions:               [B, T, A, 2]
+next_observations:     [B, T, A, 7]
+ground_truth_state:    [B, T, 8]
+visibility:            [B, T, A]
 ```
 
-The hidden state is useful for trajectory collection and evaluation; exposing it in `info` does not make it part of the local observation.
+`B` is episodes, `T` time, and `A` agents. Ground truth and visibility are
+diagnostics; they are not silently appended to the model input.
 
-## Fixture timestep and scope
+## 4. Update predictive memory
 
-For the contract fixture, one `step` advances one tick of `dt=0.1`: each action updates an agent's point position and a constant-velocity target advances. Episodes truncate after `max_cycles`; `reset(seed=...)` restores fixed agent positions and deterministically samples the target position. The fixture simulates only 2-D point motion and a range-based visibility flag. It does not simulate collisions, occlusion geometry, sensor noise, vehicle dynamics, packet loss, latency, airtime, or rendering.
-
-## External MPE2 smoke contract
-
-With locked MPE2 `1.1.0`, `simple_reference_v3` exposes two agents, `float32` observations of shape `[21]`, and discrete action spaces with 50 actions. These dimensions belong to MPE2 and are checked through the adapter without copying its dynamics into this repository. The adapter test verifies that reset/step outputs satisfy the advertised spaces and the PettingZoo parallel lifecycle.
-
-## What PettingZoo hides
-
-PettingZoo provides the multi-agent lifecycle, action/observation-space conventions, and API validation. It does not provide this task's dynamics, sensor visibility rule, reward, or ground-truth data contract. Those are project-owned and therefore testable here.
-
-## M1 trajectory collector
-
-`collect_tracking_trajectories` in `src/predictive_comm/data.py` runs a deterministic scripted pursuit policy. The policy uses only each agent's seven-value local observation: it pursues the relative target vector when visible and otherwise executes a phase-shifted sweep. It does not read `ground_truth_state`, the other agent's observation, or any message. Each environment tick records the current observation, action, next observation, diagnostic ground truth, and visibility flag. `TrajectoryBatch.save` uses a compressed named-array `.npz`; it is an artifact format, not a framework-specific replay buffer.
-
-This gives M1 a reproducible supervised dataset without introducing reinforcement learning. The default configuration collects 16 episodes × 32 transitions × 2 agents. Generated data and checkpoints are ignored by Git; the configuration and code are the reproducible source of truth.
-
-## M1 predictor boundary
-
-`LocalPredictiveGRU` owns the project-specific predictive model. PyTorch owns the `Linear`, `GRU`, MSE, Adam, and autograd implementations. The model consumes `[B,T,A,7]` observations and `[B,T,A,2]` actions and returns `[B,T,A,7]` predictions plus `[B,T,A,64]` latent states. `train_world_model` splits by episode, so validation transitions never come from an episode used for optimization. The rollout path is separate from the training path and feeds predictions back into the model.
-
-The model's 19,911 parameters are all trainable. Nothing is pretrained or frozen. This is intentionally a local predictor: no tensor in M1 crosses from agent A's recurrent stream into agent B's stream. The future communication component will have to demonstrate a measurable receiver improvement against no-communication and structured-state baselines.
-
-The choice to predict before adding reinforcement learning is recorded in
-[`docs/adr/0002-predict-before-rl.md`](../adr/0002-predict-before-rl.md). It keeps
-control learning and communication learning from becoming confounded at this
-milestone.
-
-## M1.5 developer workbench
-
-`src/predictive_comm/ui/app.py` defines a local Streamlit workbench with five
-surfaces: status/results (including the fixed simulator smoke test), trajectory
-simulation, data and model controls, pipeline visualization, and documentation output. It launches through
-`uv run predictive-comm-ui` and is intended to remove command memorization from
-ordinary local development.
-
-The UI does not own the scientific implementation. Reusable operations live in
-`src/predictive_comm/ui/services.py`, which calls `collect_tracking_trajectories`,
-`train_world_model`, `LocalPredictiveGRU`, and the project visualization
-functions. Streamlit owns widget rendering, browser transport, reruns, and
-session interaction. All model parameters remain trainable exactly as in the
-CLI path; the UI freezes or alters nothing.
-
-The latest workbench training action writes named trajectory, checkpoint,
-rollout, and JSON-metrics artifacts under `experiments/artifacts/`. The JSON
-records seed, configuration, parameter count, dependency/platform context,
-loss histories, validation split, and held-out rollout error. Generated
-experiment artifacts remain ignored by Git; code, configs, tests, notebook
-entries, and the compiled book are the reproducible repository record.
-
-The **Docs** surface invokes the pinned Quarto renderer, captures stdout/stderr,
-and exposes the canonical HTML/PDF paths. Unlike experiment artifacts, the
-`docs/book/_book/` output is deliberately visible in version control so the
-author can inspect compiled documentation without reconstructing the toolchain.
-This decision is recorded in
-[`docs/adr/0003-local-developer-workbench.md`](../adr/0003-local-developer-workbench.md).
-
-## M2 structured communication evaluator
-
-`evaluate_structured_communication` in
-`src/predictive_comm/evaluation/communication.py` is deliberately independent
-of PyTorch. It consumes the trajectory contract:
+`LocalPredictiveGRU.forward` reshapes the agent axis so the same network processes
+each agent independently:
 
 ```text
-observations:       [episodes, time, agents, 7]
-ground_truth_state: [episodes, time, 8]       # diagnostics only
-visibility:         [episodes, time, agents]
+observations [B,T,A,7]
+actions      [B,T,A,2]
+    -> encode observations
+    -> concatenate actions
+    -> recurrent update
+latent       [B,T,A,64]
+prediction   [B,T,A,7]
 ```
 
-For each transition it computes the next target position from the recorded
-position and constant velocity. B0 maintains a causal `last_known` position
-from the receiver's own seven-value observation. B2 uses the four diagnostic
-state values `[target_x, target_y, target_velocity_x, target_velocity_y]` as an
-ideal structured message. `CommunicationBaselineResult` records error, message
-count, bytes per message, total bytes, and the complementary visibility subset.
+The training loop performs a deterministic episode split. The first portion is
+used for gradient updates; the held-out portion is used for validation and an
+autoregressive rollout.
 
-The workbench service `run_m2_structured_comparison` writes a separate
-`tracking_m2_trajectories.npz`, `m2_metrics.json`, and
-`m2_communication_tradeoff.png`, so running M2 cannot silently overwrite the
-M1 training artifact. The CLI script and UI both call the same evaluator and
-visualization function. No model parameters are learned in M2; its purpose is
-to establish the phenomenon that a future communicator must explain.
+## 5. Construct a transparent communication comparison
 
-## M3 baseline implementation boundary
+`evaluate_structured_communication` computes the next target position and a
+boolean mask:
 
-`evaluate_m3_baselines` in `src/predictive_comm/evaluation/m3_baselines.py`
-reuses the trajectory contract and adds only the components needed to compare
-message representations. It deliberately does **not** add a new simulator,
-reinforcement-learning loop, packet channel, or large pretrained encoder.
+```python
+sender_only = sender_visible & ~receiver_visible
+```
 
-The data flow is:
+It evaluates no communication and the ideal structured message on both all
+steps and this focused subset. Because the structured message uses diagnostic
+state, the code and prose label it as an upper bound.
+
+## 6. Train a message while freezing local prediction
+
+The causal baseline evaluator first trains the local GRU. The
+receiver-conditioned evaluator then restores that state, calls
+`requires_grad_(False)` on its parameters, and trains only:
 
 ```text
-TrajectoryBatch [E,T,A,F]
-    ├─ sender/receiver visibility masks
-    ├─ B0/B1/B2 causal NumPy estimators
-    └─ frozen LocalPredictiveGRU
-           ├─ sender latent z_i [E,T,L]
-           └─ receiver context [E,T,9]
-                  ↓
-        B3 fusion head (message L)
-        B4 projection (L → 7) + fusion head (message 7)
-                  ↓
-        next target position [E,T,2]
+message_projection parameters
+prediction_head parameters
 ```
 
-`LocalPredictiveGRU.forward` still receives observations `[B,T,A,7]` and
-actions `[B,T,A,2]`, returning latent states `[B,T,A,L]`. M3 selects only the
-sender stream, so no sender-to-receiver information is accidentally introduced
-inside the world model. The receiver context is `[agent_x, agent_y, velocity_x,
-velocity_y, relative_target_x, relative_target_y, target_visible,
-last_target_x, last_target_y]`, a nine-value tensor built causally from the
-receiver observation. Each fusion head concatenates that context with its
-message and maps it to a two-value next-position estimate.
+This prevents an improved local world model from being mistaken for an improved
+communication representation.
 
-The training boundary is explicit:
+## 7. Write evidence as artifacts
 
-1. train the local GRU with the existing M1 teacher-forced next-observation MSE;
-2. set every world-model parameter to `requires_grad=False` and switch it to
-   evaluation mode;
-3. train B3's receiver head, or B4's projection plus receiver head, with the
-   same supervised next-target-position label;
-4. evaluate all baselines on the held-out episode split.
-
-PyTorch owns `Linear`, `GRU`, MSE, Adam, and autograd. Project-owned code owns
-the sender-local track estimator, message dimensions, payload byte accounting,
-the complementary visibility mask, and the fusion boundary. The checkpoint
-contains the frozen world-model state and both fusion states so a result can be
-inspected without retraining. The metrics JSON records model dimensions,
-training losses, parameter counts, seed, split, and payload calculations.
-
-The fixed bottleneck is intentionally a single linear projection. It is not
-called a JEPA, vector-quantizer, entropy coder, or receiver-conditioned policy:
-those names would imply objectives or channel behavior that M3 does not yet
-implement.
-
-## M4 receiver-conditioned implementation boundary
-
-`evaluate_m4_learned_communication` in
-`src/predictive_comm/evaluation/m4_learned.py` reuses the complete M3 evaluator
-before adding B5 and B6. This keeps the baseline comparison additive: a change
-to the learned message cannot silently change the no-communication, raw,
-structured, full-latent, or fixed-bottleneck rows.
-
-The B6 tensor path is:
+Scripts under `scripts/` resolve YAML configuration, run the project functions,
+and write named artifacts under `experiments/artifacts/`:
 
 ```text
-TrajectoryBatch
-  observations [E,T,A,7], actions [E,T,A,2]
-       ↓ frozen LocalPredictiveGRU
-sender latent z_i [E,T,64]
-receiver context [E,T,9]
-       ↓ ReceiverConditionedMessageModel
-message m_i→j [E,T,7]
-       ↓ receiver prediction head
-next target position [E,T,2]
+trajectory .npz   arrays used by the experiment
+checkpoint .pt    learned parameter state
+metrics .json     config, seed, split, errors, costs, caveats
+figure .png       human-readable summary
 ```
 
-`ReceiverConditionedMessageModel` owns two small project-specific MLPs. Its
-message projection maps `[64 + 9]` to `[64]` to `[7]`; its prediction head maps
-`[9 + 7]` to `[64]` to `[2]`. PyTorch owns the linear layers, ReLU, Adam, and
-autograd. The training labels are diagnostic next target positions, but labels
-never enter the transmitted message. `requires_grad=False` is applied to every
-GRU parameter before the communicator is trained.
+The Streamlit workbench uses the same files and services. Its first view extracts
+one exact transition with `build_tracking_step_trace`; it does not invent a
+separate demonstration dataset.
 
-B5 does not use PyTorch: the causal sender track and receiver last-known target
-are NumPy arrays, and the message is their two-value difference. This makes the
-explicit residual easy to inspect and gives B6 an interpretable lower-cost
-reference. Both B5 and B6 currently receive simulator-side receiver context at
-zero measured upstream cost. This is an intentional side-information assumption,
-not a claim that a real sender knows the receiver's belief for free.
+## 8. Verify boundaries
 
-The evaluator also runs two diagnostic interventions. A zero-message call
-passes an all-zero tensor through the trained receiver head. A shuffled-message
-call applies a seeded permutation over validation messages while leaving
-receiver contexts fixed. Their errors are stored under `message_analysis` rather
-than mixed into the communication trade-off baseline rows. The checkpoint stores
-the frozen M3 world-model state and B6 state dict, so the exact message path can
-be inspected without retraining.
+- `tests/test_tracking_env.py`: environment contract and determinism
+- `tests/test_data.py`: trajectory shapes and serialization
+- `tests/test_world_model.py`: model shapes and training smoke behavior
+- `tests/test_communication.py`: masks, cost accounting, and baselines
+- `tests/test_ui_services.py`: artifact persistence and teaching trace
+- `tests/test_ui.py`: reader-facing workbench structure
 
-## M5 cost-audit implementation boundary
-
-`audit_receiver_context_cost` in
-`src/predictive_comm/evaluation/m5_cost.py` is a pure accounting function. Its
-input is the already-written M4 metrics dictionary; its output is an immutable
-`M5CostAudit`. It never imports the simulator, world model, optimizer, or B6
-checkpoint, so it cannot silently retrain or create a second prediction path.
-
-For each inherited M4 row it copies:
-
-- measured payload bytes per evaluated step;
-- message count, evaluated-step count, and total payload bytes;
-- all-step and sender-visible/receiver-blind mean absolute error.
-
-It then assigns zero context dimensions to B0–B4, two dimensions to B5, and
-nine dimensions to B6. The context calculation is:
-
-```text
-context bytes per refresh = context dimensions × float bytes
-context bytes per step    = context bytes per refresh × refresh frequency
-effective bytes per step  = measured payload + context bytes per step
-```
-
-The CLI `scripts/evaluate_m5_cost.py` reads
-`configs/communication/m5_cost_audit.yaml`, loads the named M4 JSON, calls the
-pure audit, and writes `experiments/artifacts/m5_cost_audit.json`. The workbench
-service `run_m5_cost_audit` calls the same audit function and writes the same
-artifact path. Streamlit owns only the frequency widget, action state, and
-result table.
-
-The tests separate concerns: `tests/test_m5_cost.py` checks default, zero, and
-invalid frequencies plus JSON serialization; `tests/test_ui_services.py` checks
-artifact persistence; `tests/test_ui.py` checks that the action and evidence
-section remain discoverable. The implementation deliberately has no learned
-gate, quantizer, packet class, or network simulator.
-
-## M5 repeated-seed implementation boundary
-
-`evaluate_m5_seed_replication` in
-`src/predictive_comm/evaluation/m5_replication.py` is a thin repetition layer
-around the existing M4 evaluator and the pure M5 accounting function. For each
-requested seed it calls the same trajectory collector and
-`evaluate_m4_learned_communication` with the values resolved from the unchanged
-M4 YAML configuration. It then applies `audit_receiver_context_cost` to that
-seed's metrics and passes the resulting rows to
-`summarize_m5_seed_replication`.
-
-The important boundary is what this layer does **not** own:
-
-- it does not define a second world model or message architecture;
-- it does not change the M4 train/validation split, visibility mask, target, or
-  loss weights;
-- it does not train across seeds or average predictions before measuring error;
-- it does not make a claim about statistical significance;
-- it does not create per-seed checkpoints or hide failed seeds.
-
-The aggregate `M5SeedReplication` object preserves raw per-seed baseline rows,
-paired B4/B6 focused errors, normal/zero/shuffled B6 ablations, and descriptive
-summary statistics. Its JSON representation is therefore inspectable without
-rerunning the evaluator. The plotting function
-`m5_seed_replication_figure` creates two deliberately small panels: paired B4
-and B6 focused MAE by seed, and baseline mean focused MAE with sample-standard-
-deviation bars against M5 effective bytes per step. The figure is a reporting
-aid, not an additional metric.
-
-The CLI `scripts/evaluate_m5_seed_replication.py` and the workbench service
-`run_m5_seed_replication` call this same evaluator. The UI owns only bounded
-seed/refresh controls, captured status, and artifact links. The source config,
-resolved seeds, git commit, platform, and PyTorch version are written with the
-aggregate JSON so the run can be located and interpreted later.
-
-The focused subset is still the sender-visible/receiver-blind transition mask;
-the all-step score remains in the raw rows. Thus the replication adds a
-stability axis while preserving the original evidence boundary. It is a
-software experiment on the vector fixture, not a packet trace, radio test,
-physical acceptance result, or new communication protocol.
+Frameworks own tensor operations, optimization, plotting, and browser widgets.
+Project code owns the scientific target, information boundary, message
+definitions, and evidence claims.

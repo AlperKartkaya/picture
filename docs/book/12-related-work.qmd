@@ -1,27 +1,43 @@
-# Related work
+# How to read related work
 
-The maintained starting list is in
-[`docs/research/related_work.md`](../research/related_work.md). It is a research
-map, not an exhaustive survey or a novelty claim.
+Related papers are most useful after the local problem has concrete variables.
+Instead of grouping work by fashionable labels, ask the same questions of every
+paper:
 
-## How to use the map
+1. What must each agent predict or accomplish?
+2. What does each agent observe?
+3. What information is transmitted?
+4. Is the message sender-only or receiver-conditioned?
+5. What communication resource is constrained?
+6. Which baselines use the same information and cost?
+7. Is the world representation predictive, reconstructive, or task-specific?
+8. Are code and checkpoints available, and under what license?
 
-For each nearby paper or repository, record the problem, communicated
-representation, world-model objective, receiver conditioning, channel
-constraint, environment, baselines, code/license, and the difference from the
-current experiment. These fields prevent a familiar term such as “latent” or
-“world model” from hiding a different task.
+## A comparison template
 
-The current implementation deliberately reuses mature infrastructure where it
-is not the research question: PettingZoo owns the parallel-environment API,
-PyTorch owns tensor/autograd/GRU/Adam primitives, and Matplotlib renders the
-figures. Project-owned code defines the trajectory contract, prediction target,
-message baselines, cost accounting, and evidence protocol.
+| question | paper A | this repository |
+|---|---|---|
+| prediction target | ? | next target position `[2]` |
+| local observation | ? | vector `[7]` |
+| message | ? | structured, latent, innovation, conditioned |
+| focused condition | ? | sender sees, receiver blind |
+| measured cost | ? | payload and expected context bytes |
+| channel realism | ? | no packet/channel simulation |
 
-Use cautious language until a deliberate search supports something stronger:
-“we compare,” “we adapt,” and “we investigate” are appropriate. This repository
-does not currently claim to be first, novel, or state of the art.
+Filling this table prevents words such as “latent,” “world model,” or
+“communication-efficient” from making unlike tasks appear equivalent.
 
-**Open question.** The starting list must grow as the experimental question
-narrows. A new citation should be added with its exact relation to the current
-baseline, not pasted into a long unstructured bibliography.
+## Repository research map
+
+The maintained starting list is
+[`docs/research/related_work.md`](../research/related_work.md). It is a map, not
+an exhaustive survey or novelty claim.
+
+PettingZoo supplies the multi-agent environment interface, PyTorch supplies
+tensors, automatic differentiation, GRU, and Adam, and Matplotlib supplies
+figures. Project-owned code defines the observation contract, prediction target,
+message comparisons, cost assumptions, and evidence protocol.
+
+Use “we compare,” “we adapt,” and “we investigate” until a deliberate literature
+search supports anything stronger. This repository does not claim to be first,
+novel, or state of the art.

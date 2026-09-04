@@ -1,43 +1,71 @@
-# A living textbook for predictive communication
+# Two aircraft, one hidden target
 
-This book grows with the repository. It records established concepts, project decisions, hypotheses, results, and open questions separately so that implementation details do not silently become scientific claims.
+Imagine two small aircraft watching the same moving vehicle.
 
-M1 documents a deterministic trajectory collector and a small supervised local
-GRU predictor. M1.5 adds a local developer workbench for running the pipeline,
-inspecting artifacts, and rebuilding this book. M2 establishes a measurable
-receiver blind spot with an ideal structured-state upper bound. M3 compares
-sender-local raw/structured messages with a frozen full representation and an
-equal-cost learned bottleneck. M4 adds an explicit innovation and a learned
-receiver-conditioned message with zero/shuffle ablations. M5 first charges the
-receiver context explicitly and then repeats that unchanged protocol across
-seeds 0--4; resource-aware gates and reinforcement learning remain later
-milestones.
+```text
+                         vehicle
+                           O  --->
+                          / \
+                         /   \
+              visible  /     \  blocked by a building
+                       /       [building]
+                aircraft A        aircraft B
+                    ^                  ^
+```
 
-The compiled deliverables are kept at `docs/book/_book/index.html` and
-`docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf`.
-They are freshly regenerated whenever the book source changes.
+Aircraft A can currently see the vehicle. Aircraft B cannot. Both aircraft must
+estimate where the vehicle will be one tenth of a second from now.
 
-## How to read this book
+This creates the entire problem studied in this repository:
 
-This is a technical record, not a collection of unexplained model names. Read
-chapters 1--4 for the problem, simulator, local predictor, and the precise
-meaning of a JEPA-like comparison. Chapters 5--7 explain the communication
-baselines and the evaluation protocol. Chapter 8 maps those ideas to files and
-tensor shapes. Chapters 9--12 cover interpretation, current results, failures,
-and the related-work map. The glossary is a lookup table for terms used in the
-code and experiments.
+> What should A send so that B makes a better prediction, and when is the
+> improvement worth the communication cost?
 
-The labels below keep evidence separate from decisions:
+No specialist vocabulary is needed yet. We have only four facts:
 
-- **Established concept** means a definition or method described in the wider
-  literature.
-- **Project decision** means a choice made to keep this repository small and
-  inspectable.
-- **Hypothesis** means an expectation that still needs an experiment.
-- **Result** means a number produced by a recorded run; its seed, split, and
-  artifact path must be stated.
-- **Open question** means deliberately unresolved work, not a hidden feature.
+1. the world changes over time;
+2. each aircraft sees only part of it;
+3. the aircraft must predict something concrete;
+4. a message may improve that prediction, but sending has a cost.
 
-When a chapter names a metric, it also names the target, validation split,
-focused subset, unit, and artifact that produced it. This is intentional: a
-number without its data provenance is not yet useful evidence.
+## A tiny numerical version
+
+Suppose the vehicle is at $p_t = (-0.62, -0.39)$ and moves with velocity
+$v_t = (0.35, -0.20)$. With a time step of $\Delta t = 0.1$,
+
+$$
+p_{t+1} = p_t + v_t\Delta t = (-0.585, -0.410).
+$$
+
+If B has no recent sighting, its estimate may be poor. If A sends current
+position and velocity, B can compute the next position. Later chapters ask
+whether four explicit numbers are the best message, whether a learned message
+can do better at equal cost, and what “better” means in a fair experiment.
+
+## How to read the book
+
+The chapters follow conceptual prerequisites rather than repository history:
+
+```text
+physical scene
+    -> local observations
+    -> prediction over time
+    -> memory and a world model
+    -> a communication need
+    -> message content and cost
+    -> fair experiments
+    -> interpretation
+    -> representation prediction and JEPA
+```
+
+When a concept appears, the text gives its problem, intuition, minimal
+formalism, a small example, and the exact repository code that realizes it.
+Historical development notes belong in `docs/research/lab-notebook/` and design
+decisions belong in `docs/adr/`; they are not the organizing principle here.
+
+## Evidence boundary
+
+The repository uses a deterministic two-agent software fixture with vector
+observations. It does not contain physical aircraft, cameras, a radio channel,
+hardware-in-the-loop tests, or autonomous control learned through reinforcement
+learning.
