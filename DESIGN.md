@@ -77,7 +77,7 @@ The developer workbench remains a separate engineering surface and is not mixed 
 - `WorldReplay`: shared coordinate system, entities, FOVs, beliefs, predictions.
 - `CausalTrace`: live stages that expose the concrete datum at the current tick.
 - `PlaybackControls`: play, pause, step, restart, synchronized scrubber.
-- `MethodToggle`: no communication versus implemented message methods.
+- `MethodToggle`: selected method plus an independently selectable synchronized reference method.
 - `ContextInspector`: selection-driven agent/message/prediction detail.
 - `GuidedWalkthrough`: at most seven highlights anchored to live elements.
 
@@ -117,7 +117,8 @@ Use brief present-tense observations: “B cannot see the target” and “A sen
 
 - Static HTML/CSS/JavaScript consumes a versioned JSON replay exported by Python.
 - Heavy inference and training stay in the research pipeline.
-- The first scenario uses the current constant-velocity two-agent fixture; it is not labeled as acceleration.
+- Both scenarios use the current constant-velocity two-agent fixture; neither is labeled as acceleration.
+- “Receiver already sees” opens paused on a measured regression so the failure is inspectable before playback advances.
 - The existing Streamlit workbench remains available separately for developer operations.
 - No frontend framework or runtime dependency is required for the first vertical slice; the interaction surface is small enough for project-owned SVG and DOM code.
 - Tests validate replay schema, artifact provenance, DOM semantics, and launch behavior.

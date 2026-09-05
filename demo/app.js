@@ -1,4 +1,7 @@
-const DATA_URL = "data/hidden-motion.json";
+const SCENARIOS = {
+  "hidden-motion": "data/hidden-motion.json",
+  "receiver-already-sees": "data/receiver-already-sees.json",
+};
 const NS = "http://www.w3.org/2000/svg";
 
 const state = {
@@ -7,6 +10,7 @@ const state = {
   playing: true,
   compare: true,
   method: "conditioned",
+  reference: "none",
   selected: "message",
   phase: 0,
   guideStep: -1,
@@ -14,21 +18,34 @@ const state = {
 };
 
 const els = Object.fromEntries([
-  "method", "compare", "guide", "world-grid", "status-strip", "timeline", "time",
+  "scenario", "method", "reference", "compare", "guide", "world-grid", "status-strip", "timeline", "time",
   "tick-state", "play", "restart", "previous", "next", "inspector", "inspector-title",
   "inspector-content", "advanced-content", "close-inspector", "loading", "error",
-  "guide-callout", "guide-count", "guide-title", "guide-copy", "guide-next",
+  "guide-callout", "guide-count", "guide-title", "guide-copy", "guide-next", "outcome-track",
 ].map((id) => [id, document.getElementById(id)]));
 
-const guideSteps = [
-  ["world", "The recorded world", "The solid target and both agents come from one saved simulator episode."],
-  ["sensors", "Different views", "The dashed circles are sensors. A sees the target; B does not."],
-  ["belief", "What B remembers", "The hollow marker is B's last-known target position, not ground truth."],
-  ["before", "What B predicts alone", "The amber cross is B's next-position prediction without a message."],
-  ["sender", "What A knows", "A has a current target observation that B lacks."],
-  ["message", "A sends", "The moving packet carries the selected representation. Click it to inspect the actual payload."],
-  ["after", "Did it help?", "The green ring is B's prediction after fusion. Both sides replay the identical world."],
-];
+function guideSteps() {
+  if (state.replay.metadata.scenario === "Receiver already sees") {
+    return [
+      ["world", "The same recorded world", "This is a saved simulator episode, not a fabricated success case."],
+      ["sensors", "B gains direct sight", "The receiver sees the target while A's sensor does not."],
+      ["belief", "B can update directly", "B's hollow belief marker now follows its own target observation."],
+      ["before", "B already predicts", "The amber cross is B's next-position prediction without any message."],
+      ["sender", "A is missing the target", "A has no current target observation to contribute at this moment."],
+      ["message", "The protocol still sends", "The current method transmits every step; it has no learned send-or-skip gate."],
+      ["after", "Communication can hurt", "At this tick the message moves B's prediction farther away. Both lanes use the identical world."],
+    ];
+  }
+  return [
+    ["world", "The recorded world", "The solid target and both agents come from one saved simulator episode."],
+    ["sensors", "Different views", "The dashed circles are sensors. A sees the target; B does not."],
+    ["belief", "What B remembers", "The hollow marker is B's last-known target position, not ground truth."],
+    ["before", "What B predicts alone", "The amber cross is B's next-position prediction without a message."],
+    ["sender", "What A knows", "A has a current target observation that B lacks."],
+    ["message", "A sends", "The moving packet carries the selected representation. Click it to inspect the actual payload."],
+    ["after", "Did it help?", "The green ring is B's prediction after fusion. Both sides replay the identical world."],
+  ];
+}
 
 function svg(tag, attributes = {}, text = null) {
   const node = document.createElementNS(NS, tag);
@@ -53,8 +70,8 @@ function currentFrame() {
   return state.replay.frames[state.tick];
 }
 
-function selectedMethodFrame() {
-  return currentFrame().methods[state.method];
+function methodFrame(id = state.method) {
+  return currentFrame().methods[id];
 }
 
 function point(position, width, height) {
@@ -151,7 +168,7 @@ function addPrediction(canvas, origin, prediction, truth, width, height, kind, t
 }
 
 function addMessage(canvas, from, to, methodFrame, width, height) {
-  if (!methodFrame.message.sent || !currentFrame().information_gap) return;
+  if (!methodFrame.message.sent) return;
   const group = svg("g", { class: "message-hit", tabindex: "0", role: "button", "aria-label": "Inspect message from Agent A to Agent B" });
   group.addEventListener("click", () => select("message"));
   const start = { x: from.x + 13, y: from.y };
@@ -169,19 +186,19 @@ function addMessage(canvas, from, to, methodFrame, width, height) {
   canvas.append(group);
 }
 
-function renderPanel(mode) {
+function renderPanel(methodId, side) {
   const frame = currentFrame();
-  const method = selectedMethodFrame();
+  const method = methodFrame(methodId);
   const panel = document.createElement("section");
   panel.className = "world-panel";
   panel.dataset.guide = "world";
   const title = document.createElement("div");
   title.className = "panel-heading";
-  title.textContent = mode === "none" ? "WITHOUT COMMUNICATION" : methodDefinition().label;
+  title.textContent = methodId === "none" ? "WITHOUT COMMUNICATION" : methodDefinition(methodId).label;
   panel.append(title);
   const key = document.createElement("div");
   key.className = "world-key";
-  key.innerHTML = mode === "none"
+  key.innerHTML = methodId === "none"
     ? "<span>● truth</span><span>◌ B belief</span><span>× B alone</span>"
     : "<span>● truth</span><span>◌ B belief</span><span>○ after message</span>";
   panel.append(key);
@@ -197,10 +214,10 @@ function renderPanel(mode) {
   const receiverAt = addAgent(canvas, "receiver", frame, width, height);
   const target = addTarget(canvas, frame, width, height);
   const belief = addBelief(canvas, frame, width, height);
-  if (mode === "none") {
+  if (methodId === "none") {
     addPrediction(canvas, belief, method.receiver_prediction_before, frame.ground_truth.target_next, width, height, "before", "B ALONE");
   } else {
-    if (!state.compare) addPrediction(canvas, belief, method.receiver_prediction_before, frame.ground_truth.target_next, width, height, "before", "BEFORE");
+    if (!state.compare && side === "selected") addPrediction(canvas, belief, method.receiver_prediction_before, frame.ground_truth.target_next, width, height, "before", "BEFORE");
     addPrediction(canvas, belief, method.receiver_prediction_after, frame.ground_truth.target_next, width, height, "after", "AFTER MESSAGE");
     addMessage(canvas, senderAt, receiverAt, method, width, height);
   }
@@ -211,20 +228,37 @@ function renderPanel(mode) {
 function renderWorld() {
   els["world-grid"].replaceChildren();
   els["world-grid"].classList.toggle("single", !state.compare);
-  if (state.compare) els["world-grid"].append(renderPanel("none"));
-  els["world-grid"].append(renderPanel("method"));
+  if (state.compare) els["world-grid"].append(renderPanel(state.reference, "reference"));
+  els["world-grid"].append(renderPanel(state.method, "selected"));
   applyGuideFocus();
 }
 
 function renderStatus() {
   const frame = currentFrame();
-  const method = selectedMethodFrame();
-  const outcome = method.improvement_mae > 0.0005 ? "improved" : method.improvement_mae < -0.0005 ? "worsened" : "unchanged";
+  const method = methodFrame();
+  const reference = methodFrame(state.reference);
+  const noMessageOutcome = method.improvement_mae > 0.0005 ? "improved" : method.improvement_mae < -0.0005 ? "worsened" : "unchanged";
+  const difference = reference.error_after_distance - method.error_after_distance;
+  const comparisonOutcome = difference > 0.0005 ? "lower" : difference < -0.0005 ? "higher" : "the same";
+  const comparisonText = comparisonOutcome === "the same"
+    ? `${methodDefinition().label} has the same spatial miss as ${methodDefinition(state.reference).label}`
+    : `${methodDefinition().label} has ${comparisonOutcome} spatial miss than ${methodDefinition(state.reference).label}`;
+  const resultText = state.compare && state.reference !== "none"
+    ? comparisonText
+    : `${methodDefinition().label} ${noMessageOutcome} B's prediction`;
+  const resultClass = state.compare && state.reference !== "none"
+    ? comparisonOutcome === "lower" ? "result" : "warning"
+    : noMessageOutcome === "improved" ? "result" : "warning";
   els["status-strip"].innerHTML = `
     <span class="status-chip sender">A ${frame.agents.sender.visible ? "sees the target" : "cannot see the target"}</span>
     <span class="status-chip receiver">B ${frame.agents.receiver.visible ? "sees the target" : "cannot see the target"}</span>
-    <span class="status-chip ${outcome === "improved" ? "result" : "warning"}">${methodDefinition().label} ${outcome} B's prediction</span>`;
-  els["tick-state"].textContent = frame.information_gap ? "A knows something B cannot see" : "No sender-only observation now";
+    <span class="status-chip ${resultClass}">${resultText}</span>`;
+  const senderSees = frame.agents.sender.visible;
+  const receiverSees = frame.agents.receiver.visible;
+  if (senderSees && !receiverSees) els["tick-state"].textContent = "A knows something B cannot see";
+  else if (!senderSees && receiverSees) els["tick-state"].textContent = "B already sees the target; A does not";
+  else if (senderSees && receiverSees) els["tick-state"].textContent = "Both agents see the target";
+  else els["tick-state"].textContent = "Neither agent sees the target";
 }
 
 function renderTrace() {
@@ -245,9 +279,23 @@ function channelStrip(values) {
   return `<div class="channel-strip" aria-label="Absolute activity of unnamed learned channels">${values.map((value, index) => `<i title="channel ${index + 1}: ${number(value)}" style="height:${3 + Math.abs(value) / max * 31}px"></i>`).join("")}</div>`;
 }
 
+function scenarioOutcomeSummary() {
+  const relevant = state.replay.frames.filter((frame) =>
+    state.replay.metadata.scenario === "Receiver already sees"
+      ? frame.agents.receiver.visible && !frame.agents.sender.visible
+      : frame.information_gap
+  );
+  const counts = { improved: 0, worsened: 0, unchanged: 0 };
+  relevant.forEach((frame) => {
+    const [outcome] = outcomeFor(frame.methods[state.method].improvement_mae);
+    counts[outcome] += 1;
+  });
+  return `${counts.improved} helped · ${counts.worsened} hurt · ${counts.unchanged} same`;
+}
+
 function renderInspector() {
   const frame = currentFrame();
-  const method = selectedMethodFrame();
+  const method = methodFrame();
   const definition = methodDefinition();
   const sender = frame.agents.sender;
   const receiver = frame.agents.receiver;
@@ -285,7 +333,11 @@ function renderInspector() {
     title = `Message A → B · ${definition.label}`;
     const improvement = method.improvement_mae;
     const quality = improvement > 0.0005 ? "improved" : improvement < -0.0005 ? "worse" : "unchanged";
-    content = fact("Payload", `${method.message.payload_bytes} bytes`) + fact("Before miss", number(method.error_before_distance)) + fact("After miss", number(method.error_after_distance), quality) + fact("Result", quality === "improved" ? "Helped" : quality === "worse" ? "Hurt" : "No clear change", quality);
+    const reference = methodFrame(state.reference);
+    const referenceFact = state.compare && state.reference !== "none"
+      ? fact(`Compared with ${methodDefinition(state.reference).label}`, `${number(Math.abs(reference.error_after_distance - method.error_after_distance))} ${method.error_after_distance <= reference.error_after_distance ? "closer" : "farther"}`)
+      : "";
+    content = fact("Payload", `${method.message.payload_bytes} bytes`) + fact("No-message miss", number(method.error_before_distance)) + fact("Selected miss", number(method.error_after_distance), quality) + fact("Result", quality === "improved" ? "Helped" : quality === "worse" ? "Hurt" : "No clear change", quality) + referenceFact + fact("Relevant ticks", scenarioOutcomeSummary());
     const learned = ["full", "bottleneck", "conditioned"].includes(state.method);
     advanced = `${definition.description}<br>message [${method.message.values.length}] = ${vector(method.message.values)}${learned ? channelStrip(method.message.values) + "Channel bars show magnitude only, not semantics." : ""}<br><br>${state.method === "conditioned" ? state.replay.metadata.receiver_context_assumption : ""}`;
   }
@@ -306,12 +358,40 @@ function renderTimeline() {
   els.time.textContent = `t = ${number(currentFrame().time_s, 1)} s`;
   els.play.textContent = state.playing ? "Ⅱ" : "▶";
   els.play.setAttribute("aria-label", state.playing ? "Pause" : "Play");
+  renderOutcomeTrack();
+}
+
+function outcomeFor(improvement) {
+  if (improvement > 0.0005) return ["improved", "+", "helped"];
+  if (improvement < -0.0005) return ["worsened", "−", "hurt"];
+  return ["unchanged", "·", "made no clear change to"];
+}
+
+function renderOutcomeTrack() {
+  els["outcome-track"].replaceChildren();
+  state.replay.frames.forEach((frame, index) => {
+    const improvement = frame.methods[state.method].improvement_mae;
+    const [className, symbol, verb] = outcomeFor(improvement);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `outcome-tick ${className}${index === state.tick ? " selected" : ""}`;
+    button.textContent = symbol;
+    button.title = `t = ${number(frame.time_s, 1)} s: message ${verb} B's prediction`;
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-pressed", String(index === state.tick));
+    button.addEventListener("click", () => {
+      state.playing = false;
+      setTick(index);
+    });
+    els["outcome-track"].append(button);
+  });
 }
 
 function render() {
   if (!state.replay) return;
   els.compare.textContent = state.compare ? "Compare on" : "Compare off";
   els.compare.setAttribute("aria-pressed", String(state.compare));
+  els.reference.disabled = !state.compare;
   renderWorld();
   renderStatus();
   renderTrace();
@@ -335,7 +415,7 @@ function togglePlay() {
 function applyGuideFocus() {
   document.querySelectorAll(".guide-focus").forEach((node) => node.classList.remove("guide-focus"));
   if (state.guideStep < 0) return;
-  const key = guideSteps[state.guideStep][0];
+  const key = guideSteps()[state.guideStep][0];
   let target;
   if (key === "world") target = els["world-grid"];
   else if (key === "sensors") target = document.querySelector(".fov.receiver")?.parentElement;
@@ -356,17 +436,20 @@ function renderGuide() {
   state.playing = false;
   state.compare = state.guideStep === 6 || state.compare;
   els.compare.setAttribute("aria-pressed", String(state.compare));
-  const [, title, copy] = guideSteps[state.guideStep];
-  els["guide-count"].textContent = `${state.guideStep + 1} / ${guideSteps.length}`;
+  const steps = guideSteps();
+  const [, title, copy] = steps[state.guideStep];
+  els["guide-count"].textContent = `${state.guideStep + 1} / ${steps.length}`;
   els["guide-title"].textContent = title;
   els["guide-copy"].textContent = copy;
-  els["guide-next"].textContent = state.guideStep === guideSteps.length - 1 ? "Done" : "Next";
+  els["guide-next"].textContent = state.guideStep === steps.length - 1 ? "Done" : "Next";
   els["guide-callout"].hidden = false;
   render();
 }
 
 function bindEvents() {
+  els.scenario.addEventListener("change", (event) => loadReplay(event.target.value));
   els.method.addEventListener("change", (event) => { state.method = event.target.value; state.selected = "message"; render(); });
+  els.reference.addEventListener("change", (event) => { state.reference = event.target.value; render(); });
   els.compare.addEventListener("click", () => { state.compare = !state.compare; els.compare.setAttribute("aria-pressed", String(state.compare)); render(); });
   els.play.addEventListener("click", togglePlay);
   els.restart.addEventListener("click", () => setTick(0));
@@ -374,8 +457,18 @@ function bindEvents() {
   els.next.addEventListener("click", () => setTick(state.tick + 1));
   els.timeline.addEventListener("input", (event) => { state.playing = false; setTick(Number(event.target.value)); });
   els["close-inspector"].addEventListener("click", () => { els.inspector.hidden = true; });
-  els.guide.addEventListener("click", () => { state.guideStep = 0; renderGuide(); });
-  els["guide-next"].addEventListener("click", () => { state.guideStep = state.guideStep >= guideSteps.length - 1 ? -1 : state.guideStep + 1; renderGuide(); });
+  els.guide.addEventListener("click", () => {
+    state.guideStep = 0;
+    state.reference = "none";
+    els.reference.value = state.reference;
+    if (state.replay.metadata.scenario === "Receiver already sees") state.tick = failureFocusTick();
+    renderGuide();
+  });
+  els["guide-next"].addEventListener("click", () => {
+    const steps = guideSteps();
+    state.guideStep = state.guideStep >= steps.length - 1 ? -1 : state.guideStep + 1;
+    renderGuide();
+  });
   document.querySelectorAll("[data-stage]").forEach((button) => button.addEventListener("click", () => {
     const selections = { world: "target", observation: "sender", belief: "representation", prediction: "before", message: "message", fusion: "receiver", updated: "after" };
     select(selections[button.dataset.stage]);
@@ -406,23 +499,49 @@ function animate(now) {
 }
 
 async function start() {
+  bindEvents();
+  await loadReplay(els.scenario.value);
+  requestAnimationFrame(animate);
+}
+
+function failureFocusTick() {
+  const index = state.replay.frames.findIndex((frame) =>
+    frame.agents.receiver.visible && frame.methods.conditioned.improvement_mae < -0.0005
+  );
+  return index >= 0 ? index : 0;
+}
+
+async function loadReplay(scenarioId) {
   try {
-    const response = await fetch(DATA_URL);
+    els.loading.hidden = false;
+    els.error.hidden = true;
+    const dataUrl = SCENARIOS[scenarioId];
+    if (!dataUrl) throw new Error(`Unknown scenario: ${scenarioId}`);
+    const response = await fetch(dataUrl);
     if (!response.ok) throw new Error(`Replay artifact could not be loaded (${response.status}).`);
     const replay = await response.json();
     if (replay.schema !== "predictive-comm-replay/v1") throw new Error(`Unsupported replay schema: ${replay.schema}`);
     state.replay = replay;
+    const isFailureCase = replay.metadata.scenario === "Receiver already sees";
+    state.tick = isFailureCase ? failureFocusTick() : 0;
+    state.playing = !isFailureCase;
+    state.guideStep = -1;
+    state.selected = "message";
+    state.lastTime = performance.now();
+    els.method.replaceChildren();
+    els.reference.replaceChildren();
     replay.methods.forEach((method) => {
       const option = document.createElement("option");
       option.value = method.id;
       option.textContent = `${method.label} · ${method.payload_bytes} B`;
       option.selected = method.id === state.method;
       els.method.append(option);
+      const referenceOption = option.cloneNode(true);
+      referenceOption.selected = method.id === state.reference;
+      els.reference.append(referenceOption);
     });
-    bindEvents();
     els.loading.hidden = true;
     render();
-    requestAnimationFrame(animate);
   } catch (error) {
     els.loading.hidden = true;
     els.error.hidden = false;

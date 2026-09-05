@@ -59,11 +59,70 @@ def build_hidden_motion_replay(
     metrics_path: Path,
     episode: int = 102,
 ) -> dict[str, Any]:
+    """Build a replay where the sender sees a target hidden from the receiver."""
+    return _build_replay(
+        trajectory_path=trajectory_path,
+        checkpoint_path=checkpoint_path,
+        metrics_path=metrics_path,
+        episode=episode,
+        start_tick=0,
+        end_tick=None,
+        scenario="Hidden motion",
+        scenario_summary=(
+            "Agent A sees the moving target while Agent B's sensor cannot."
+        ),
+        visibility_requirement="sender_only",
+    )
+
+
+def build_receiver_already_sees_replay(
+    *,
+    trajectory_path: Path,
+    checkpoint_path: Path,
+    metrics_path: Path,
+    episode: int = 123,
+) -> dict[str, Any]:
+    """Build a replay where B sees the target and A's message can be redundant."""
+    return _build_replay(
+        trajectory_path=trajectory_path,
+        checkpoint_path=checkpoint_path,
+        metrics_path=metrics_path,
+        episode=episode,
+        start_tick=12,
+        end_tick=None,
+        scenario="Receiver already sees",
+        scenario_summary=(
+            "Agent B gains direct target visibility while Agent A remains blind."
+        ),
+        visibility_requirement="receiver_only",
+    )
+
+
+def _build_replay(
+    *,
+    trajectory_path: Path,
+    checkpoint_path: Path,
+    metrics_path: Path,
+    episode: int,
+    start_tick: int,
+    end_tick: int | None,
+    scenario: str,
+    scenario_summary: str,
+    visibility_requirement: str,
+) -> dict[str, Any]:
     """Build one synchronized replay using the recorded communication artifacts."""
     trajectories = TrajectoryBatch.load(str(trajectory_path))
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     metrics = json.loads(metrics_path.read_text())
-    _validate_inputs(trajectories, checkpoint, episode)
+    stop = trajectories.horizon if end_tick is None else end_tick
+    _validate_inputs(
+        trajectories,
+        checkpoint,
+        episode,
+        start_tick=start_tick,
+        end_tick=stop,
+        visibility_requirement=visibility_requirement,
+    )
 
     model = LocalPredictiveGRU(**checkpoint["model_config"])
     model.load_state_dict(checkpoint["world_model_state_dict"])
@@ -112,12 +171,15 @@ def build_hidden_motion_replay(
             "aggregate_sender_only_mae": float(
                 method_metrics[method_id]["complementary_position_mae"]
             ),
+            "aggregate_validation_mae": float(
+                method_metrics[method_id]["position_mae"]
+            ),
         }
         for method_id, label, description in _METHODS
     ]
 
     frames = []
-    for tick in range(trajectories.horizon):
+    for local_tick, tick in enumerate(range(start_tick, stop)):
         truth = trajectories.ground_truth_state[episode, tick]
         sender_observation = trajectories.observations[episode, tick, SENDER_INDEX]
         receiver_observation = trajectories.observations[episode, tick, RECEIVER_INDEX]
@@ -161,7 +223,8 @@ def build_hidden_motion_replay(
         }
         frames.append(
             {
-                "tick": tick,
+                "tick": local_tick,
+                "source_tick": tick,
                 "time_s": _number(tick * DT),
                 "ground_truth": {
                     "target": _vector(truth[:2]),
@@ -205,11 +268,11 @@ def build_hidden_motion_replay(
     return {
         "schema": SCHEMA,
         "metadata": {
-            "scenario": "Hidden motion",
-            "scenario_summary": (
-                "Agent A sees the moving target while Agent B's sensor cannot."
-            ),
+            "scenario": scenario,
+            "scenario_summary": scenario_summary,
             "episode": episode,
+            "source_tick_start": start_tick,
+            "source_tick_end": stop - 1,
             "seed": int(metrics["seed"]),
             "dt": DT,
             "source_trajectory": _display_path(trajectory_path),
@@ -239,10 +302,20 @@ def build_hidden_motion_replay(
 
 def write_replay(
     output_path: Path,
+    *,
+    scenario_id: str = "hidden_motion",
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Build and write a replay as formatted JSON."""
-    replay = build_hidden_motion_replay(**kwargs)
+    builders = {
+        "hidden_motion": build_hidden_motion_replay,
+        "receiver_already_sees": build_receiver_already_sees_replay,
+    }
+    try:
+        builder = builders[scenario_id]
+    except KeyError as error:
+        raise ValueError(f"unknown replay scenario: {scenario_id}") from error
+    replay = builder(**kwargs)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(replay, indent=2) + "\n")
     return replay
@@ -355,7 +428,13 @@ def _method_id(name: str) -> str:
 
 
 def _validate_inputs(
-    trajectories: TrajectoryBatch, checkpoint: dict[str, Any], episode: int
+    trajectories: TrajectoryBatch,
+    checkpoint: dict[str, Any],
+    episode: int,
+    *,
+    start_tick: int,
+    end_tick: int,
+    visibility_requirement: str,
 ) -> None:
     if not 0 <= episode < trajectories.num_episodes:
         raise ValueError(f"episode {episode} is outside the trajectory artifact")
@@ -368,12 +447,18 @@ def _validate_inputs(
     missing = required - checkpoint.keys()
     if missing:
         raise ValueError(f"checkpoint is missing replay data: {sorted(missing)}")
-    complementary = (
-        trajectories.visibility[episode, :, SENDER_INDEX]
-        & ~trajectories.visibility[episode, :, RECEIVER_INDEX]
-    )
-    if not complementary.any():
-        raise ValueError("episode has no sender-visible/receiver-blind transition")
+    if not 0 <= start_tick < end_tick <= trajectories.horizon:
+        raise ValueError("replay tick window is outside the trajectory artifact")
+    sender = trajectories.visibility[episode, start_tick:end_tick, SENDER_INDEX]
+    receiver = trajectories.visibility[episode, start_tick:end_tick, RECEIVER_INDEX]
+    requirements = {
+        "sender_only": sender & ~receiver,
+        "receiver_only": ~sender & receiver,
+    }
+    if visibility_requirement not in requirements:
+        raise ValueError(f"unknown visibility requirement: {visibility_requirement}")
+    if not requirements[visibility_requirement].any():
+        raise ValueError(f"episode window has no {visibility_requirement} transition")
 
 
 def _display_path(path: Path) -> str:

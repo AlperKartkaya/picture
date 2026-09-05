@@ -2,7 +2,7 @@
 
 ## Primary user story
 
-A technically curious newcomer opens the demo and watches one recorded world. They see that two agents have different access to the target, watch the receiver maintain an outdated estimate, observe a real message move from sender to receiver, and see the receiver prediction change. With one control they replay the identical world without communication.
+A technically curious newcomer opens the demo and watches a recorded world. They see that two agents have different access to the target, watch the receiver maintain an estimate, observe a real message move from sender to receiver, and see the receiver prediction change. With one control they replay the identical world without communication. A second scenario then shows that sending is not automatically useful when the receiver already has the fresher observation.
 
 The interface succeeds when the viewer can answer: what A saw, what B missed, what B believed, what A sent, how B changed, whether it helped, and what would have happened without the message.
 
@@ -34,8 +34,10 @@ An advanced disclosure exposes raw observation/message vectors, tensor widths, p
 ## Interaction model
 
 - Play/pause, exact one-tick step, restart, and synchronized timeline scrub.
+- A clickable effect strip directly under the scrubber marks each recorded tick as helped (+), hurt (−), or no clear change (·) for the selected method.
 - Communication method: no communication, raw observation, structured state, full predictive state, fixed learned bottleneck, explicit innovation, or receiver-conditioned learned message.
-- Compare: same world and tick, no communication versus selected method.
+- Scenario: switch between a useful-information case and an honest redundant-message failure case without leaving the world view.
+- Compare: same world and tick, any implemented reference method versus the selected method. The default remains no communication; structured state versus learned communication requires only one selector change.
 - Select: click A, B, target, either prediction, or message.
 - Guide: seven anchored highlights over the live interface.
 - Keyboard: Space plays/pauses; Left/Right steps; Home restarts; C toggles compare; Escape closes guide/inspector.
@@ -87,9 +89,12 @@ This passes the no-paragraph test: visibility, predictions, message direction, p
 
 Select a real validation episode containing sender-visible/receiver-blind transitions. The target uses constant-velocity dynamics. The scenario must not claim acceleration, packet delay, uncertainty, or autonomy beyond the scripted controller.
 
+### Implemented: Receiver already sees
+
+Replay source ticks 12–31 from validation episode 123. Agent A remains blind; Agent B gains direct target visibility at source tick 16. The receiver-conditioned method is worse than no communication on 10 of the 16 receiver-visible ticks, so the UI opens this scenario at the first measured regression. The case demonstrates that the current every-step protocol can transmit redundant or harmful information; it does not prove a general failure of learned communication.
+
 ### Deferred
 
-- Redundant observation: only after a curated no-benefit replay is verified.
 - Limited communication: payload sizes may be compared, but there is no learned budget response.
 - Different receiver knowledge: requires a third receiver and trained evidence.
 - Communication unavailable: requires an explicit channel or schedule.
@@ -124,7 +129,7 @@ Coordinates and predictions come from existing artifacts or deterministic projec
 
 ## Comparison behavior
 
-Both lanes reference the same frame and world coordinates. No communication is always available. Methods change only message/prediction overlays, not world motion or visibility. Divergence is spatial. Aggregate MAE remains advanced evidence.
+Both lanes reference the same frame and world coordinates. No communication is the default reference, but any implemented method can become the left-hand reference. Methods change only message/prediction overlays, not world motion or visibility. The status states which method has the lower spatial miss at the selected tick. Aggregate MAE remains advanced evidence.
 
 ## Agent inspector
 
@@ -136,11 +141,11 @@ Show sender, receiver, method, tick, payload, before/after spatial error, and re
 
 ## Timeline
 
-One scrubber owns world, comparison, trace, message, and inspector state. Send/receive/update phases explain causality but are not measured network latency.
+One scrubber owns world, comparison, trace, message, and inspector state. A compact, keyboard-accessible effect strip uses the replay's per-frame error change to jump directly among helpful and harmful moments; symbols duplicate color. Changes within ±0.0005 coordinate MAE are shown as “no clear change.” Send/receive/update phases explain causality but are not measured network latency.
 
 ## Guided mode
 
-Seven anchored steps: ground-truth world; sensor regions; B loses sight; B predicts from history; A has fresher information; A sends; B's result is compared with the unchanged-world counterfactual. It is not a tutorial modal.
+Seven anchored steps adapt to the selected evidence. Hidden motion shows B losing sight and benefiting from fresher sender information. Receiver already sees pauses on a measured regression, shows that A is blind while B has direct sight, and explains that the current protocol still sends every step. It is not a tutorial modal.
 
 ## Intentionally omitted
 

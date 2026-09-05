@@ -4,6 +4,8 @@
     "scenario": "Hidden motion",
     "scenario_summary": "Agent A sees the moving target while Agent B's sensor cannot.",
     "episode": 102,
+    "source_tick_start": 0,
+    "source_tick_end": 31,
     "seed": 0,
     "dt": 0.1,
     "source_trajectory": "experiments/artifacts/tracking_m4_trajectories.npz",
@@ -28,54 +30,62 @@
       "label": "No communication",
       "description": "Nothing crosses the link.",
       "payload_bytes": 0,
-      "aggregate_sender_only_mae": 0.3194551169872284
+      "aggregate_sender_only_mae": 0.3194551169872284,
+      "aggregate_validation_mae": 0.2590802311897278
     },
     {
       "id": "raw",
       "label": "Raw observation",
       "description": "A's seven local observation values.",
       "payload_bytes": 28,
-      "aggregate_sender_only_mae": 0.027499999850988388
+      "aggregate_sender_only_mae": 0.027499999850988388,
+      "aggregate_validation_mae": 0.22515186667442322
     },
     {
       "id": "structured",
       "label": "Structured state",
       "description": "A's causal target position and velocity estimate.",
       "payload_bytes": 16,
-      "aggregate_sender_only_mae": 0.027499999850988388
+      "aggregate_sender_only_mae": 0.027499999850988388,
+      "aggregate_validation_mae": 0.22515186667442322
     },
     {
       "id": "full",
       "label": "Full predictive state",
       "description": "A's complete 64-value GRU state.",
       "payload_bytes": 256,
-      "aggregate_sender_only_mae": 0.027384253218770027
+      "aggregate_sender_only_mae": 0.027384253218770027,
+      "aggregate_validation_mae": 0.1711340695619583
     },
     {
       "id": "bottleneck",
       "label": "Fixed learned bottleneck",
       "description": "A learned seven-value projection of A's GRU state.",
       "payload_bytes": 28,
-      "aggregate_sender_only_mae": 0.02693966031074524
+      "aggregate_sender_only_mae": 0.02693966031074524,
+      "aggregate_validation_mae": 0.17729979753494263
     },
     {
       "id": "innovation",
       "label": "Explicit innovation",
       "description": "The difference between A's target track and B's last-known position.",
       "payload_bytes": 8,
-      "aggregate_sender_only_mae": 0.027499999850988388
+      "aggregate_sender_only_mae": 0.027499999850988388,
+      "aggregate_validation_mae": 0.22515186667442322
     },
     {
       "id": "conditioned",
       "label": "Receiver-conditioned message",
       "description": "A learned seven-value message constructed using A's state and B's context.",
       "payload_bytes": 28,
-      "aggregate_sender_only_mae": 0.02026626467704773
+      "aggregate_sender_only_mae": 0.02026626467704773,
+      "aggregate_validation_mae": 0.17154385149478912
     }
   ],
   "frames": [
     {
       "tick": 0,
+      "source_tick": 0,
       "time_s": 0.0,
       "ground_truth": {
         "target": [
@@ -532,6 +542,7 @@
     },
     {
       "tick": 1,
+      "source_tick": 1,
       "time_s": 0.1,
       "ground_truth": {
         "target": [
@@ -988,6 +999,7 @@
     },
     {
       "tick": 2,
+      "source_tick": 2,
       "time_s": 0.2,
       "ground_truth": {
         "target": [
@@ -1444,6 +1456,7 @@
     },
     {
       "tick": 3,
+      "source_tick": 3,
       "time_s": 0.3,
       "ground_truth": {
         "target": [
@@ -1900,6 +1913,7 @@
     },
     {
       "tick": 4,
+      "source_tick": 4,
       "time_s": 0.4,
       "ground_truth": {
         "target": [
@@ -2356,6 +2370,7 @@
     },
     {
       "tick": 5,
+      "source_tick": 5,
       "time_s": 0.5,
       "ground_truth": {
         "target": [
@@ -2812,6 +2827,7 @@
     },
     {
       "tick": 6,
+      "source_tick": 6,
       "time_s": 0.6,
       "ground_truth": {
         "target": [
@@ -3268,6 +3284,7 @@
     },
     {
       "tick": 7,
+      "source_tick": 7,
       "time_s": 0.7,
       "ground_truth": {
         "target": [
@@ -3724,6 +3741,7 @@
     },
     {
       "tick": 8,
+      "source_tick": 8,
       "time_s": 0.8,
       "ground_truth": {
         "target": [
@@ -4180,6 +4198,7 @@
     },
     {
       "tick": 9,
+      "source_tick": 9,
       "time_s": 0.9,
       "ground_truth": {
         "target": [
@@ -4636,6 +4655,7 @@
     },
     {
       "tick": 10,
+      "source_tick": 10,
       "time_s": 1.0,
       "ground_truth": {
         "target": [
@@ -5092,6 +5112,7 @@
     },
     {
       "tick": 11,
+      "source_tick": 11,
       "time_s": 1.1,
       "ground_truth": {
         "target": [
@@ -5548,6 +5569,7 @@
     },
     {
       "tick": 12,
+      "source_tick": 12,
       "time_s": 1.2,
       "ground_truth": {
         "target": [
@@ -6004,6 +6026,7 @@
     },
     {
       "tick": 13,
+      "source_tick": 13,
       "time_s": 1.3,
       "ground_truth": {
         "target": [
@@ -6460,6 +6483,7 @@
     },
     {
       "tick": 14,
+      "source_tick": 14,
       "time_s": 1.4,
       "ground_truth": {
         "target": [
@@ -6916,6 +6940,7 @@
     },
     {
       "tick": 15,
+      "source_tick": 15,
       "time_s": 1.5,
       "ground_truth": {
         "target": [
@@ -7372,6 +7397,7 @@
     },
     {
       "tick": 16,
+      "source_tick": 16,
       "time_s": 1.6,
       "ground_truth": {
         "target": [
@@ -7828,6 +7854,7 @@
     },
     {
       "tick": 17,
+      "source_tick": 17,
       "time_s": 1.7,
       "ground_truth": {
         "target": [
@@ -8284,6 +8311,7 @@
     },
     {
       "tick": 18,
+      "source_tick": 18,
       "time_s": 1.8,
       "ground_truth": {
         "target": [
@@ -8740,6 +8768,7 @@
     },
     {
       "tick": 19,
+      "source_tick": 19,
       "time_s": 1.9,
       "ground_truth": {
         "target": [
@@ -9196,6 +9225,7 @@
     },
     {
       "tick": 20,
+      "source_tick": 20,
       "time_s": 2.0,
       "ground_truth": {
         "target": [
@@ -9652,6 +9682,7 @@
     },
     {
       "tick": 21,
+      "source_tick": 21,
       "time_s": 2.1,
       "ground_truth": {
         "target": [
@@ -10108,6 +10139,7 @@
     },
     {
       "tick": 22,
+      "source_tick": 22,
       "time_s": 2.2,
       "ground_truth": {
         "target": [
@@ -10564,6 +10596,7 @@
     },
     {
       "tick": 23,
+      "source_tick": 23,
       "time_s": 2.3,
       "ground_truth": {
         "target": [
@@ -11020,6 +11053,7 @@
     },
     {
       "tick": 24,
+      "source_tick": 24,
       "time_s": 2.4,
       "ground_truth": {
         "target": [
@@ -11476,6 +11510,7 @@
     },
     {
       "tick": 25,
+      "source_tick": 25,
       "time_s": 2.5,
       "ground_truth": {
         "target": [
@@ -11932,6 +11967,7 @@
     },
     {
       "tick": 26,
+      "source_tick": 26,
       "time_s": 2.6,
       "ground_truth": {
         "target": [
@@ -12388,6 +12424,7 @@
     },
     {
       "tick": 27,
+      "source_tick": 27,
       "time_s": 2.7,
       "ground_truth": {
         "target": [
@@ -12844,6 +12881,7 @@
     },
     {
       "tick": 28,
+      "source_tick": 28,
       "time_s": 2.8,
       "ground_truth": {
         "target": [
@@ -13300,6 +13338,7 @@
     },
     {
       "tick": 29,
+      "source_tick": 29,
       "time_s": 2.9,
       "ground_truth": {
         "target": [
@@ -13756,6 +13795,7 @@
     },
     {
       "tick": 30,
+      "source_tick": 30,
       "time_s": 3.0,
       "ground_truth": {
         "target": [
@@ -14212,6 +14252,7 @@
     },
     {
       "tick": 31,
+      "source_tick": 31,
       "time_s": 3.1,
       "ground_truth": {
         "target": [

@@ -17,10 +17,16 @@
       </div>
       <div class="selectors" aria-label="Replay choices">
         <label>Scenario
-          <select id="scenario" aria-label="Scenario"><option>Hidden motion</option></select>
+          <select id="scenario" aria-label="Scenario">
+            <option value="hidden-motion">Hidden motion</option>
+            <option value="receiver-already-sees">Receiver already sees</option>
+          </select>
         </label>
         <label>Message
           <select id="method" aria-label="Communication method"></select>
+        </label>
+        <label>Compare against
+          <select id="reference" aria-label="Reference communication method"></select>
         </label>
         <button id="compare" class="quiet-button" type="button" aria-pressed="true">Compare on</button>
         <button id="guide" class="quiet-button" type="button">Show me</button>
@@ -56,9 +62,15 @@
         <button id="play" class="play" type="button" aria-label="Pause">Ⅱ</button>
         <button id="next" type="button" aria-label="Next tick">→</button>
       </div>
-      <label class="timeline-label" for="timeline"><span id="time">t = 0.0 s</span>
-        <input id="timeline" type="range" min="0" max="31" value="0" step="1">
-      </label>
+      <div class="timeline-block">
+        <label class="timeline-label" for="timeline"><span id="time">t = 0.0 s</span>
+          <input id="timeline" type="range" min="0" max="31" value="0" step="1">
+        </label>
+        <div class="outcome-line">
+          <span class="outcome-key">effect: <b>+</b> helped <b>−</b> hurt <b>·</b> same</span>
+          <div id="outcome-track" class="outcome-track" aria-label="Message effect at each recorded tick"></div>
+        </div>
+      </div>
       <span id="tick-state" class="tick-state"></span>
     </section>
 

@@ -14,6 +14,12 @@ The application opens directly into a real recorded world. Play, pause, step,
 or scrub while Agent A sees a target that Agent B cannot. Switch message
 strategies and compare the same world against no communication. Click an agent,
 prediction, or message to inspect the concrete data behind it.
+The comparison reference is selectable, so a learned message can also be
+replayed directly against structured state or another implemented baseline.
+
+The second scenario is an honest counterexample: Agent B gains direct sight
+while Agent A remains blind, yet the current protocol still sends. It opens on
+a recorded tick where the learned message makes B's prediction worse.
 
 For trajectory generation, training, and documentation rendering, launch the
 separate developer workbench:
