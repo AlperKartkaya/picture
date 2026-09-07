@@ -21,6 +21,7 @@ from predictive_comm.ui.services import (
     load_m5_cost_metrics,
     load_m5_seed_replication_metrics,
     load_metrics,
+    run_m2_structured_comparison,
     run_simulator_smoke,
     train_m1,
 )
@@ -71,8 +72,32 @@ def _render_trace(paths: WorkbenchPaths) -> None:
     if not source.exists():
         st.error(
             f"The teaching trajectory is missing: `{source}`. "
-            "Open **Run the basics** and generate trajectories."
+            "This view needs the narrow-range communication fixture, not the M1 "
+            "training data generated in Run the basics."
         )
+        config_path = "configs/communication/m2_structured.yaml"
+        config = _read_yaml(paths.root / config_path)
+        st.caption(
+            f"Config: `{config_path}` · seed {config['seed']} · "
+            f"output trajectory: `{source}` · metrics: `{paths.m2_metrics_path}`"
+        )
+        if st.button("Generate the missing teaching example"):
+            try:
+                run_m2_structured_comparison(
+                    paths,
+                    episodes=int(config["data"]["episodes"]),
+                    horizon=int(config["data"]["horizon"]),
+                    seed=int(config["seed"]),
+                    sensor_range=float(config["environment"]["sensor_range"]),
+                    dt=float(config["environment"]["dt"]),
+                    world_limit=float(config["environment"]["world_limit"]),
+                    **config["communication"],
+                    config_path=config_path,
+                )
+            except Exception as error:
+                st.error(f"Teaching example generation failed: {error}")
+            else:
+                st.rerun()
         return
 
     trajectories = TrajectoryBatch.load(str(source))
@@ -209,56 +234,90 @@ def _render_basic_actions(paths: WorkbenchPaths) -> None:
     """Expose only the prerequisites needed to reproduce the teaching path."""
     st.subheader("Run the basics")
     st.write(
-        "Run these in order. The buttons call the same project-owned Python services "
-        "used by the scripts; outputs and failures remain visible."
+        "This is a short, ordered path from checking the simulator to rendering the "
+        "book. Each stage names what it reads and what it writes."
     )
-    st.code(
-        "configs/tracking.yaml\nconfigs/world_model/gru.yaml",
-        language="text",
-    )
-
-    if st.button("Run simulator smoke test", icon=":material/play_arrow:"):
-        _show_command(run_simulator_smoke(paths))
 
     tracking = _read_yaml(paths.root / "configs" / "tracking.yaml")
     tracking_data = tracking["data"]
-    if st.button("Generate teaching trajectories", icon=":material/database:"):
-        _show_action(
-            lambda: generate_trajectories(
-                paths,
-                episodes=int(tracking_data["episodes"]),
-                horizon=int(tracking_data["horizon"]),
-                seed=int(tracking["seed"]),
-                environment=tracking["environment"],
-            ),
-            success=f"Wrote `{paths.trajectory_path}`",
-        )
-
     model = _read_yaml(paths.root / "configs" / "world_model" / "gru.yaml")
-    if st.button(
-        "Train the small GRU",
-        icon=":material/model_training:",
-        disabled=not paths.trajectory_path.exists(),
-    ):
-        trajectories = TrajectoryBatch.load(str(paths.trajectory_path))
-        _show_action(
-            lambda: train_m1(
-                paths,
-                trajectories,
-                seed=int(model["data"]["seed"]),
-                observation_dim=int(model["model"]["observation_dim"]),
-                action_dim=int(model["model"]["action_dim"]),
-                encoder_dim=int(model["model"]["encoder_dim"]),
-                latent_dim=int(model["model"]["latent_dim"]),
-                epochs=int(model["training"]["epochs"]),
-                learning_rate=float(model["training"]["learning_rate"]),
-                validation_fraction=float(model["validation_fraction"]),
-            ),
-            success=f"Wrote `{paths.metrics_path}` and `{paths.checkpoint_path}`",
-        )
 
-    if st.button("Render HTML + PDF book", icon=":material/menu_book:"):
-        _show_command(build_documentation(paths))
+    with st.container(border=True):
+        st.markdown("#### 1. Check the simulator contract")
+        st.write(
+            "Runs the small deterministic environment smoke check. This verifies the "
+            "software observation/action interface; it does not train a model."
+        )
+        st.caption("Input: project environment code · Output: captured command result")
+        if st.button("Run simulator smoke test", icon=":material/play_arrow:"):
+            _show_command(run_simulator_smoke(paths))
+
+    with st.container(border=True):
+        st.markdown("#### 2. Generate the M1 teaching data")
+        st.write(
+            f"Generates {int(tracking_data['episodes'])} scripted episodes with "
+            f"{int(tracking_data['horizon'])} steps per episode using seed "
+            f"{int(tracking['seed'])}."
+        )
+        st.caption(
+            "Config: `configs/tracking.yaml`  \n"
+            f"Output trajectory: `{paths.trajectory_path}`"
+        )
+        if st.button("Generate teaching trajectories", icon=":material/database:"):
+            _show_action(
+                lambda: generate_trajectories(
+                    paths,
+                    episodes=int(tracking_data["episodes"]),
+                    horizon=int(tracking_data["horizon"]),
+                    seed=int(tracking["seed"]),
+                    environment=tracking["environment"],
+                ),
+                success=f"Wrote `{paths.trajectory_path}`",
+            )
+
+    with st.container(border=True):
+        st.markdown("#### 3. Train and evaluate the local predictor")
+        st.write(
+            "Reads the generated trajectory, trains the small GRU, and evaluates its "
+            "next-observation rollout on the held-out final 25% of episodes."
+        )
+        st.caption(
+            "Config: `configs/world_model/gru.yaml`  \n"
+            f"Input trajectory: `{paths.trajectory_path}`  \n"
+            f"Outputs: `{paths.metrics_path}`, `{paths.checkpoint_path}`, and "
+            f"`{paths.rollout_plot_path}`"
+        )
+        if st.button(
+            "Train the small GRU",
+            icon=":material/model_training:",
+            disabled=not paths.trajectory_path.exists(),
+        ):
+            trajectories = TrajectoryBatch.load(str(paths.trajectory_path))
+            _show_action(
+                lambda: train_m1(
+                    paths,
+                    trajectories,
+                    seed=int(model["data"]["seed"]),
+                    observation_dim=int(model["model"]["observation_dim"]),
+                    action_dim=int(model["model"]["action_dim"]),
+                    encoder_dim=int(model["model"]["encoder_dim"]),
+                    latent_dim=int(model["model"]["latent_dim"]),
+                    epochs=int(model["training"]["epochs"]),
+                    learning_rate=float(model["training"]["learning_rate"]),
+                    validation_fraction=float(model["validation_fraction"]),
+                ),
+                success=f"Wrote `{paths.metrics_path}` and `{paths.checkpoint_path}`",
+            )
+
+    with st.container(border=True):
+        st.markdown("#### 4. Rebuild the descriptive book")
+        st.write(
+            "Renders the checked-in Quarto sources into the canonical HTML and PDF "
+            "deliverables. The captured renderer output remains visible below."
+        )
+        st.caption(f"HTML: `{paths.docs_html_path}`  \nPDF: `{paths.docs_pdf_path}`")
+        if st.button("Render HTML + PDF book", icon=":material/menu_book:"):
+            _show_command(build_documentation(paths))
 
     st.caption(
         "Full communication comparisons stay in the CLI. They are recorded "
@@ -270,31 +329,66 @@ def _render_recorded_evidence(paths: WorkbenchPaths) -> None:
     """Summarize prior runs without turning them into the entry point."""
     st.subheader("What has actually been run")
     st.write(
-        "These rows are local software artifacts. An available file means the code "
-        "produced it; it does not prove physical, live-network, or broad scientific "
-        "acceptance."
+        "Read this page as an evidence trail: first the evaluation rule, then the "
+        "recorded stages, and finally the advanced comparison."
+    )
+    st.markdown(
+        "These are **local software artifacts**. Their presence does not prove "
+        "physical operation, live-network behavior, or broad scientific acceptance."
+    )
+
+    with st.container(border=True):
+        st.markdown("#### Evaluation contract")
+        st.markdown(
+            "- **Prediction target for M1:** agent 0's own next local `(x, y)` "
+            "position during an observation rollout.\n"
+            "- **Prediction target for M2–M5:** the target's next `(x, y)` position. "
+            "Both use simulator coordinate units, with no metre conversion.\n"
+            "- **Error measure:** mean absolute error (MAE), the average absolute "
+            "difference across the two coordinates; lower is better.\n"
+            "- **Focused subset:** steps where the sender sees the target and the "
+            "receiver does not. Tables call this **sender-visible / receiver-blind "
+            "MAE**. M2 uses its full generated fixture; M4-M5 use the held-out final "
+            "25% of episodes.\n"
+            "- **Communication cost:** float32 payload bytes per evaluated step. M5 "
+            "adds expected receiver-context delivery bytes at the configured refresh "
+            "frequency; it is accounting, not a radio simulation."
+        )
+        st.caption(
+            "M1 evaluates local next-observation rollout on held-out episodes. M2-M5 "
+            "evaluate next-target-position predictions under communication baselines."
+        )
+
+    st.markdown("#### Artifact map")
+    st.write(
+        "Status means only that the named local metrics file exists. Open a stage "
+        "below for its input data, config, checkpoint, and figure paths."
     )
     records = [
-        ("Local prediction", paths.metrics_path, "GRU predicts the next observation"),
         (
-            "Information gap",
+            "M1 · local prediction",
+            paths.metrics_path,
+            "Held-out GRU next-observation metrics",
+        ),
+        (
+            "M2 · information gap",
             paths.m2_metrics_path,
-            "no communication versus an ideal structured upper bound",
+            "B0 versus ideal B2 on the focused subset",
         ),
         (
-            "Conditioned message",
+            "M4 · learned communication",
             paths.m4_metrics_path,
-            "learned receiver-conditioned comparison",
+            "Seven baselines, ablations, split, and provenance",
         ),
         (
-            "Context cost",
+            "M5 · context cost",
             paths.m5_cost_metrics_path,
-            "receiver-context byte accounting",
+            "Expected receiver-context byte accounting",
         ),
         (
-            "Seed repetition",
+            "M5 · seed repetition",
             paths.m5_seed_replication_metrics_path,
-            "five-seed descriptive replication",
+            "Five-seed descriptive paired summaries",
         ),
     ]
     st.dataframe(
@@ -302,42 +396,72 @@ def _render_recorded_evidence(paths: WorkbenchPaths) -> None:
             {
                 "stage": stage,
                 "status": "available" if path.exists() else "missing",
-                "meaning": meaning,
-                "artifact": str(path),
+                "contains": meaning,
             }
             for stage, path, meaning in records
         ],
         hide_index=True,
     )
 
+    missing = [(stage, path) for stage, path, _ in records if not path.exists()]
+    if missing:
+        st.warning("Some recorded evidence is unavailable in this checkout.")
+        for stage, path in missing:
+            st.caption(f"{stage}: missing `{path}`")
+        st.caption(
+            "Reproduction commands and configs are listed in the book's worked "
+            "evidence chapter and README. M1 can be regenerated in Run the basics; "
+            "the missing M2 teaching fixture can be generated in Understand one step."
+        )
+
     m1 = load_metrics(paths)
     if m1:
-        with st.expander("Local predictive model"):
+        with st.expander("M1 · Local predictive model"):
             st.write(
-                f"Held-out rollout position MAE changed from "
+                "This evaluates agent 0's own local x/y position fields during a "
+                "held-out multi-step rollout. The coordinate MAE changed from "
                 f"`{m1['position_mae_first']:.4f}` at the first step to "
                 f"`{m1['position_mae_last']:.4f}` at the last step."
             )
             st.caption(
-                f"Config: `configs/world_model/gru.yaml` · seed {m1['seed']} · "
-                f"metrics `{paths.metrics_path}`"
+                f"Split: final {float(m1['validation_fraction']):.0%} of episodes · "
+                f"config: `configs/world_model/gru.yaml` · seed: {m1['seed']}  \n"
+                f"Input trajectory: `{paths.trajectory_path}`  \n"
+                f"Metrics: `{paths.metrics_path}` · checkpoint: "
+                f"`{paths.checkpoint_path}` · figure: `{paths.rollout_plot_path}`"
             )
 
     m2 = load_m2_metrics(paths)
     if m2:
-        with st.expander("Why communication can help", expanded=True):
+        with st.expander("M2 · Why communication can help", expanded=True):
+            st.write(
+                "This comparison isolates the information gap. It evaluates the next "
+                "target position only on steps where the sender sees the target and "
+                "the receiver is blind. B2 reads simulator diagnostic state and is an "
+                "ideal upper bound."
+            )
             st.dataframe(
                 [
                     {
                         "baseline": row["name"],
-                        "focused MAE": row["complementary_position_mae"],
-                        "bytes / step": row["bytes_per_evaluated_step"],
+                        "sender-visible / receiver-blind MAE": row[
+                            "complementary_position_mae"
+                        ],
+                        "payload bytes / evaluated step": row[
+                            "bytes_per_evaluated_step"
+                        ],
+                        "focused steps": row["complementary_steps"],
                     }
                     for row in m2["baselines"]
                 ],
                 hide_index=True,
             )
             st.caption(m2["baseline_caveat"])
+            st.caption(
+                f"Config: `{m2['config']}` · seed: {m2['seed']}  \n"
+                f"Input trajectory: `{m2['trajectory_path']}` · metrics: "
+                f"`{paths.m2_metrics_path}` · figure: `{paths.m2_plot_path}`"
+            )
 
     st.subheader("Receiver-conditioned and context-cost evidence")
     m4 = load_m4_metrics(paths)
@@ -349,12 +473,57 @@ def _render_recorded_evidence(paths: WorkbenchPaths) -> None:
         paired = seeds["paired_b4_b6"]
         b4_mae = b4["complementary_position_mae"]
         b6_mae = b6["complementary_position_mae"]
-        st.markdown(
-            f"At the recorded seed, B4 focused MAE is `{b4_mae:.4f}` "
-            f"and B6 is `{b6_mae:.4f}`. Across "
-            f"{seeds['seed_count']} seeds, mean paired B6-B4 difference is "
-            f"`{paired['difference']['mean']:.4f}`."
-        )
+        with st.expander("M4 · Inspect the learned-message comparison"):
+            st.markdown("#### M4 · Equal-payload learned-message comparison")
+            st.write(
+                "B4 and B6 each send seven float32 values (28 bytes). B6 also uses a "
+                "nine-value receiver context. The table evaluates the next target "
+                "position on the sender-visible / receiver-blind validation steps."
+            )
+            st.dataframe(
+                [
+                    {
+                        "baseline": b4["name"],
+                        "focused MAE": b4_mae,
+                        "payload bytes / step": b4["bytes_per_evaluated_step"],
+                        "focused steps": b4["complementary_steps"],
+                    },
+                    {
+                        "baseline": b6["name"],
+                        "focused MAE": b6_mae,
+                        "payload bytes / step": b6["bytes_per_evaluated_step"],
+                        "focused steps": b6["complementary_steps"],
+                    },
+                ],
+                hide_index=True,
+            )
+            st.caption(
+                f"Config: `{m4['config']}` · seed: {m4['seed']} · split: final "
+                f"{(m4['episodes'] - m4['validation_start']) / m4['episodes']:.0%} of "
+                "episodes  \n"
+                f"Input trajectory: `{m4['trajectory_path']}` · metrics: "
+                f"`{paths.m4_metrics_path}` · checkpoint: "
+                f"`{paths.m4_checkpoint_path}` · figure: `{paths.m4_plot_path}`"
+            )
+
+        with st.expander("M5 · Inspect context cost and repeated seeds"):
+            st.markdown("#### M5 · Context accounting and seed repetition")
+            st.write(
+                f"The cost audit reuses M4 predictions and charges receiver-context "
+                f"delivery at refresh frequency `{m5['context_refresh_frequency']}`. "
+                f"Across {seeds['seed_count']} seeds, the mean paired B6-B4 focused "
+                f"MAE difference is `{paired['difference']['mean']:.4f}`. Negative "
+                "means B6 had lower error in this recorded protocol."
+            )
+            st.caption(
+                f"Cost config: `{m5['config']}` · source metrics: "
+                f"`{m5['source_metrics_path']}` · audit: "
+                f"`{paths.m5_cost_metrics_path}`  \n"
+                f"Replication config: `{seeds['config']}` · seeds: "
+                f"{seeds['seeds']} · metrics: "
+                f"`{paths.m5_seed_replication_metrics_path}` · figure: "
+                f"`{paths.m5_seed_replication_plot_path}`"
+            )
         st.warning(
             "This does not prove B6 is generally superior. B6 uses receiver context; "
             "the audit charges expected bytes for that context but still does not "

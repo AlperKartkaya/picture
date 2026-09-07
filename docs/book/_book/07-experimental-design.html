@@ -145,7 +145,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -238,11 +238,12 @@ window.Quarto = {
   <ul>
   <li><a href="#define-the-claim-before-running-code" id="toc-define-the-claim-before-running-code" class="nav-link active" data-scroll-target="#define-the-claim-before-running-code"><span class="header-section-number">8.1</span> Define the claim before running code</a></li>
   <li><a href="#separate-training-and-evaluation-episodes" id="toc-separate-training-and-evaluation-episodes" class="nav-link" data-scroll-target="#separate-training-and-evaluation-episodes"><span class="header-section-number">8.2</span> Separate training and evaluation episodes</a></li>
-  <li><a href="#compare-equal-resources-when-possible" id="toc-compare-equal-resources-when-possible" class="nav-link" data-scroll-target="#compare-equal-resources-when-possible"><span class="header-section-number">8.3</span> Compare equal resources when possible</a></li>
-  <li><a href="#keep-the-predictor-fixed" id="toc-keep-the-predictor-fixed" class="nav-link" data-scroll-target="#keep-the-predictor-fixed"><span class="header-section-number">8.4</span> Keep the predictor fixed</a></li>
-  <li><a href="#use-interventions-not-only-normal-operation" id="toc-use-interventions-not-only-normal-operation" class="nav-link" data-scroll-target="#use-interventions-not-only-normal-operation"><span class="header-section-number">8.5</span> Use interventions, not only normal operation</a></li>
-  <li><a href="#repeat-randomness-without-overselling-it" id="toc-repeat-randomness-without-overselling-it" class="nav-link" data-scroll-target="#repeat-randomness-without-overselling-it"><span class="header-section-number">8.6</span> Repeat randomness without overselling it</a></li>
-  <li><a href="#record-enough-provenance-to-audit-the-number" id="toc-record-enough-provenance-to-audit-the-number" class="nav-link" data-scroll-target="#record-enough-provenance-to-audit-the-number"><span class="header-section-number">8.7</span> Record enough provenance to audit the number</a></li>
+  <li><a href="#keep-the-two-prediction-targets-separate" id="toc-keep-the-two-prediction-targets-separate" class="nav-link" data-scroll-target="#keep-the-two-prediction-targets-separate"><span class="header-section-number">8.3</span> Keep the two prediction targets separate</a></li>
+  <li><a href="#compare-equal-resources-when-possible" id="toc-compare-equal-resources-when-possible" class="nav-link" data-scroll-target="#compare-equal-resources-when-possible"><span class="header-section-number">8.4</span> Compare equal resources when possible</a></li>
+  <li><a href="#keep-the-predictor-fixed" id="toc-keep-the-predictor-fixed" class="nav-link" data-scroll-target="#keep-the-predictor-fixed"><span class="header-section-number">8.5</span> Keep the predictor fixed</a></li>
+  <li><a href="#use-interventions-not-only-normal-operation" id="toc-use-interventions-not-only-normal-operation" class="nav-link" data-scroll-target="#use-interventions-not-only-normal-operation"><span class="header-section-number">8.6</span> Use interventions, not only normal operation</a></li>
+  <li><a href="#repeat-randomness-without-overselling-it" id="toc-repeat-randomness-without-overselling-it" class="nav-link" data-scroll-target="#repeat-randomness-without-overselling-it"><span class="header-section-number">8.7</span> Repeat randomness without overselling it</a></li>
+  <li><a href="#record-enough-provenance-to-audit-the-number" id="toc-record-enough-provenance-to-audit-the-number" class="nav-link" data-scroll-target="#record-enough-provenance-to-audit-the-number"><span class="header-section-number">8.8</span> Record enough provenance to audit the number</a></li>
   </ul>
 </nav>
     </div>
@@ -281,18 +282,41 @@ while using C payload bytes per evaluated step.</code></pre>
 <h2 data-number="8.2" class="anchored" data-anchor-id="separate-training-and-evaluation-episodes"><span class="header-section-number">8.2</span> Separate training and evaluation episodes</h2>
 <p>If a model is evaluated on the same episodes used to fit its weights, it may memorize peculiarities instead of learning a reusable rule. The repository uses the first 75% of episodes for training and the final 25% for validation.</p>
 <p>Because episodes are generated from deterministic seeds, the split is reproducible. Reproducible does not mean broadly representative; it only means another run can reconstruct the same evidence.</p>
+<p>The recorded experiments use these evaluation shapes:</p>
+<ul>
+<li><strong>Local recurrent rollout:</strong> 16 episodes × 32 steps at seed 0. Episodes 0–11 train the model. Episode 12 is the displayed first held-out rollout, containing 32 scored steps.</li>
+<li><strong>Transparent communication need:</strong> 128 episodes × 32 steps at seed 0. No weights are learned, so all 4,096 transitions are evaluated; 496 are focused.</li>
+<li><strong>Learned communication at seed 0:</strong> 128 episodes × 32 steps. Episodes 0–95 fit the model and episodes 96–127 provide 1,024 held-out transitions; 119 are focused.</li>
+<li><strong>Five-seed repetition:</strong> the same 128 × 32 protocol and 96/32 episode split run at seeds 0–4. Every seed contributes 1,024 held-out transitions, of which 119 are focused.</li>
+</ul>
+<p>“Focused” always means that the sender’s visibility flag is true and the receiver’s is false at the current transition. The count is reported because a focused average without its denominator can hide how little data supports it.</p>
 </section>
-<section id="compare-equal-resources-when-possible" class="level2" data-number="8.3">
-<h2 data-number="8.3" class="anchored" data-anchor-id="compare-equal-resources-when-possible"><span class="header-section-number">8.3</span> Compare equal resources when possible</h2>
+<section id="keep-the-two-prediction-targets-separate" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="keep-the-two-prediction-targets-separate"><span class="header-section-number">8.3</span> Keep the two prediction targets separate</h2>
+<p>The early recurrent-model rollout and the communication experiments report different quantities:</p>
+<ul>
+<li>The recurrent rollout compares agent 0’s predicted next local x/y position (<code>next_observations[..., 0, :2]</code>) with the recorded next local x/y position.</li>
+<li>The communication experiments compare predicted next target x/y position with the diagnostic target position advanced by the recorded target velocity for <code>dt = 0.1</code>.</li>
+</ul>
+<p>Both use mean absolute error over two coordinates, expressed in simulator world units per coordinate. They must not be presented as the same metric merely because both JSON fields contain the phrase <code>position_mae</code>.</p>
+<p>For predictions <span class="math inline">\(\hat p_n=(\hat x_n,\hat y_n)\)</span> and labels <span class="math inline">\(p_n=(x_n,y_n)\)</span> over <span class="math inline">\(N\)</span> selected transitions, the reported value is</p>
+<p><span class="math display">\[
+\operatorname{MAE}=\frac{1}{2N}\sum_{n=1}^{N}
+\left(|\hat x_n-x_n|+|\hat y_n-y_n|\right).
+\]</span></p>
+<p>The simulator coordinates have no physical metre conversion. A value such as <code>0.02</code> therefore means 0.02 simulator world units per coordinate, not 2 cm.</p>
+</section>
+<section id="compare-equal-resources-when-possible" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="compare-equal-resources-when-possible"><span class="header-section-number">8.4</span> Compare equal resources when possible</h2>
 <p>Suppose two learned messages have seven <code>float32</code> values. Both cost 28 payload bytes. A lower error can then be discussed as a representation difference at equal measured payload.</p>
 <p>If one method also receives nine context values, payload equality is incomplete. The context audit adds their expected delivery cost rather than silently calling them free.</p>
 </section>
-<section id="keep-the-predictor-fixed" class="level2" data-number="8.4">
-<h2 data-number="8.4" class="anchored" data-anchor-id="keep-the-predictor-fixed"><span class="header-section-number">8.4</span> Keep the predictor fixed</h2>
+<section id="keep-the-predictor-fixed" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="keep-the-predictor-fixed"><span class="header-section-number">8.5</span> Keep the predictor fixed</h2>
 <p>When comparing message networks, the local recurrent predictor is frozen. If it were retrained differently for every message, an error change could come from a better predictor rather than better communication.</p>
 </section>
-<section id="use-interventions-not-only-normal-operation" class="level2" data-number="8.5">
-<h2 data-number="8.5" class="anchored" data-anchor-id="use-interventions-not-only-normal-operation"><span class="header-section-number">8.5</span> Use interventions, not only normal operation</h2>
+<section id="use-interventions-not-only-normal-operation" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="use-interventions-not-only-normal-operation"><span class="header-section-number">8.6</span> Use interventions, not only normal operation</h2>
 <p>A receiver might ignore the message and still predict well from context. Test this directly:</p>
 <ul>
 <li><strong>normal message:</strong> correct message for the transition;</li>
@@ -301,8 +325,8 @@ while using C payload bytes per evaluated step.</code></pre>
 </ul>
 <p>If normal, zero, and shuffled errors are identical, the trained path has not shown that message contents matter.</p>
 </section>
-<section id="repeat-randomness-without-overselling-it" class="level2" data-number="8.6">
-<h2 data-number="8.6" class="anchored" data-anchor-id="repeat-randomness-without-overselling-it"><span class="header-section-number">8.6</span> Repeat randomness without overselling it</h2>
+<section id="repeat-randomness-without-overselling-it" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="repeat-randomness-without-overselling-it"><span class="header-section-number">8.7</span> Repeat randomness without overselling it</h2>
 <p>Training is repeated with seeds <code>0</code> through <code>4</code>. For each seed, compare two methods on the same generated split. The paired difference is</p>
 <p><span class="math display">\[
 d_s = \operatorname{MAE}_{\text{receiver-conditioned},s}
@@ -310,8 +334,8 @@ d_s = \operatorname{MAE}_{\text{receiver-conditioned},s}
 \]</span></p>
 <p>A negative value favors the receiver-conditioned message on that seed. Reporting the mean, sample standard deviation, minimum, maximum, and raw rows describes stability. Five seeds are not a universal generalization or significance claim.</p>
 </section>
-<section id="record-enough-provenance-to-audit-the-number" class="level2" data-number="8.7">
-<h2 data-number="8.7" class="anchored" data-anchor-id="record-enough-provenance-to-audit-the-number"><span class="header-section-number">8.7</span> Record enough provenance to audit the number</h2>
+<section id="record-enough-provenance-to-audit-the-number" class="level2" data-number="8.8">
+<h2 data-number="8.8" class="anchored" data-anchor-id="record-enough-provenance-to-audit-the-number"><span class="header-section-number">8.8</span> Record enough provenance to audit the number</h2>
 <p>Each result should retain:</p>
 <ul>
 <li>configuration path and resolved values;</li>
@@ -326,6 +350,14 @@ d_s = \operatorname{MAE}_{\text{receiver-conditioned},s}
 <li>an explicit statement of unsupported conclusions.</li>
 </ul>
 <p>The JSON artifacts are primary evidence because they preserve raw fields. A plot is a summary, not a replacement for those fields.</p>
+<p>The artifact roles are deliberately different:</p>
+<ul>
+<li><strong>YAML config:</strong> requested environment, model, training, and output settings. It does not prove that a run completed.</li>
+<li><strong>Trajectory <code>.npz</code>:</strong> named observation, action, next-observation, diagnostic-state, and visibility arrays. It does not identify the learned weights or metric interpretation by itself.</li>
+<li><strong>Checkpoint <code>.pt</code>:</strong> learned parameter tensors and model metadata. It does not contain the reported scientific conclusion.</li>
+<li><strong>Metrics <code>.json</code>:</strong> resolved provenance, counts, scores, costs, and caveats. It does not show spatial behavior as clearly as a figure or replay.</li>
+<li><strong>Figure <code>.png</code>:</strong> a visual summary derived from metrics. It omits the raw rows and full-precision provenance.</li>
+</ul>
 
 
 </section>

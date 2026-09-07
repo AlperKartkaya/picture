@@ -4,9 +4,9 @@
     "href": "index.html",
     "title": "Predictive Communication Between Distributed World Models",
     "section": "",
-    "text": "1 Two aircraft, one hidden target\nImagine two small aircraft watching the same moving vehicle.\nAircraft A can currently see the vehicle. Aircraft B cannot. Both aircraft must estimate where the vehicle will be one tenth of a second from now.\nThis creates the entire problem studied in this repository:\nNo specialist vocabulary is needed yet. We have only four facts:",
+    "text": "1 Two simulated agents, one target outside a sensor radius\nImagine two aircraft-like points in a small two-dimensional simulation. Each agent detects the target only when the Euclidean distance to it is at most the configured sensor range.\nAgent A is currently within range, so its seven-value observation contains the target’s relative position. Agent B is outside its range, so those two coordinates are replaced by zeros and its visibility flag is zero. Both agents operate with a simulation time step of one tenth of a second.\nThis creates the entire problem studied in this repository:\nNo specialist vocabulary is needed yet. We have only four facts:",
     "crumbs": [
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two aircraft, one hidden target</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two simulated agents, one target outside a sensor radius</span>"
     ]
   },
   {
@@ -14,9 +14,9 @@
     "href": "index.html#a-tiny-numerical-version",
     "title": "Predictive Communication Between Distributed World Models",
     "section": "1.1 A tiny numerical version",
-    "text": "1.1 A tiny numerical version\nSuppose the vehicle is at \\(p_t = (-0.62, -0.39)\\) and moves with velocity \\(v_t = (0.35, -0.20)\\). With a time step of \\(\\Delta t = 0.1\\),\n\\[\np_{t+1} = p_t + v_t\\Delta t = (-0.585, -0.410).\n\\]\nIf B has no recent sighting, its estimate may be poor. If A sends current position and velocity, B can compute the next position. Later chapters ask whether four explicit numbers are the best message, whether a learned message can do better at equal cost, and what “better” means in a fair experiment.",
+    "text": "1.1 A tiny numerical version\nSuppose the vehicle is at \\(p_t = (-0.62, -0.39)\\) and moves with velocity \\(v_t = (0.35, -0.20)\\). With a time step of \\(\\Delta t = 0.1\\),\n\\[\np_{t+1} = p_t + v_t\\Delta t = (-0.585, -0.410).\n\\]\nIf B has no recent sighting, its estimate may be poor. If A sends current position and velocity, B can compute the next position. Later chapters ask whether four explicit numbers are the best message, whether a learned message can do better at equal measured payload, and what “better” means in a fair experiment.",
     "crumbs": [
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two aircraft, one hidden target</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two simulated agents, one target outside a sensor radius</span>"
     ]
   },
   {
@@ -24,19 +24,29 @@
     "href": "index.html#how-to-read-the-book",
     "title": "Predictive Communication Between Distributed World Models",
     "section": "1.2 How to read the book",
-    "text": "1.2 How to read the book\nThe chapters follow conceptual prerequisites rather than repository history:\nphysical scene\n    -&gt; local observations\n    -&gt; prediction over time\n    -&gt; memory and a world model\n    -&gt; a communication need\n    -&gt; message content and cost\n    -&gt; fair experiments\n    -&gt; interpretation\n    -&gt; representation prediction and JEPA\nWhen a concept appears, the text gives its problem, intuition, minimal formalism, a small example, and the exact repository code that realizes it. Historical development notes belong in docs/research/lab-notebook/ and design decisions belong in docs/adr/; they are not the organizing principle here.",
+    "text": "1.2 How to read the book\nThe chapters follow conceptual prerequisites rather than repository history:\nsimulated scene\n    -&gt; local observations\n    -&gt; prediction over time\n    -&gt; memory and a world model\n    -&gt; a communication need\n    -&gt; message content and cost\n    -&gt; fair experiments\n    -&gt; interpretation\n    -&gt; representation prediction and JEPA\nWhen a concept appears, the text gives its problem, intuition, minimal formalism, a small example, and the exact repository code that realizes it. Historical development notes belong in docs/research/lab-notebook/ and design decisions belong in docs/adr/; they are not the organizing principle here.",
     "crumbs": [
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two aircraft, one hidden target</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two simulated agents, one target outside a sensor radius</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#how-to-read-an-evidence-claim",
+    "href": "index.html#how-to-read-an-evidence-claim",
+    "title": "Predictive Communication Between Distributed World Models",
+    "section": "1.3 How to read an evidence claim",
+    "text": "1.3 How to read an evidence claim\nEvery result in this book should answer the same six questions:\n\nData: which .npz trajectory file supplied the transitions?\nSplit: which episodes trained the model and which episodes were held out?\nTarget: which two numbers were predicted?\nSubset: were all held-out steps scored, or only steps where A saw the target and B did not?\nMetric and unit: how was error reduced to one number, and what does that number measure?\nProvenance: which YAML config, random seed, JSON metrics file, checkpoint, and figure belong to the claim?\n\nThe results chapter supplies those fields directly instead of requiring the reader to infer them from milestone names.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two simulated agents, one target outside a sensor radius</span>"
     ]
   },
   {
     "objectID": "index.html#evidence-boundary",
     "href": "index.html#evidence-boundary",
     "title": "Predictive Communication Between Distributed World Models",
-    "section": "1.3 Evidence boundary",
-    "text": "1.3 Evidence boundary\nThe repository uses a deterministic two-agent software fixture with vector observations. It does not contain physical aircraft, cameras, a radio channel, hardware-in-the-loop tests, or autonomous control learned through reinforcement learning.",
+    "section": "1.4 Evidence boundary",
+    "text": "1.4 Evidence boundary\nThe repository uses a deterministic two-agent software fixture with vector observations and distance-threshold visibility. It does not contain physical aircraft, cameras, buildings or other occluding geometry, a radio channel, hardware-in-the-loop tests, or autonomous control learned through reinforcement learning.",
     "crumbs": [
-      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two aircraft, one hidden target</span>"
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Two simulated agents, one target outside a sensor radius</span>"
     ]
   },
   {
@@ -84,7 +94,7 @@
     "href": "01-project-question.html#the-question-we-can-actually-test",
     "title": "2  From the scene to a precise question",
     "section": "2.4 The question we can actually test",
-    "text": "2.4 The question we can actually test\n\nOn steps where the sender sees the moving target and the receiver does not, how much does each message reduce next-position error, and how many measured payload bytes does it require?\n\nEvery noun in this question corresponds to a stored tensor, function, or metric:\n\nPrediction target: ground_truth_state[..., :2] + velocity * dt\nVisibility mask: TrajectoryBatch.visibility\nError calculation: src/predictive_comm/evaluation/communication.py\nRecorded examples: experiments/artifacts/*.json\nOne-step trace: build_tracking_step_trace in src/predictive_comm/ui/services.py",
+    "text": "2.4 The question we can actually test\n\nOn steps where the sender sees the moving target and the receiver does not, how much does each message reduce next-position error, and how many measured payload bytes does it require?\n\nEvery noun in this question corresponds to a stored tensor, function, or metric:\n\nPrediction target: ground_truth_state[..., :2] + velocity * dt\nVisibility mask: TrajectoryBatch.visibility\nError calculation: the evaluation/communication.py module.\nRecorded examples: experiments/artifacts/*.json\nOne-step trace: build_tracking_step_trace. Find this function in services.py under src/predictive_comm/ui/.\n\nThe evaluation module is relative to src/predictive_comm/.",
     "crumbs": [
       "<span class='chapter-number'>2</span>  <span class='chapter-title'>From the scene to a precise question</span>"
     ]
@@ -104,7 +114,7 @@
     "href": "02-multi-agent-setting.html#world-state-is-not-local-knowledge",
     "title": "3  What each agent can observe",
     "section": "",
-    "text": "index  meaning                         sender example  receiver example\n0      agent x position                   -1.00             1.00\n1      agent y position                    0.00             0.00\n2      agent x velocity                    0.00             0.00\n3      agent y velocity                    0.00             0.00\n4      relative target x                   0.38             0.00\n5      relative target y                  -0.39             0.00\n6      target visible                      1.00             0.00\n\nobservations: [episodes, time, agents, 7]\nactions:      [episodes, time, agents, 2]\nvisibility:   [episodes, time, agents]\nworld state:  [episodes, time, 8]       # diagnostic only",
+    "text": "index  meaning               sender  receiver\n0      agent x position       -1.00      1.00\n1      agent y position        0.00      0.00\n2      agent x velocity        0.00      0.00\n3      agent y velocity        0.00      0.00\n4      relative target x       0.38      0.00\n5      relative target y      -0.39      0.00\n6      target visible          1.00      0.00\n\nobservations: [episodes, time, agents, 7]\nactions:      [episodes, time, agents, 2]\nvisibility:   [episodes, time, agents]\nworld state:  [episodes, time, 8]       # diagnostic only",
     "crumbs": [
       "<span class='chapter-number'>3</span>  <span class='chapter-title'>What each agent can observe</span>"
     ]
@@ -144,7 +154,7 @@
     "href": "02-multi-agent-setting.html#repository-mapping",
     "title": "3  What each agent can observe",
     "section": "3.5 Repository mapping",
-    "text": "3.5 Repository mapping\n\nEnvironment: src/predictive_comm/envs/tracking.py\nScripted controller and collection: src/predictive_comm/data.py\nTensor validation and serialization: TrajectoryBatch\nContract tests: tests/test_tracking_env.py and tests/test_data.py\n\nPettingZoo supplies the standard parallel multi-agent API. The fixture omits cameras, occluding geometry, sensor noise, identity confusion, radio behavior, and real flight dynamics.",
+    "text": "3.5 Repository mapping\n\nEnvironment: envs/tracking.py, under src/predictive_comm/.\nScripted controller and collection: src/predictive_comm/data.py\nTensor validation and serialization: TrajectoryBatch\nEnvironment tests: tests/test_tracking_env.py.\nCollection tests: tests/test_data.py.\n\nPettingZoo supplies the standard parallel multi-agent API. The fixture omits cameras, occluding geometry, sensor noise, identity confusion, radio behavior, and real flight dynamics.",
     "crumbs": [
       "<span class='chapter-number'>3</span>  <span class='chapter-title'>What each agent can observe</span>"
     ]
@@ -184,7 +194,7 @@
     "href": "03-world-models.html#training-and-rollout",
     "title": "4  Prediction needs memory",
     "section": "4.4 Training and rollout",
-    "text": "4.4 Training and rollout\nThe teacher-forced mean-squared objective is\n\\[\n\\mathcal{L} = \\frac{1}{BTAO}\\sum(\\hat o_{t+1}-o_{t+1})^2.\n\\]\nDuring teacher forcing, the model receives the recorded observation at every step. During an autoregressive rollout, it consumes its own previous prediction. Small errors can therefore accumulate.\n\nThe encoder, GRU, and prediction head are learned.\nNo pretrained model is downloaded.\nBoth agents share parameters but maintain separate hidden states.\nNo agent’s tensor crosses into the other agent’s stream here.\n\nCode mapping:\n\nModel: src/predictive_comm/world_models/gru.py\nTraining loop: src/predictive_comm/training.py\nTraining script: scripts/train_world_model.py\nTests: tests/test_world_model.py\n\nThe GRU is a learning instrument, not a claim that neural tracking is superior to a Kalman filter or explicit constant-velocity estimator.",
+    "text": "4.4 Training and rollout\nThe teacher-forced mean-squared objective is\n\\[\n\\mathcal{L} = \\frac{1}{BTAO}\\sum(\\hat o_{t+1}-o_{t+1})^2.\n\\]\nDuring teacher forcing, the model receives the recorded observation at every step. During an autoregressive rollout, it consumes its own previous prediction. Small errors can therefore accumulate.\n\nThe encoder, GRU, and prediction head are learned.\nNo pretrained model is downloaded.\nBoth agents share parameters but maintain separate hidden states.\nNo agent’s tensor crosses into the other agent’s stream here.\n\nCode mapping:\n\nModel: world_models/gru.py, under src/predictive_comm/.\nTraining loop: src/predictive_comm/training.py\nTraining script: scripts/train_world_model.py\nTests: tests/test_world_model.py\n\nThe GRU is a learning instrument, not a claim that neural tracking is superior to a Kalman filter or explicit constant-velocity estimator.",
     "crumbs": [
       "<span class='chapter-number'>4</span>  <span class='chapter-title'>Prediction needs memory</span>"
     ]
@@ -214,7 +224,7 @@
     "href": "05-communication.html#from-an-upper-bound-to-causal-messages",
     "title": "5  The blind spot creates a communication problem",
     "section": "5.2 From an upper bound to causal messages",
-    "text": "5.2 From an upper bound to causal messages\nA deployable sender should construct a message from information it actually possesses. Several progressively less explicit choices are useful comparisons:\n\nRaw local observation: send the sender’s seven observed values.\nStructured local track: send estimated target position, velocity, and a visibility flag.\nFull predictive state: send the recurrent hidden vector.\nFixed learned projection: map the hidden vector to a smaller fixed-size message.\nInnovation: send the difference between the sender’s track and what the receiver is believed to know.\nReceiver-conditioned learned message: let a network use sender state and receiver context to decide the message contents.\n\nThis list is introduced after the transparent cases because each choice answers a concrete question: send measurements, state estimates, internal features, differences, or receiver-specific information?",
+    "text": "5.2 From an upper bound to causal messages\nA deployable sender should construct a message from information it actually possesses. Several progressively less explicit choices are useful comparisons:\n\nRaw local observation: send the sender’s seven observed values.\nStructured local track: send estimated target x/y position and x/y velocity: four float32 values, or 16 bytes. The sender uses visibility while maintaining its track; it does not transmit a fifth visibility value.\nFull predictive state: send the recurrent hidden vector.\nFixed learned projection: map the hidden vector to a smaller fixed-size message.\nInnovation: send the difference between the sender’s track and what the receiver is believed to know.\nReceiver-conditioned learned message: let a network use sender state and receiver context to decide the message contents.\n\nThis list is introduced after the transparent cases because each choice answers a concrete question: send measurements, state estimates, internal features, differences, or receiver-specific information?\nThe current structured-track evaluator computes the prediction directly from the local track and charges the four fields that would be transmitted. Its 16-byte value is payload accounting, not evidence of packet serialization or delivery through a channel.",
     "crumbs": [
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>The blind spot creates a communication problem</span>"
     ]
@@ -244,7 +254,7 @@
     "href": "05-communication.html#repository-mapping",
     "title": "5  The blind spot creates a communication problem",
     "section": "5.5 Repository mapping",
-    "text": "5.5 Repository mapping\n\nTransparent comparison: evaluation/communication.py\nCausal message baselines: evaluation/m3_baselines.py\nInnovation and receiver-conditioned model: evaluation/m4_learned.py\nContext-cost audit: evaluation/m5_cost.py\nRepeated-seed summary: evaluation/m5_replication.py\n\nThe filenames retain historical identifiers so artifacts remain reproducible; the concepts do not depend on those identifiers.",
+    "text": "5.5 Repository mapping\n\nTransparent comparison: evaluation/communication.py\nCausal message baselines: evaluation/m3_baselines.py\nLearned messages: evaluation/m4_learned.py.\nContext-cost audit: evaluation/m5_cost.py\nRepeated-seed summary: evaluation/m5_replication.py\n\nThe filenames retain historical identifiers so artifacts remain reproducible; the concepts do not depend on those identifiers.",
     "crumbs": [
       "<span class='chapter-number'>5</span>  <span class='chapter-title'>The blind spot creates a communication problem</span>"
     ]
@@ -324,7 +334,7 @@
     "href": "08-implementation.html",
     "title": "7  Follow one transition through the code",
     "section": "",
-    "text": "7.1 1. Create the world\nThis chapter maps the physical story to files and tensors. Read it after the scenario, observation, prediction, and communication chapters; otherwise the module names are just labels.\nCooperativeTrackingEnv in src/predictive_comm/envs/tracking.py stores agent positions, target position, target velocity, sensor range, and time step.\nThe environment implements PettingZoo’s ParallelEnv. PettingZoo standardizes reset/step semantics and agent dictionaries; project code defines the actual tracking state and observation meaning.",
+    "text": "7.1 1. Create the world\nThis chapter maps the physical story to files and tensors. Read it after the scenario, observation, prediction, and communication chapters; otherwise the module names are just labels.\nThe environment class is CooperativeTrackingEnv. Its module is envs/tracking.py, under src/predictive_comm/. It stores agent positions, target position, target velocity, sensor range, and time step.\nThe environment implements PettingZoo’s ParallelEnv. PettingZoo standardizes reset/step semantics and agent dictionaries; project code defines the actual tracking state and observation meaning.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Follow one transition through the code</span>"
     ]
@@ -374,7 +384,7 @@
     "href": "08-implementation.html#construct-a-transparent-communication-comparison",
     "title": "7  Follow one transition through the code",
     "section": "7.5 5. Construct a transparent communication comparison",
-    "text": "7.5 5. Construct a transparent communication comparison\nevaluate_structured_communication computes the next target position and a boolean mask:\nsender_only = sender_visible & ~receiver_visible\nIt evaluates no communication and the ideal structured message on both all steps and this focused subset. Because the structured message uses diagnostic state, the code and prose label it as an upper bound.",
+    "text": "7.5 5. Construct a transparent communication comparison\nThe transparent evaluator computes the next target position and a boolean mask. Its function is named evaluate_structured_communication:\nsender_only = sender_visible & ~receiver_visible\nIt evaluates no communication and the ideal structured message on both all steps and this focused subset. Because the structured message uses diagnostic state, the code and prose label it as an upper bound.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Follow one transition through the code</span>"
     ]
@@ -384,7 +394,7 @@
     "href": "08-implementation.html#train-a-message-while-freezing-local-prediction",
     "title": "7  Follow one transition through the code",
     "section": "7.6 6. Train a message while freezing local prediction",
-    "text": "7.6 6. Train a message while freezing local prediction\nThe causal baseline evaluator first trains the local GRU. The receiver-conditioned evaluator then restores that state, calls requires_grad_(False) on its parameters, and trains only:\nmessage_projection parameters\nprediction_head parameters\nThis prevents an improved local world model from being mistaken for an improved communication representation.",
+    "text": "7.6 6. Train a message while freezing local prediction\nThe causal baseline evaluator first trains the local GRU. The receiver-conditioned evaluator restores and freezes that state. It disables gradients with requires_grad_(False) and trains only:\nmessage_projection parameters\nprediction_head parameters\nThis prevents an improved local world model from being mistaken for an improved communication representation.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Follow one transition through the code</span>"
     ]
@@ -394,7 +404,7 @@
     "href": "08-implementation.html#write-evidence-as-artifacts",
     "title": "7  Follow one transition through the code",
     "section": "7.7 7. Write evidence as artifacts",
-    "text": "7.7 7. Write evidence as artifacts\nScripts under scripts/ resolve YAML configuration, run the project functions, and write named artifacts under experiments/artifacts/:\ntrajectory .npz   arrays used by the experiment\ncheckpoint .pt    learned parameter state\nmetrics .json     config, seed, split, errors, costs, caveats\nfigure .png       human-readable summary\nThe Streamlit workbench uses the same files and services. Its first view extracts one exact transition with build_tracking_step_trace; it does not invent a separate demonstration dataset.",
+    "text": "7.7 7. Write evidence as artifacts\nScripts under scripts/ resolve YAML configuration, run the project functions, and write named artifacts under experiments/artifacts/:\ntrajectory .npz   arrays used by the experiment\ncheckpoint .pt    learned parameter state\nmetrics .json     config, seed, split, errors, costs, caveats\nfigure .png       human-readable summary\nThe run script, YAML config, and metrics JSON connect these files. The M4 JSON records the config, trajectory, and checkpoint paths; the evaluation script creates the figure from the same metrics at the conventional sibling path. For the seed-0 receiver-conditioned experiment, the chain is:\nconfiguration\n    m4_receiver_conditioned.yaml\ndata\n    tracking_m4_trajectories.npz\nlearned state\n    m4_receiver_conditioned.pt\nnumeric record\n    m4_metrics.json\nfigure\n    m4_communication_tradeoff.png\nThe configuration lives under configs/communication/. The other four files live under experiments/artifacts/.\nThe trajectory is the evaluated data, the checkpoint is learned state, the JSON is the auditable numerical record, and the PNG is a presentation of selected JSON fields. A figure is therefore never the sole source of a numerical claim.\nm5_cost_audit.json is a special case: it reads m4_metrics.json and changes only resource accounting. It has no new trajectory or checkpoint because it does not retrain or recompute predictions. m5_seed_replication.json is another special case: it retains the per-seed rows and aggregate summaries in one file; its configured output trajectory path is not used as a single shared dataset because each seed generates its own trajectories in memory.\nThe Streamlit workbench uses the same files and services. Its first view extracts one exact transition with build_tracking_step_trace; it does not invent a separate demonstration dataset.\nIf the narrow-range teaching trajectory is missing, the first workbench view offers to generate it through the existing structured-comparison service and its M2 configuration. The M1 data-generation action produces a different file; it cannot repair this missing teaching fixture.",
     "crumbs": [
       "<span class='chapter-number'>7</span>  <span class='chapter-title'>Follow one transition through the code</span>"
     ]
@@ -434,7 +444,17 @@
     "href": "07-experimental-design.html#separate-training-and-evaluation-episodes",
     "title": "8  How to make the comparison fair",
     "section": "8.2 Separate training and evaluation episodes",
-    "text": "8.2 Separate training and evaluation episodes\nIf a model is evaluated on the same episodes used to fit its weights, it may memorize peculiarities instead of learning a reusable rule. The repository uses the first 75% of episodes for training and the final 25% for validation.\nBecause episodes are generated from deterministic seeds, the split is reproducible. Reproducible does not mean broadly representative; it only means another run can reconstruct the same evidence.",
+    "text": "8.2 Separate training and evaluation episodes\nIf a model is evaluated on the same episodes used to fit its weights, it may memorize peculiarities instead of learning a reusable rule. The repository uses the first 75% of episodes for training and the final 25% for validation.\nBecause episodes are generated from deterministic seeds, the split is reproducible. Reproducible does not mean broadly representative; it only means another run can reconstruct the same evidence.\nThe recorded experiments use these evaluation shapes:\n\nLocal recurrent rollout: 16 episodes × 32 steps at seed 0. Episodes 0–11 train the model. Episode 12 is the displayed first held-out rollout, containing 32 scored steps.\nTransparent communication need: 128 episodes × 32 steps at seed 0. No weights are learned, so all 4,096 transitions are evaluated; 496 are focused.\nLearned communication at seed 0: 128 episodes × 32 steps. Episodes 0–95 fit the model and episodes 96–127 provide 1,024 held-out transitions; 119 are focused.\nFive-seed repetition: the same 128 × 32 protocol and 96/32 episode split run at seeds 0–4. Every seed contributes 1,024 held-out transitions, of which 119 are focused.\n\n“Focused” always means that the sender’s visibility flag is true and the receiver’s is false at the current transition. The count is reported because a focused average without its denominator can hide how little data supports it.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>How to make the comparison fair</span>"
+    ]
+  },
+  {
+    "objectID": "07-experimental-design.html#keep-the-two-prediction-targets-separate",
+    "href": "07-experimental-design.html#keep-the-two-prediction-targets-separate",
+    "title": "8  How to make the comparison fair",
+    "section": "8.3 Keep the two prediction targets separate",
+    "text": "8.3 Keep the two prediction targets separate\nThe early recurrent-model rollout and the communication experiments report different quantities:\n\nThe recurrent rollout compares agent 0’s predicted next local x/y position (next_observations[..., 0, :2]) with the recorded next local x/y position.\nThe communication experiments compare predicted next target x/y position with the diagnostic target position advanced by the recorded target velocity for dt = 0.1.\n\nBoth use mean absolute error over two coordinates, expressed in simulator world units per coordinate. They must not be presented as the same metric merely because both JSON fields contain the phrase position_mae.\nFor predictions \\(\\hat p_n=(\\hat x_n,\\hat y_n)\\) and labels \\(p_n=(x_n,y_n)\\) over \\(N\\) selected transitions, the reported value is\n\\[\n\\operatorname{MAE}=\\frac{1}{2N}\\sum_{n=1}^{N}\n\\left(|\\hat x_n-x_n|+|\\hat y_n-y_n|\\right).\n\\]\nThe simulator coordinates have no physical metre conversion. A value such as 0.02 therefore means 0.02 simulator world units per coordinate, not 2 cm.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>How to make the comparison fair</span>"
     ]
@@ -443,8 +463,8 @@
     "objectID": "07-experimental-design.html#compare-equal-resources-when-possible",
     "href": "07-experimental-design.html#compare-equal-resources-when-possible",
     "title": "8  How to make the comparison fair",
-    "section": "8.3 Compare equal resources when possible",
-    "text": "8.3 Compare equal resources when possible\nSuppose two learned messages have seven float32 values. Both cost 28 payload bytes. A lower error can then be discussed as a representation difference at equal measured payload.\nIf one method also receives nine context values, payload equality is incomplete. The context audit adds their expected delivery cost rather than silently calling them free.",
+    "section": "8.4 Compare equal resources when possible",
+    "text": "8.4 Compare equal resources when possible\nSuppose two learned messages have seven float32 values. Both cost 28 payload bytes. A lower error can then be discussed as a representation difference at equal measured payload.\nIf one method also receives nine context values, payload equality is incomplete. The context audit adds their expected delivery cost rather than silently calling them free.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>How to make the comparison fair</span>"
     ]
@@ -453,8 +473,8 @@
     "objectID": "07-experimental-design.html#keep-the-predictor-fixed",
     "href": "07-experimental-design.html#keep-the-predictor-fixed",
     "title": "8  How to make the comparison fair",
-    "section": "8.4 Keep the predictor fixed",
-    "text": "8.4 Keep the predictor fixed\nWhen comparing message networks, the local recurrent predictor is frozen. If it were retrained differently for every message, an error change could come from a better predictor rather than better communication.",
+    "section": "8.5 Keep the predictor fixed",
+    "text": "8.5 Keep the predictor fixed\nWhen comparing message networks, the local recurrent predictor is frozen. If it were retrained differently for every message, an error change could come from a better predictor rather than better communication.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>How to make the comparison fair</span>"
     ]
@@ -463,8 +483,8 @@
     "objectID": "07-experimental-design.html#use-interventions-not-only-normal-operation",
     "href": "07-experimental-design.html#use-interventions-not-only-normal-operation",
     "title": "8  How to make the comparison fair",
-    "section": "8.5 Use interventions, not only normal operation",
-    "text": "8.5 Use interventions, not only normal operation\nA receiver might ignore the message and still predict well from context. Test this directly:\n\nnormal message: correct message for the transition;\nzero message: replace all message values with zero;\nshuffled message: attach messages to the wrong transitions.\n\nIf normal, zero, and shuffled errors are identical, the trained path has not shown that message contents matter.",
+    "section": "8.6 Use interventions, not only normal operation",
+    "text": "8.6 Use interventions, not only normal operation\nA receiver might ignore the message and still predict well from context. Test this directly:\n\nnormal message: correct message for the transition;\nzero message: replace all message values with zero;\nshuffled message: attach messages to the wrong transitions.\n\nIf normal, zero, and shuffled errors are identical, the trained path has not shown that message contents matter.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>How to make the comparison fair</span>"
     ]
@@ -473,8 +493,8 @@
     "objectID": "07-experimental-design.html#repeat-randomness-without-overselling-it",
     "href": "07-experimental-design.html#repeat-randomness-without-overselling-it",
     "title": "8  How to make the comparison fair",
-    "section": "8.6 Repeat randomness without overselling it",
-    "text": "8.6 Repeat randomness without overselling it\nTraining is repeated with seeds 0 through 4. For each seed, compare two methods on the same generated split. The paired difference is\n\\[\nd_s = \\operatorname{MAE}_{\\text{receiver-conditioned},s}\n    - \\operatorname{MAE}_{\\text{fixed projection},s}.\n\\]\nA negative value favors the receiver-conditioned message on that seed. Reporting the mean, sample standard deviation, minimum, maximum, and raw rows describes stability. Five seeds are not a universal generalization or significance claim.",
+    "section": "8.7 Repeat randomness without overselling it",
+    "text": "8.7 Repeat randomness without overselling it\nTraining is repeated with seeds 0 through 4. For each seed, compare two methods on the same generated split. The paired difference is\n\\[\nd_s = \\operatorname{MAE}_{\\text{receiver-conditioned},s}\n    - \\operatorname{MAE}_{\\text{fixed projection},s}.\n\\]\nA negative value favors the receiver-conditioned message on that seed. Reporting the mean, sample standard deviation, minimum, maximum, and raw rows describes stability. Five seeds are not a universal generalization or significance claim.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>How to make the comparison fair</span>"
     ]
@@ -483,8 +503,8 @@
     "objectID": "07-experimental-design.html#record-enough-provenance-to-audit-the-number",
     "href": "07-experimental-design.html#record-enough-provenance-to-audit-the-number",
     "title": "8  How to make the comparison fair",
-    "section": "8.7 Record enough provenance to audit the number",
-    "text": "8.7 Record enough provenance to audit the number\nEach result should retain:\n\nconfiguration path and resolved values;\nrandom seed;\ntraining and validation sizes;\nfocused-subset count;\nmodel dimensions and parameter count;\nmetric definition and units;\npayload assumptions;\ngit commit, platform, and dependency version;\ntrajectory, checkpoint, metric, and figure paths;\nan explicit statement of unsupported conclusions.\n\nThe JSON artifacts are primary evidence because they preserve raw fields. A plot is a summary, not a replacement for those fields.",
+    "section": "8.8 Record enough provenance to audit the number",
+    "text": "8.8 Record enough provenance to audit the number\nEach result should retain:\n\nconfiguration path and resolved values;\nrandom seed;\ntraining and validation sizes;\nfocused-subset count;\nmodel dimensions and parameter count;\nmetric definition and units;\npayload assumptions;\ngit commit, platform, and dependency version;\ntrajectory, checkpoint, metric, and figure paths;\nan explicit statement of unsupported conclusions.\n\nThe JSON artifacts are primary evidence because they preserve raw fields. A plot is a summary, not a replacement for those fields.\nThe artifact roles are deliberately different:\n\nYAML config: requested environment, model, training, and output settings. It does not prove that a run completed.\nTrajectory .npz: named observation, action, next-observation, diagnostic-state, and visibility arrays. It does not identify the learned weights or metric interpretation by itself.\nCheckpoint .pt: learned parameter tensors and model metadata. It does not contain the reported scientific conclusion.\nMetrics .json: resolved provenance, counts, scores, costs, and caveats. It does not show spatial behavior as clearly as a figure or replay.\nFigure .png: a visual summary derived from metrics. It omits the raw rows and full-precision provenance.",
     "crumbs": [
       "<span class='chapter-number'>8</span>  <span class='chapter-title'>How to make the comparison fair</span>"
     ]
@@ -564,7 +584,7 @@
     "href": "04-jepa.html#the-joint-embedding-predictive-idea",
     "title": "10  Why predict representations instead of observations?",
     "section": "",
-    "text": "context observation -&gt; context encoder -&gt; context representation\n                                             |\n                                             v\n                                          predictor\n                                             |\n                                             v\ntarget observation  -&gt; target encoder  -&gt; target representation\n                                      compare here",
+    "text": "context observation\n    -&gt; context encoder -&gt; context representation\n    -&gt; predictor -&gt; predicted target representation\n\ntarget observation\n    -&gt; target encoder -&gt; target representation\n\ncompare predicted and target representations",
     "crumbs": [
       "<span class='chapter-number'>10</span>  <span class='chapter-title'>Why predict representations instead of observations?</span>"
     ]
@@ -604,7 +624,27 @@
     "href": "10-results.html",
     "title": "11  Worked evidence from the repository",
     "section": "",
-    "text": "11.1 Can the recurrent predictor roll forward?\nThis chapter reads the recorded artifacts as worked examples. The section names describe the question being tested rather than the order in which code was written.\nThe small GRU has 19,911 trainable parameters. In one recorded held-out rollout, position MAE is 0.4102 at the first predicted step and 0.1907 at the last. The values show that the data, model, training loop, and rollout path execute. They do not establish superiority over a classical tracker or broad generalization.\nArtifact: experiments/artifacts/m1_metrics.json",
+    "text": "11.1 Metric key\nThis chapter reads recorded local artifacts as worked examples. Each section states the data source, split, prediction target, evaluated subset, metric unit, configuration, seed, and file role before interpreting a number.\nThe raw run directory, experiments/artifacts/, is ignored by Git. A fresh checkout includes this rendered account and the exported replay, but may not contain the trajectories, checkpoints, or metrics named below. Those files must be reproduced locally from the recorded configurations. An absent file is missing evidence in that checkout, not a zero score or a failed experiment.\nUnless a section says otherwise, communication results predict the target’s next (x, y) position. MAE averages the absolute x and y errors across the selected transitions and is reported in simulator world units per coordinate. “All-step MAE” uses every held-out transition. “Focused MAE” uses only held-out transitions where agent 0 sees the target and agent 1 does not.\nTo keep filenames readable, this chapter uses these common directories:\nThe local recurrent config is the one exception; it is stored in configs/world_model/.",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
+    ]
+  },
+  {
+    "objectID": "10-results.html#metric-key",
+    "href": "10-results.html#metric-key",
+    "title": "11  Worked evidence from the repository",
+    "section": "",
+    "text": "configs/communication/\n    communication experiment settings\nexperiments/artifacts/\n    trajectories, weights, metrics, figures",
+    "crumbs": [
+      "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
+    ]
+  },
+  {
+    "objectID": "10-results.html#can-the-recurrent-predictor-roll-forward",
+    "href": "10-results.html#can-the-recurrent-predictor-roll-forward",
+    "title": "11  Worked evidence from the repository",
+    "section": "11.2 Can the recurrent predictor roll forward?",
+    "text": "11.2 Can the recurrent predictor roll forward?\nThis result uses tracking_trajectories.npz, selected by gru.yaml. The file contains 16 episodes of 32 steps at seed 0. Episodes 0–11 train the 19,911-parameter GRU; episodes 12–15 are held out. The displayed autoregressive rollout is episode index 12.\nHere the two scored values are agent 0’s next local x/y coordinates, taken from next_observations[..., 0, :2]. They are not target coordinates. The first-step MAE is 0.4102 and the final, 32nd-step MAE is 0.1907 simulator world units per coordinate. A smaller final value does not prove that rollout error improves with horizon; these are two points on one trajectory whose geometry changes over time.\n\nMetrics and run metadata: m1_metrics.json\nLearned weights: gru_world_model.pt\nRollout visualization: gru_rollout.png\nProvenance limitation: the M1 JSON records config-derived dimensions, seed, split, commit, and scores, but omits the trajectory path; the associated YAML config supplies that path.\n\nThe result proves that the recurrent data, training, and autoregressive rollout paths execute on one held-out episode. It does not compare tracking methods or show broad generalization.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
     ]
@@ -613,8 +653,8 @@
     "objectID": "10-results.html#does-the-receiver-have-a-real-information-gap",
     "href": "10-results.html#does-the-receiver-have-a-real-information-gap",
     "title": "11  Worked evidence from the repository",
-    "section": "11.2 Does the receiver have a real information gap?",
-    "text": "11.2 Does the receiver have a real information gap?\nOn 496 sender-visible/receiver-blind transitions:\n\n\n\ncase\nfocused next-position MAE\npayload per step\n\n\n\n\nno communication\n0.3231\n0 bytes\n\n\nideal structured upper bound\n0.0000\n16 bytes\n\n\n\n\n\n\n\n\n\nFigure 11.1: Prediction quality versus measured payload for the transparent comparison\n\n\n\nThe zero error is expected because the structured case uses diagnostic current position and velocity. The useful conclusion is narrower: the fixture contains steps where information available on the sender side can eliminate receiver prediction error.\nArtifact: experiments/artifacts/m2_metrics.json",
+    "section": "11.3 Does the receiver have a real information gap?",
+    "text": "11.3 Does the receiver have a real information gap?\nThis transparent comparison uses m2_structured.yaml, seed 0, and tracking_m2_trajectories.npz: 128 episodes × 32 steps with dt = 0.1 and sensor range 0.6. No weights are fitted, so all 4,096 transitions are evaluated; 496 satisfy the focused visibility condition.\n\n\n\ncase\nfocused MAE\npayload bytes/step\n\n\n\n\nno communication\n0.3231\n0 bytes\n\n\nideal structured upper bound\n0.0000\n16 bytes\n\n\n\n\n\n\n\n\n\nFigure 11.1: Prediction quality versus measured payload for the transparent comparison\n\n\n\nThe zero error is expected because the structured case reads diagnostic current target position and velocity, then applies the same deterministic transition as the label. It is an oracle upper bound rather than a deployable message.\n\nMetrics, counts, config path, trajectory path, and caveat: m2_metrics.json\nFigure: m2_communication_tradeoff.png.\n\nThe useful conclusion is narrow: this fixture contains a measured information gap on 496 transitions. The result does not show that a causal sender can attain zero error.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
     ]
@@ -623,8 +663,8 @@
     "objectID": "10-results.html#how-do-causal-message-choices-compare",
     "href": "10-results.html#how-do-causal-message-choices-compare",
     "title": "11  Worked evidence from the repository",
-    "section": "11.3 How do causal message choices compare?",
-    "text": "11.3 How do causal message choices compare?\nThe sender-local comparison removes the diagnostic oracle from the messages. The focused errors for one recorded seed are:\n\n\n\nmessage\nfocused MAE\npayload per step\n\n\n\n\nno communication\n0.3195\n0 bytes\n\n\nraw local observation\n0.0275\n28 bytes\n\n\nstructured local track\n0.0275\n16 bytes\n\n\nfull 64-value predictive state\n0.0274\n256 bytes\n\n\nlearned seven-value projection\n0.0269\n28 bytes\n\n\n\n\n\n\n\n\n\nFigure 11.2: Causal message choices at their measured payloads\n\n\n\nThe structured track nearly matches larger learned representations in this simple fixture. That is evidence against assuming a learned latent is automatically necessary.\nArtifact: experiments/artifacts/m3_metrics.json",
+    "section": "11.4 How do causal message choices compare?",
+    "text": "11.4 How do causal message choices compare?\nThe configuration is m3_baselines.yaml, with seed 0. The trajectory file is tracking_m3_trajectories.npz. It contains 128 episodes × 32 steps, with episodes 0–95 used for fitting and episodes 96–127 held out. All 1,024 held-out transitions are scored; 119 are sender-visible/receiver-blind. The GRU trains for 20 epochs and is frozen before the learned fusion heads train for 250 epochs.\nThe messages use sender-local histories; diagnostic target state is used only as the supervised label. Focused held-out errors are:\n\n\n\nmessage\nfocused MAE\npayload bytes/step\n\n\n\n\nno communication\n0.3195\n0 bytes\n\n\nraw local observation\n0.0275\n28 bytes\n\n\nstructured local track\n0.0275\n16 bytes\n\n\nfull 64-value predictive state\n0.0274\n256 bytes\n\n\nlearned seven-value projection\n0.0269\n28 bytes\n\n\n\n\n\n\n\n\n\nFigure 11.2: Causal message choices at their measured payloads\n\n\n\nThe structured local track and raw local observation happen to produce the same estimate in this implementation, so their identical error is expected even though their payloads differ. The 16-byte structured track also nearly matches the larger learned representations on this focused subset.\n\nMetrics, split, counts, training losses, costs, and caveat: m3_metrics.json\nLearned GRU and fusion-head state: m3_baselines.pt\nFigure source: m3_communication_tradeoff.png\n\nThis is evidence that a simple structured baseline remains competitive in the seed-0 fixture. It is not evidence that learned messages are unnecessary in other tasks.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
     ]
@@ -633,8 +673,8 @@
     "objectID": "10-results.html#does-receiver-conditioning-help-at-equal-payload",
     "href": "10-results.html#does-receiver-conditioning-help-at-equal-payload",
     "title": "11  Worked evidence from the repository",
-    "section": "11.4 Does receiver conditioning help at equal payload?",
-    "text": "11.4 Does receiver conditioning help at equal payload?\nThe fixed learned projection and receiver-conditioned message both contain seven float32 values, so each measured message payload is 28 bytes.\n\n\n\nseven-value message\nfocused MAE\n\n\n\n\nfixed projection\n0.0269\n\n\nreceiver-conditioned\n0.0203\n\n\n\nThe message interventions are more important than the small difference alone:\n\n\n\nreceiver input\nfocused MAE\n\n\n\n\nnormal message\n0.0203\n\n\nzero message\n0.2725\n\n\nshuffled message\n0.5260\n\n\n\n\n\n\n\n\n\nFigure 11.3: Receiver-conditioned message and comparison baselines\n\n\n\nNormal messages outperform zero and shuffled messages, showing that transition-specific message content affects prediction. The experiment still uses simulator-side receiver context.\nArtifact: experiments/artifacts/m4_metrics.json",
+    "section": "11.5 Does receiver conditioning help at equal payload?",
+    "text": "11.5 Does receiver conditioning help at equal payload?\nThis result uses m4_receiver_conditioned.yaml, seed 0, and tracking_m4_trajectories.npz. It uses the same 128-episode, 96/32 episode split as the preceding experiment: 1,024 held-out transitions, including 119 focused transitions. The local 64-value GRU state is frozen; the receiver-conditioned message and prediction head train for 250 epochs.\nThe fixed projection and receiver-conditioned message both contain seven float32 values, so each downstream message payload is 28 bytes. This equality does not yet charge the nine-value receiver context used to compose B6.\n\n\n\nseven-value message\nfocused MAE\n\n\n\n\nfixed projection\n0.0269\n\n\nreceiver-conditioned\n0.0203\n\n\n\nThe message interventions are more important than the small difference alone:\n\n\n\nreceiver input\nfocused MAE\n\n\n\n\nnormal message\n0.0203\n\n\nzero message\n0.2725\n\n\nshuffled message\n0.5260\n\n\n\n\n\n\n\n\n\nFigure 11.3: Receiver-conditioned message and comparison baselines\n\n\n\nNormal messages outperform zero and shuffled messages on the same 119 focused transitions. This intervention shows that the receiver uses transition-specific message content; it does not reveal the semantic meaning of individual message coordinates.\n\nMetrics, split, context assumption, intervention scores, and costs: m4_metrics.json\nLearned weights: m4_receiver_conditioned.pt\nFigure source: m4_communication_tradeoff.png\n\nThe experiment still supplies receiver context from simulator-side state and does not model how that context reaches the sender.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
     ]
@@ -643,8 +683,8 @@
     "objectID": "10-results.html#what-changes-when-receiver-context-is-charged",
     "href": "10-results.html#what-changes-when-receiver-context-is-charged",
     "title": "11  Worked evidence from the repository",
-    "section": "11.5 What changes when receiver context is charged?",
-    "text": "11.5 What changes when receiver context is charged?\nCharging fresh context on every evaluated step changes the effective cost:\n\n\n\nmethod\nmeasured message\ncontext charge\neffective cost\n\n\n\n\ninnovation\n8 bytes\n8 bytes\n16 bytes/step\n\n\nreceiver-conditioned message\n28 bytes\n36 bytes\n64 bytes/step\n\n\n\nNo prediction changes in this audit. Only the interpretation of resource use changes. This is why cost assumptions must be stored separately from prediction outputs.\nArtifact: experiments/artifacts/m5_cost_audit.json",
+    "section": "11.6 What changes when receiver context is charged?",
+    "text": "11.6 What changes when receiver context is charged?\nm5_cost_audit.yaml reads the recorded seed-0 M4 metrics and assumes receiver context is refreshed once per evaluated step. It does not load a trajectory, retrain a model, or change any of the 1,024 predictions. Charging that required context changes the effective cost:\n\nInnovation: 8-byte message + 8-byte context = 16 bytes/step.\nReceiver-conditioned message: 28-byte message + 36-byte context = 64 bytes/step.\n\nThe unit is expected payload bytes per evaluated step: transmitted float count times four bytes, plus the assumed context refresh cost. Headers, retransmission, latency, airtime, and energy remain unmeasured.\n\nInput metrics: m4_metrics.json\nAudit assumptions and recalculated rows: m5_cost_audit.json\n\nOnly the resource interpretation changes. Under this explicit accounting, B4 costs 28 bytes/step and B6 costs 64 bytes/step, so their earlier comparison is equal in downstream message payload but not equal in effective information delivery.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
     ]
@@ -653,8 +693,8 @@
     "objectID": "10-results.html#does-the-equal-payload-observation-survive-new-seeds",
     "href": "10-results.html#does-the-equal-payload-observation-survive-new-seeds",
     "title": "11  Worked evidence from the repository",
-    "section": "11.6 Does the equal-payload observation survive new seeds?",
-    "text": "11.6 Does the equal-payload observation survive new seeds?\nFor seeds 0 through 4, the receiver-conditioned message has lower focused error than the fixed projection in all five paired runs. The mean difference receiver-conditioned - fixed is -0.0084, with sample standard deviation 0.0044.\n\n\n\n\n\n\nFigure 11.4: Paired seed variation and effective cost\n\n\n\nFive seeds provide descriptive stability evidence. They are not a statistical significance test, a new-environment evaluation, or a physical communication result.\nArtifact: experiments/artifacts/m5_seed_replication.json",
+    "section": "11.7 Does the equal-payload observation survive new seeds?",
+    "text": "11.7 Does the equal-payload observation survive new seeds?\nm5_seed_replication.yaml reruns the complete M4 protocol for seeds 0 through 4. Each seed generates its own 128 × 32 trajectories, uses the same 96/32 episode split, evaluates 1,024 held-out transitions, and has 119 focused transitions. The seed changes both generated trajectories and model initialization, so B4 and B6 are compared as a pair within each seed.\n\nFixed projection (B4): mean focused MAE 0.0362, sample SD 0.0071, range 0.0269 to 0.0432, effective cost 28 bytes/step.\nReceiver-conditioned (B6): mean focused MAE 0.0278, sample SD 0.0065, range 0.0203 to 0.0369, effective cost 64 bytes/step.\n\nB6 has lower focused error in all five paired runs. The paired difference B6 - B4 has mean -0.008381, sample standard deviation 0.004386, and range -0.014730 to -0.003478 simulator world units per coordinate.\n\n\n\n\n\n\nFigure 11.4: Paired seed variation and effective cost\n\n\n\nThe same artifact also retains the five normal, zero-message, and shuffled-message rows. Across seeds their mean focused MAEs are 0.0278, 0.2764, and 0.5173, respectively.\n\nPer-seed baselines, paired differences, aggregate summaries, protocol, and limitations: m5_seed_replication.json\nFigure source: m5_seed_replication.png\nProvenance limitation: the five trajectory batches are generated in memory and are not saved as five separate .npz files. The JSON retains their seeds, protocol parameters, counts, and result rows, but it cannot reconstruct the raw arrays without rerunning the deterministic generator.\n\nFive seeds provide descriptive stability evidence. They are not a significance test, a new-environment evaluation, an equal-effective-cost result, or a physical communication result.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
     ]
@@ -663,8 +703,8 @@
     "objectID": "10-results.html#the-combined-lesson",
     "href": "10-results.html#the-combined-lesson",
     "title": "11  Worked evidence from the repository",
-    "section": "11.7 The combined lesson",
-    "text": "11.7 The combined lesson\nThe strongest current conclusion is not “the learned method wins.” It is:\n\nthe task contains an observable information asymmetry;\nsimple structured messages are strong baselines;\nreceiver conditioning changes prediction behavior;\ncharging required context changes the cost interpretation;\nall evidence remains limited to a small deterministic vector fixture.",
+    "section": "11.8 The combined lesson",
+    "text": "11.8 The combined lesson\nThe strongest current conclusion is not “the learned method wins.” It is:\n\nthe task contains an observable information asymmetry;\nsimple structured messages are strong baselines;\nreceiver conditioning changes prediction behavior;\ncharging required context changes the cost interpretation;\nall evidence remains limited to a small deterministic vector fixture.",
     "crumbs": [
       "<span class='chapter-number'>11</span>  <span class='chapter-title'>Worked evidence from the repository</span>"
     ]
@@ -764,7 +804,7 @@
     "href": "11-failures-and-lessons.html#more-machinery-is-not-automatically-more-research",
     "title": "12  Failure modes and lessons",
     "section": "12.10 More machinery is not automatically more research",
-    "text": "12.10 More machinery is not automatically more research\nGates, quantizers, packet-loss models, multi-agent reinforcement learning, and visual encoders should each answer a measured limitation. Adding them before the current information flow is understood makes the result harder to interpret.\nHistorical experiment-by-experiment notes are preserved in docs/research/lab-notebook/. Consequential design choices and their alternatives are preserved in docs/adr/.",
+    "text": "12.10 More machinery is not automatically more research\nGates, quantizers, packet-loss models, multi-agent reinforcement learning, and visual encoders should each answer a measured limitation. Adding them before the current information flow is understood makes the result harder to interpret.\nThe research notebook lives under docs/research/, in the lab-notebook/ directory. It preserves historical experiment-by-experiment notes. Consequential design choices and their alternatives are preserved in docs/adr/.",
     "crumbs": [
       "<span class='chapter-number'>12</span>  <span class='chapter-title'>Failure modes and lessons</span>"
     ]

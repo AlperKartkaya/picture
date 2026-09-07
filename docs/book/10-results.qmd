@@ -1,43 +1,99 @@
 # Worked evidence from the repository
 
-This chapter reads the recorded artifacts as worked examples. The section names
-describe the question being tested rather than the order in which code was
-written.
+This chapter reads recorded local artifacts as worked examples. Each section
+states the data source, split, prediction target, evaluated subset, metric unit,
+configuration, seed, and file role before interpreting a number.
+
+The raw run directory, `experiments/artifacts/`, is ignored by Git. A fresh
+checkout includes this rendered account and the exported replay, but may not
+contain the trajectories, checkpoints, or metrics named below. Those files
+must be reproduced locally from the recorded configurations. An absent file
+is missing evidence in that checkout, not a zero score or a failed experiment.
+
+## Metric key
+
+Unless a section says otherwise, communication results predict the target's
+next `(x, y)` position. MAE averages the absolute x and y errors across the
+selected transitions and is reported in simulator world units per coordinate.
+“All-step MAE” uses every held-out transition. “Focused MAE” uses only held-out
+transitions where agent 0 sees the target and agent 1 does not.
+
+To keep filenames readable, this chapter uses these common directories:
+
+```text
+configs/communication/
+    communication experiment settings
+experiments/artifacts/
+    trajectories, weights, metrics, figures
+```
+
+The local recurrent config is the one exception; it is stored in
+`configs/world_model/`.
 
 ## Can the recurrent predictor roll forward?
 
-The small GRU has 19,911 trainable parameters. In one recorded held-out rollout,
-position MAE is `0.4102` at the first predicted step and `0.1907` at the last.
-The values show that the data, model, training loop, and rollout path execute.
-They do not establish superiority over a classical tracker or broad
-generalization.
+This result uses `tracking_trajectories.npz`, selected by `gru.yaml`. The file
+contains 16 episodes of 32 steps at seed 0. Episodes 0--11 train the
+19,911-parameter GRU; episodes 12--15 are held out. The displayed
+autoregressive rollout is episode index 12.
 
-Artifact: `experiments/artifacts/m1_metrics.json`
+Here the two scored values are **agent 0's next local x/y coordinates**, taken
+from `next_observations[..., 0, :2]`. They are not target coordinates. The
+first-step MAE is `0.4102` and the final, 32nd-step MAE is `0.1907` simulator
+world units per coordinate. A smaller final value does not prove that rollout
+error improves with horizon; these are two points on one trajectory whose
+geometry changes over time.
+
+- Metrics and run metadata: `m1_metrics.json`
+- Learned weights: `gru_world_model.pt`
+- Rollout visualization: `gru_rollout.png`
+- Provenance limitation: the M1 JSON records config-derived dimensions, seed,
+  split, commit, and scores, but omits the trajectory path; the associated YAML
+  config supplies that path.
+
+The result proves that the recurrent data, training, and autoregressive rollout
+paths execute on one held-out episode. It does not compare tracking methods or
+show broad generalization.
 
 ## Does the receiver have a real information gap?
 
-On 496 sender-visible/receiver-blind transitions:
+This transparent comparison uses `m2_structured.yaml`, seed 0, and
+`tracking_m2_trajectories.npz`: 128 episodes × 32 steps with `dt = 0.1` and
+sensor range `0.6`. No weights are fitted, so all 4,096 transitions are
+evaluated; 496 satisfy the focused visibility condition.
 
-| case | focused next-position MAE | payload per step |
+| case | focused MAE | payload bytes/step |
 |---|---:|---:|
 | no communication | 0.3231 | 0 bytes |
 | ideal structured upper bound | 0.0000 | 16 bytes |
 
 ![Prediction quality versus measured payload for the transparent comparison](figures/m2-communication-tradeoff.png){#fig-communication-need}
 
-The zero error is expected because the structured case uses diagnostic current
-position and velocity. The useful conclusion is narrower: the fixture contains
-steps where information available on the sender side can eliminate receiver
-prediction error.
+The zero error is expected because the structured case reads diagnostic current
+target position and velocity, then applies the same deterministic transition as
+the label. It is an oracle upper bound rather than a deployable message.
 
-Artifact: `experiments/artifacts/m2_metrics.json`
+- Metrics, counts, config path, trajectory path, and caveat:
+  `m2_metrics.json`
+- Figure: `m2_communication_tradeoff.png`.
+
+The useful conclusion is narrow: this fixture contains a measured information
+gap on 496 transitions. The result does not show that a causal sender can attain
+zero error.
 
 ## How do causal message choices compare?
 
-The sender-local comparison removes the diagnostic oracle from the messages.
-The focused errors for one recorded seed are:
+The configuration is `m3_baselines.yaml`, with seed 0.
+The trajectory file is `tracking_m3_trajectories.npz`.
+It contains 128 episodes × 32 steps, with episodes 0--95
+used for fitting and episodes 96--127 held out. All 1,024 held-out transitions
+are scored; 119 are sender-visible/receiver-blind. The GRU trains for 20 epochs
+and is frozen before the learned fusion heads train for 250 epochs.
 
-| message | focused MAE | payload per step |
+The messages use sender-local histories; diagnostic target state is used only
+as the supervised label. Focused held-out errors are:
+
+| message | focused MAE | payload bytes/step |
 |---|---:|---:|
 | no communication | 0.3195 | 0 bytes |
 | raw local observation | 0.0275 | 28 bytes |
@@ -47,16 +103,31 @@ The focused errors for one recorded seed are:
 
 ![Causal message choices at their measured payloads](figures/m3-communication-tradeoff.png){#fig-message-baselines}
 
-The structured track nearly matches larger learned representations in this
-simple fixture. That is evidence against assuming a learned latent is
-automatically necessary.
+The structured local track and raw local observation happen to produce the same
+estimate in this implementation, so their identical error is expected even
+though their payloads differ. The 16-byte structured track also nearly matches
+the larger learned representations on this focused subset.
 
-Artifact: `experiments/artifacts/m3_metrics.json`
+- Metrics, split, counts, training losses, costs, and caveat:
+  `m3_metrics.json`
+- Learned GRU and fusion-head state: `m3_baselines.pt`
+- Figure source: `m3_communication_tradeoff.png`
+
+This is evidence that a simple structured baseline remains competitive in the
+seed-0 fixture. It is not evidence that learned messages are unnecessary in
+other tasks.
 
 ## Does receiver conditioning help at equal payload?
 
-The fixed learned projection and receiver-conditioned message both contain seven
-`float32` values, so each measured message payload is 28 bytes.
+This result uses `m4_receiver_conditioned.yaml`, seed 0, and
+`tracking_m4_trajectories.npz`. It uses the same 128-episode, 96/32 episode
+split as the preceding experiment: 1,024 held-out transitions, including 119
+focused transitions. The local 64-value GRU state is frozen; the
+receiver-conditioned message and prediction head train for 250 epochs.
+
+The fixed projection and receiver-conditioned message both contain seven
+`float32` values, so each downstream message payload is 28 bytes. This equality
+does not yet charge the nine-value receiver context used to compose B6.
 
 | seven-value message | focused MAE |
 |---|---:|
@@ -73,41 +144,76 @@ The message interventions are more important than the small difference alone:
 
 ![Receiver-conditioned message and comparison baselines](figures/m4-communication-tradeoff.png){#fig-receiver-conditioned}
 
-Normal messages outperform zero and shuffled messages, showing that
-transition-specific message content affects prediction. The experiment still
-uses simulator-side receiver context.
+Normal messages outperform zero and shuffled messages on the same 119 focused
+transitions. This intervention shows that the receiver uses transition-specific
+message content; it does not reveal the semantic meaning of individual message
+coordinates.
 
-Artifact: `experiments/artifacts/m4_metrics.json`
+- Metrics, split, context assumption, intervention scores, and costs:
+  `m4_metrics.json`
+- Learned weights: `m4_receiver_conditioned.pt`
+- Figure source: `m4_communication_tradeoff.png`
+
+The experiment still supplies receiver context from simulator-side state and
+does not model how that context reaches the sender.
 
 ## What changes when receiver context is charged?
 
-Charging fresh context on every evaluated step changes the effective cost:
+`m5_cost_audit.yaml` reads the recorded seed-0 M4 metrics and assumes receiver
+context is refreshed once per evaluated step. It does not load a trajectory,
+retrain a model, or change any of the 1,024 predictions. Charging that required
+context changes the effective cost:
 
-| method | measured message | context charge | effective cost |
-|---|---:|---:|---:|
-| innovation | 8 bytes | 8 bytes | 16 bytes/step |
-| receiver-conditioned message | 28 bytes | 36 bytes | 64 bytes/step |
+- **Innovation:** 8-byte message + 8-byte context = 16 bytes/step.
+- **Receiver-conditioned message:** 28-byte message + 36-byte context =
+  64 bytes/step.
 
-No prediction changes in this audit. Only the interpretation of resource use
-changes. This is why cost assumptions must be stored separately from prediction
-outputs.
+The unit is expected payload bytes per evaluated step: transmitted float count
+times four bytes, plus the assumed context refresh cost. Headers, retransmission,
+latency, airtime, and energy remain unmeasured.
 
-Artifact: `experiments/artifacts/m5_cost_audit.json`
+- Input metrics: `m4_metrics.json`
+- Audit assumptions and recalculated rows: `m5_cost_audit.json`
+
+Only the resource interpretation changes. Under this explicit accounting, B4
+costs 28 bytes/step and B6 costs 64 bytes/step, so their earlier comparison is
+equal in downstream message payload but not equal in effective information
+delivery.
 
 ## Does the equal-payload observation survive new seeds?
 
-For seeds `0` through `4`, the receiver-conditioned message has lower focused
-error than the fixed projection in all five paired runs. The mean difference
-`receiver-conditioned - fixed` is `-0.0084`, with sample standard deviation
-`0.0044`.
+`m5_seed_replication.yaml` reruns the complete M4 protocol for seeds `0`
+through `4`. Each seed generates its own 128 × 32 trajectories, uses the same
+96/32 episode split, evaluates 1,024 held-out transitions, and has 119 focused
+transitions. The seed changes both generated trajectories and model
+initialization, so B4 and B6 are compared as a pair within each seed.
+
+- **Fixed projection (B4):** mean focused MAE `0.0362`, sample SD `0.0071`,
+  range `0.0269` to `0.0432`, effective cost 28 bytes/step.
+- **Receiver-conditioned (B6):** mean focused MAE `0.0278`, sample SD `0.0065`,
+  range `0.0203` to `0.0369`, effective cost 64 bytes/step.
+
+B6 has lower focused error in all five paired runs. The paired difference
+`B6 - B4` has mean `-0.008381`, sample standard deviation `0.004386`, and range
+`-0.014730` to `-0.003478` simulator world units per coordinate.
 
 ![Paired seed variation and effective cost](figures/m5-seed-replication.png){#fig-seed-repetition}
 
-Five seeds provide descriptive stability evidence. They are not a statistical
-significance test, a new-environment evaluation, or a physical communication
-result.
+The same artifact also retains the five normal, zero-message, and
+shuffled-message rows. Across seeds their mean focused MAEs are `0.0278`,
+`0.2764`, and `0.5173`, respectively.
 
-Artifact: `experiments/artifacts/m5_seed_replication.json`
+- Per-seed baselines, paired differences, aggregate summaries, protocol, and
+  limitations: `m5_seed_replication.json`
+- Figure source: `m5_seed_replication.png`
+- Provenance limitation: the five trajectory batches are generated in memory
+  and are not saved as five separate `.npz` files. The JSON retains their seeds,
+  protocol parameters, counts, and result rows, but it cannot reconstruct the
+  raw arrays without rerunning the deterministic generator.
+
+Five seeds provide descriptive stability evidence. They are not a significance
+test, a new-environment evaluation, an equal-effective-cost result, or a
+physical communication result.
 
 ## The combined lesson
 

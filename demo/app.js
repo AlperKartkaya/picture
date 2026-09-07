@@ -341,7 +341,7 @@ function renderInspector() {
     const learned = ["full", "bottleneck", "conditioned"].includes(state.method);
     advanced = `${definition.description}<br>message [${method.message.values.length}] = ${vector(method.message.values)}${learned ? channelStrip(method.message.values) + "Channel bars show magnitude only, not semantics." : ""}<br><br>${state.method === "conditioned" ? state.replay.metadata.receiver_context_assumption : ""}`;
   }
-  advanced += `<br><br>seed ${state.replay.metadata.seed} · episode ${state.replay.metadata.episode}<br>${state.replay.metadata.source_trajectory}<br>${state.replay.metadata.source_checkpoint}<br>${state.replay.metadata.source_metrics}`;
+  advanced += `<br><br>Seed ${state.replay.metadata.seed} · validation episode ${state.replay.metadata.episode} · source tick ${frame.source_tick}<br>Trajectory (observations and world truth): ${state.replay.metadata.source_trajectory}<br>Checkpoint (trained model weights): ${state.replay.metadata.source_checkpoint}<br>Metrics (whole evaluation, not this replay window): ${state.replay.metadata.source_metrics}<br>Export source commit: ${state.replay.metadata.source_git_commit}`;
   els["inspector-title"].textContent = title;
   els["inspector-content"].innerHTML = content;
   els["advanced-content"].innerHTML = advanced;
@@ -522,6 +522,7 @@ async function loadReplay(scenarioId) {
     const replay = await response.json();
     if (replay.schema !== "predictive-comm-replay/v1") throw new Error(`Unsupported replay schema: ${replay.schema}`);
     state.replay = replay;
+    document.getElementById("replay-source").textContent = `Displayed data: validation episode ${replay.metadata.episode}, source ticks ${replay.metadata.source_tick_start}–${replay.metadata.source_tick_end}, seed ${replay.metadata.seed}. Replay file: demo/${dataUrl}. Open “Actual values and provenance” below the scene for the trajectory, trained weights and evaluation files.`;
     const isFailureCase = replay.metadata.scenario === "Receiver already sees";
     state.tick = isFailureCase ? failureFocusTick() : 0;
     state.playing = !isFailureCase;

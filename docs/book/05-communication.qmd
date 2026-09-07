@@ -50,8 +50,9 @@ A deployable sender should construct a message from information it actually
 possesses. Several progressively less explicit choices are useful comparisons:
 
 1. **Raw local observation:** send the sender's seven observed values.
-2. **Structured local track:** send estimated target position, velocity, and a
-   visibility flag.
+2. **Structured local track:** send estimated target x/y position and x/y
+   velocity: four float32 values, or 16 bytes. The sender uses visibility while
+   maintaining its track; it does not transmit a fifth visibility value.
 3. **Full predictive state:** send the recurrent hidden vector.
 4. **Fixed learned projection:** map the hidden vector to a smaller fixed-size
    message.
@@ -63,6 +64,11 @@ possesses. Several progressively less explicit choices are useful comparisons:
 This list is introduced after the transparent cases because each choice answers
 a concrete question: send measurements, state estimates, internal features,
 differences, or receiver-specific information?
+
+The current structured-track evaluator computes the prediction directly from
+the local track and charges the four fields that would be transmitted. Its
+16-byte value is payload accounting, not evidence of packet serialization or
+delivery through a channel.
 
 ## Receiver conditioning
 
@@ -110,7 +116,7 @@ headers, delays, losses, queues, radios, or energy model.
 
 - Transparent comparison: `evaluation/communication.py`
 - Causal message baselines: `evaluation/m3_baselines.py`
-- Innovation and receiver-conditioned model: `evaluation/m4_learned.py`
+- Learned messages: `evaluation/m4_learned.py`.
 - Context-cost audit: `evaluation/m5_cost.py`
 - Repeated-seed summary: `evaluation/m5_replication.py`
 

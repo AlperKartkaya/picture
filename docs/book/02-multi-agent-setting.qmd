@@ -13,14 +13,14 @@ automatically receive that vector.
 Agent $i$ instead receives a seven-value local observation:
 
 ```text
-index  meaning                         sender example  receiver example
-0      agent x position                   -1.00             1.00
-1      agent y position                    0.00             0.00
-2      agent x velocity                    0.00             0.00
-3      agent y velocity                    0.00             0.00
-4      relative target x                   0.38             0.00
-5      relative target y                  -0.39             0.00
-6      target visible                      1.00             0.00
+index  meaning               sender  receiver
+0      agent x position       -1.00      1.00
+1      agent y position        0.00      0.00
+2      agent x velocity        0.00      0.00
+3      agent y velocity        0.00      0.00
+4      relative target x       0.38      0.00
+5      relative target y      -0.39      0.00
+6      target visible          1.00      0.00
 ```
 
 The tensor shapes for recorded trajectories are:
@@ -67,10 +67,11 @@ target is hidden. No reinforcement learning is used to collect these sequences.
 
 ## Repository mapping
 
-- Environment: `src/predictive_comm/envs/tracking.py`
+- Environment: `envs/tracking.py`, under `src/predictive_comm/`.
 - Scripted controller and collection: `src/predictive_comm/data.py`
 - Tensor validation and serialization: `TrajectoryBatch`
-- Contract tests: `tests/test_tracking_env.py` and `tests/test_data.py`
+- Environment tests: `tests/test_tracking_env.py`.
+- Collection tests: `tests/test_data.py`.
 
 PettingZoo supplies the standard parallel multi-agent API. The fixture omits
 cameras, occluding geometry, sensor noise, identity confusion, radio behavior,

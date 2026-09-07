@@ -145,7 +145,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -317,7 +317,7 @@ next local observation prediction [7]</code></pre>
 </ul>
 <p>Code mapping:</p>
 <ul>
-<li>Model: <code>src/predictive_comm/world_models/gru.py</code></li>
+<li>Model: <code>world_models/gru.py</code>, under <code>src/predictive_comm/</code>.</li>
 <li>Training loop: <code>src/predictive_comm/training.py</code></li>
 <li>Training script: <code>scripts/train_world_model.py</code></li>
 <li>Tests: <code>tests/test_world_model.py</code></li>

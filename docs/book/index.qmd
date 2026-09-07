@@ -1,20 +1,21 @@
-# Two aircraft, one hidden target
+# Two simulated agents, one target outside a sensor radius
 
-Imagine two small aircraft watching the same moving vehicle.
+Imagine two aircraft-like points in a small two-dimensional simulation. Each
+agent detects the target only when the Euclidean distance to it is at most the
+configured sensor range.
 
 ```text
-                         vehicle
-                           O  --->
-                          / \
-                         /   \
-              visible  /     \  blocked by a building
-                       /       [building]
-                aircraft A        aircraft B
-                    ^                  ^
+                 target O  --->
+                        |
+                inside A's range       outside B's range
+                        |
+                  agent A                  agent B
 ```
 
-Aircraft A can currently see the vehicle. Aircraft B cannot. Both aircraft must
-estimate where the vehicle will be one tenth of a second from now.
+Agent A is currently within range, so its seven-value observation contains the
+target's relative position. Agent B is outside its range, so those two
+coordinates are replaced by zeros and its visibility flag is zero. Both agents
+operate with a simulation time step of one tenth of a second.
 
 This creates the entire problem studied in this repository:
 
@@ -24,8 +25,8 @@ This creates the entire problem studied in this repository:
 No specialist vocabulary is needed yet. We have only four facts:
 
 1. the world changes over time;
-2. each aircraft sees only part of it;
-3. the aircraft must predict something concrete;
+2. each simulated agent observes only part of it;
+3. the agents must predict something concrete;
 4. a message may improve that prediction, but sending has a cost.
 
 ## A tiny numerical version
@@ -40,14 +41,15 @@ $$
 If B has no recent sighting, its estimate may be poor. If A sends current
 position and velocity, B can compute the next position. Later chapters ask
 whether four explicit numbers are the best message, whether a learned message
-can do better at equal cost, and what “better” means in a fair experiment.
+can do better at equal measured payload, and what “better” means in a fair
+experiment.
 
 ## How to read the book
 
 The chapters follow conceptual prerequisites rather than repository history:
 
 ```text
-physical scene
+simulated scene
     -> local observations
     -> prediction over time
     -> memory and a world model
@@ -63,9 +65,27 @@ formalism, a small example, and the exact repository code that realizes it.
 Historical development notes belong in `docs/research/lab-notebook/` and design
 decisions belong in `docs/adr/`; they are not the organizing principle here.
 
+## How to read an evidence claim
+
+Every result in this book should answer the same six questions:
+
+1. **Data:** which `.npz` trajectory file supplied the transitions?
+2. **Split:** which episodes trained the model and which episodes were held out?
+3. **Target:** which two numbers were predicted?
+4. **Subset:** were all held-out steps scored, or only steps where A saw the
+   target and B did not?
+5. **Metric and unit:** how was error reduced to one number, and what does that
+   number measure?
+6. **Provenance:** which YAML config, random seed, JSON metrics file, checkpoint,
+   and figure belong to the claim?
+
+The results chapter supplies those fields directly instead of requiring the
+reader to infer them from milestone names.
+
 ## Evidence boundary
 
 The repository uses a deterministic two-agent software fixture with vector
-observations. It does not contain physical aircraft, cameras, a radio channel,
+observations and distance-threshold visibility. It does not contain physical
+aircraft, cameras, buildings or other occluding geometry, a radio channel,
 hardware-in-the-loop tests, or autonomous control learned through reinforcement
 learning.

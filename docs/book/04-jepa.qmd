@@ -18,14 +18,14 @@ observation to a representation. A predictor uses context to estimate the
 representation of a target observation.
 
 ```text
-context observation -> context encoder -> context representation
-                                             |
-                                             v
-                                          predictor
-                                             |
-                                             v
-target observation  -> target encoder  -> target representation
-                                      compare here
+context observation
+    -> context encoder -> context representation
+    -> predictor -> predicted target representation
+
+target observation
+    -> target encoder -> target representation
+
+compare predicted and target representations
 ```
 
 In a simplified notation,

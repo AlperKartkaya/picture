@@ -145,7 +145,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -312,10 +312,11 @@ receiver sees target = false</code></pre>
 <ul>
 <li>Prediction target: <code>ground_truth_state[..., :2] + velocity * dt</code></li>
 <li>Visibility mask: <code>TrajectoryBatch.visibility</code></li>
-<li>Error calculation: <code>src/predictive_comm/evaluation/communication.py</code></li>
+<li>Error calculation: the <code>evaluation/communication.py</code> module.</li>
 <li>Recorded examples: <code>experiments/artifacts/*.json</code></li>
-<li>One-step trace: <code>build_tracking_step_trace</code> in <code>src/predictive_comm/ui/services.py</code></li>
+<li>One-step trace: <code>build_tracking_step_trace</code>. Find this function in <code>services.py</code> under <code>src/predictive_comm/ui/</code>.</li>
 </ul>
+<p>The evaluation module is relative to <code>src/predictive_comm/</code>.</p>
 
 
 </section>
@@ -723,8 +724,8 @@ receiver sees target = false</code></pre>
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./index.html" class="pagination-link" aria-label="Two aircraft, one hidden target">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span>
+      <a href="./index.html" class="pagination-link" aria-label="Two simulated agents, one target outside a sensor radius">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

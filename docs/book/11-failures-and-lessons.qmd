@@ -62,6 +62,6 @@ Gates, quantizers, packet-loss models, multi-agent reinforcement learning, and
 visual encoders should each answer a measured limitation. Adding them before the
 current information flow is understood makes the result harder to interpret.
 
-Historical experiment-by-experiment notes are preserved in
-`docs/research/lab-notebook/`. Consequential design choices and their alternatives
-are preserved in `docs/adr/`.
+The research notebook lives under `docs/research/`, in the `lab-notebook/`
+directory. It preserves historical experiment-by-experiment notes.
+Consequential design choices and their alternatives are preserved in `docs/adr/`.

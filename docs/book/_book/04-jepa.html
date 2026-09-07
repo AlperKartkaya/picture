@@ -164,7 +164,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -292,14 +292,14 @@ window.Quarto = {
 <section id="the-joint-embedding-predictive-idea" class="level2" data-number="10.1">
 <h2 data-number="10.1" class="anchored" data-anchor-id="the-joint-embedding-predictive-idea"><span class="header-section-number">10.1</span> The joint-embedding predictive idea</h2>
 <p>A Joint-Embedding Predictive Architecture (JEPA) uses an encoder to map an observation to a representation. A predictor uses context to estimate the representation of a target observation.</p>
-<pre class="text"><code>context observation -&gt; context encoder -&gt; context representation
-                                             |
-                                             v
-                                          predictor
-                                             |
-                                             v
-target observation  -&gt; target encoder  -&gt; target representation
-                                      compare here</code></pre>
+<pre class="text"><code>context observation
+    -&gt; context encoder -&gt; context representation
+    -&gt; predictor -&gt; predicted target representation
+
+target observation
+    -&gt; target encoder -&gt; target representation
+
+compare predicted and target representations</code></pre>
 <p>In a simplified notation,</p>
 <p><span class="math display">\[
 z_t = E(o_t), \qquad z_{t+1}^{\text{target}} = E_{\text{target}}(o_{t+1}),

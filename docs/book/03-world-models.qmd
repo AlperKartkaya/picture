@@ -81,7 +81,7 @@ Small errors can therefore accumulate.
 
 Code mapping:
 
-- Model: `src/predictive_comm/world_models/gru.py`
+- Model: `world_models/gru.py`, under `src/predictive_comm/`.
 - Training loop: `src/predictive_comm/training.py`
 - Training script: `scripts/train_world_model.py`
 - Tests: `tests/test_world_model.py`

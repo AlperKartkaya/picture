@@ -26,6 +26,50 @@ Because episodes are generated from deterministic seeds, the split is
 reproducible. Reproducible does not mean broadly representative; it only means
 another run can reconstruct the same evidence.
 
+The recorded experiments use these evaluation shapes:
+
+- **Local recurrent rollout:** 16 episodes × 32 steps at seed 0. Episodes
+  0--11 train the model. Episode 12 is the displayed first held-out rollout,
+  containing 32 scored steps.
+- **Transparent communication need:** 128 episodes × 32 steps at seed 0. No
+  weights are learned, so all 4,096 transitions are evaluated; 496 are focused.
+- **Learned communication at seed 0:** 128 episodes × 32 steps. Episodes 0--95
+  fit the model and episodes 96--127 provide 1,024 held-out transitions; 119 are
+  focused.
+- **Five-seed repetition:** the same 128 × 32 protocol and 96/32 episode split
+  run at seeds 0--4. Every seed contributes 1,024 held-out transitions, of which
+  119 are focused.
+
+“Focused” always means that the sender's visibility flag is true and the
+receiver's is false at the current transition. The count is reported because a
+focused average without its denominator can hide how little data supports it.
+
+## Keep the two prediction targets separate
+
+The early recurrent-model rollout and the communication experiments report
+different quantities:
+
+- The recurrent rollout compares agent 0's predicted next local x/y position
+  (`next_observations[..., 0, :2]`) with the recorded next local x/y position.
+- The communication experiments compare predicted next target x/y position
+  with the diagnostic target position advanced by the recorded target velocity
+  for `dt = 0.1`.
+
+Both use mean absolute error over two coordinates, expressed in simulator world
+units per coordinate. They must not be presented as the same metric merely
+because both JSON fields contain the phrase `position_mae`.
+
+For predictions $\hat p_n=(\hat x_n,\hat y_n)$ and labels
+$p_n=(x_n,y_n)$ over $N$ selected transitions, the reported value is
+
+$$
+\operatorname{MAE}=\frac{1}{2N}\sum_{n=1}^{N}
+\left(|\hat x_n-x_n|+|\hat y_n-y_n|\right).
+$$
+
+The simulator coordinates have no physical metre conversion. A value such as
+`0.02` therefore means 0.02 simulator world units per coordinate, not 2 cm.
+
 ## Compare equal resources when possible
 
 Suppose two learned messages have seven `float32` values. Both cost 28 payload
@@ -85,3 +129,17 @@ Each result should retain:
 
 The JSON artifacts are primary evidence because they preserve raw fields. A plot
 is a summary, not a replacement for those fields.
+
+The artifact roles are deliberately different:
+
+- **YAML config:** requested environment, model, training, and output settings.
+  It does not prove that a run completed.
+- **Trajectory `.npz`:** named observation, action, next-observation,
+  diagnostic-state, and visibility arrays. It does not identify the learned
+  weights or metric interpretation by itself.
+- **Checkpoint `.pt`:** learned parameter tensors and model metadata. It does
+  not contain the reported scientific conclusion.
+- **Metrics `.json`:** resolved provenance, counts, scores, costs, and caveats.
+  It does not show spatial behavior as clearly as a figure or replay.
+- **Figure `.png`:** a visual summary derived from metrics. It omits the raw
+  rows and full-precision provenance.

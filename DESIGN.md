@@ -4,7 +4,7 @@
 
 **Status:** Active
 
-**Date:** 2026-09-04
+**Date:** 2026-09-05
 
 **Product surfaces:** Static interactive experiment replay and separate local developer workbench.
 
@@ -48,6 +48,13 @@ There is one continuous explorable scene, not a set of pages:
 5. Advanced data remains behind an explicit inspector disclosure.
 
 The developer workbench remains a separate engineering surface and is not mixed into the public demonstration.
+
+The workbench has three task-based views: **Understand one step**, **Run the
+basics**, and **Recorded evidence**. Each view presents one selected task or
+experiment at a time. Introduce the question, data source, prediction target,
+and evaluation protocol before the corresponding table. Keep raw tensors,
+historical runs, and file manifests in labeled disclosures. The book provides
+the connected explanation that these compact interaction surfaces cannot.
 
 ## Design principles
 
@@ -112,6 +119,13 @@ The replay schema owns scientific values. Components never invent missing model 
 ## Content voice
 
 Use brief present-tense observations: “B cannot see the target” and “A sends 28 bytes.” Avoid milestone IDs, paper language, acronyms before need, and explanatory paragraphs. Tooltips may use one or two sentences.
+
+This brevity rule applies to the replay scene, not to the book. The book must
+teach with connected prose and worked examples. In all surfaces, name the
+target, units, sample scope, and origin of a number. The replay identifies its
+selected validation episode and explains Euclidean spatial miss separately
+from coordinate MAE. Label source paths by their purpose; never show an
+unexplained list of filenames as provenance.
 
 ## Implementation constraints
 

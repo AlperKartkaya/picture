@@ -6,8 +6,10 @@ module names are just labels.
 
 ## 1. Create the world
 
-`CooperativeTrackingEnv` in `src/predictive_comm/envs/tracking.py` stores agent
-positions, target position, target velocity, sensor range, and time step.
+The environment class is `CooperativeTrackingEnv`.
+Its module is `envs/tracking.py`, under `src/predictive_comm/`.
+It stores agent positions, target position, target velocity, sensor range,
+and time step.
 
 ```text
 reset(seed)
@@ -73,8 +75,8 @@ autoregressive rollout.
 
 ## 5. Construct a transparent communication comparison
 
-`evaluate_structured_communication` computes the next target position and a
-boolean mask:
+The transparent evaluator computes the next target position and a boolean mask.
+Its function is named `evaluate_structured_communication`:
 
 ```python
 sender_only = sender_visible & ~receiver_visible
@@ -87,8 +89,8 @@ state, the code and prose label it as an upper bound.
 ## 6. Train a message while freezing local prediction
 
 The causal baseline evaluator first trains the local GRU. The
-receiver-conditioned evaluator then restores that state, calls
-`requires_grad_(False)` on its parameters, and trains only:
+receiver-conditioned evaluator restores and freezes that state. It disables
+gradients with `requires_grad_(False)` and trains only:
 
 ```text
 message_projection parameters
@@ -110,9 +112,46 @@ metrics .json     config, seed, split, errors, costs, caveats
 figure .png       human-readable summary
 ```
 
+The run script, YAML config, and metrics JSON connect these files. The M4 JSON
+records the config, trajectory, and checkpoint paths; the evaluation script
+creates the figure from the same metrics at the conventional sibling path. For
+the seed-0 receiver-conditioned experiment, the chain is:
+
+```text
+configuration
+    m4_receiver_conditioned.yaml
+data
+    tracking_m4_trajectories.npz
+learned state
+    m4_receiver_conditioned.pt
+numeric record
+    m4_metrics.json
+figure
+    m4_communication_tradeoff.png
+```
+
+The configuration lives under `configs/communication/`. The other four files
+live under `experiments/artifacts/`.
+
+The trajectory is the evaluated data, the checkpoint is learned state, the JSON
+is the auditable numerical record, and the PNG is a presentation of selected
+JSON fields. A figure is therefore never the sole source of a numerical claim.
+
+`m5_cost_audit.json` is a special case: it reads `m4_metrics.json` and changes
+only resource accounting. It has no new trajectory or checkpoint because it
+does not retrain or recompute predictions. `m5_seed_replication.json` is another
+special case: it retains the per-seed rows and aggregate summaries in one file;
+its configured output trajectory path is not used as a single shared dataset
+because each seed generates its own trajectories in memory.
+
 The Streamlit workbench uses the same files and services. Its first view extracts
 one exact transition with `build_tracking_step_trace`; it does not invent a
 separate demonstration dataset.
+
+If the narrow-range teaching trajectory is missing, the first workbench view
+offers to generate it through the existing structured-comparison service and
+its M2 configuration. The M1 data-generation action produces a different file;
+it cannot repair this missing teaching fixture.
 
 ## 8. Verify boundaries
 

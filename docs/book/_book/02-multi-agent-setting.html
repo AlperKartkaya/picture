@@ -145,7 +145,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -271,14 +271,14 @@ window.Quarto = {
 <h2 data-number="3.1" class="anchored" data-anchor-id="world-state-is-not-local-knowledge"><span class="header-section-number">3.1</span> World state is not local knowledge</h2>
 <p>The simulator stores a diagnostic vector containing the target state and agent states. Evaluators use it to determine what really happened. An agent does not automatically receive that vector.</p>
 <p>Agent <span class="math inline">\(i\)</span> instead receives a seven-value local observation:</p>
-<pre class="text"><code>index  meaning                         sender example  receiver example
-0      agent x position                   -1.00             1.00
-1      agent y position                    0.00             0.00
-2      agent x velocity                    0.00             0.00
-3      agent y velocity                    0.00             0.00
-4      relative target x                   0.38             0.00
-5      relative target y                  -0.39             0.00
-6      target visible                      1.00             0.00</code></pre>
+<pre class="text"><code>index  meaning               sender  receiver
+0      agent x position       -1.00      1.00
+1      agent y position        0.00      0.00
+2      agent x velocity        0.00      0.00
+3      agent y velocity        0.00      0.00
+4      relative target x       0.38      0.00
+5      relative target y      -0.39      0.00
+6      target visible          1.00      0.00</code></pre>
 <p>The tensor shapes for recorded trajectories are:</p>
 <pre class="text"><code>observations: [episodes, time, agents, 7]
 actions:      [episodes, time, agents, 2]
@@ -309,10 +309,11 @@ world state:  [episodes, time, 8]       # diagnostic only</code></pre>
 <section id="repository-mapping" class="level2" data-number="3.5">
 <h2 data-number="3.5" class="anchored" data-anchor-id="repository-mapping"><span class="header-section-number">3.5</span> Repository mapping</h2>
 <ul>
-<li>Environment: <code>src/predictive_comm/envs/tracking.py</code></li>
+<li>Environment: <code>envs/tracking.py</code>, under <code>src/predictive_comm/</code>.</li>
 <li>Scripted controller and collection: <code>src/predictive_comm/data.py</code></li>
 <li>Tensor validation and serialization: <code>TrajectoryBatch</code></li>
-<li>Contract tests: <code>tests/test_tracking_env.py</code> and <code>tests/test_data.py</code></li>
+<li>Environment tests: <code>tests/test_tracking_env.py</code>.</li>
+<li>Collection tests: <code>tests/test_data.py</code>.</li>
 </ul>
 <p>PettingZoo supplies the standard parallel multi-agent API. The fixture omits cameras, occluding geometry, sensor noise, identity confusion, radio behavior, and real flight dynamics.</p>
 

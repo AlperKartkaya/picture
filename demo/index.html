@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore how one agent's message changes another agent's prediction in the same recorded world.">
   <title>What does Agent B know?</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=clarity-2">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -14,6 +14,7 @@
       <div class="identity">
         <span class="eyebrow">RECORDED EXPERIMENT</span>
         <h1>What does Agent B know?</h1>
+        <p class="purpose">Predict the target’s next position. Replay the same world with different messages.</p>
       </div>
       <div class="selectors" aria-label="Replay choices">
         <label>Scenario
@@ -34,6 +35,23 @@
     </header>
 
     <section id="status-strip" class="status-strip" aria-live="polite"></section>
+
+    <details class="evaluation-note">
+      <summary>What is evaluated, and where do these data come from?</summary>
+      <p>B predicts the target’s position one simulation step (0.1 s) ahead.
+        Both panels use the same recorded world and next-position ground truth.
+        Coordinates are simulator units, with no conversion to metres.</p>
+      <p><strong>Spatial miss</strong> is the straight-line distance from the prediction
+        to the true next position: √(x error² + y error²).
+        <strong>Coordinate MAE</strong> is (|x error| + |y error|) / 2.
+        The timeline’s helped/hurt labels compare coordinate MAE against no message;
+        changes within 0.0005 count as no clear change. The two measures can rank
+        predictions differently.</p>
+      <p id="replay-source"></p>
+      <p>These selected moments explain behavior; they are not a full validation-set
+        average. Payload counts message values only. Receiver context, packet
+        headers, radio latency and energy are not included in that number.</p>
+    </details>
 
     <section id="world" class="world" aria-label="Synchronized recorded world">
       <div id="world-grid" class="world-grid"></div>

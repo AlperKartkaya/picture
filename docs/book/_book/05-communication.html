@@ -145,7 +145,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -302,13 +302,14 @@ cost    = 4 values * 4 bytes = 16 bytes</code></pre>
 <p>A deployable sender should construct a message from information it actually possesses. Several progressively less explicit choices are useful comparisons:</p>
 <ol type="1">
 <li><strong>Raw local observation:</strong> send the sender’s seven observed values.</li>
-<li><strong>Structured local track:</strong> send estimated target position, velocity, and a visibility flag.</li>
+<li><strong>Structured local track:</strong> send estimated target x/y position and x/y velocity: four float32 values, or 16 bytes. The sender uses visibility while maintaining its track; it does not transmit a fifth visibility value.</li>
 <li><strong>Full predictive state:</strong> send the recurrent hidden vector.</li>
 <li><strong>Fixed learned projection:</strong> map the hidden vector to a smaller fixed-size message.</li>
 <li><strong>Innovation:</strong> send the difference between the sender’s track and what the receiver is believed to know.</li>
 <li><strong>Receiver-conditioned learned message:</strong> let a network use sender state and receiver context to decide the message contents.</li>
 </ol>
 <p>This list is introduced after the transparent cases because each choice answers a concrete question: send measurements, state estimates, internal features, differences, or receiver-specific information?</p>
+<p>The current structured-track evaluator computes the prediction directly from the local track and charges the four fields that would be transmitted. Its 16-byte value is payload accounting, not evidence of packet serialization or delivery through a channel.</p>
 </section>
 <section id="receiver-conditioning" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="receiver-conditioning"><span class="header-section-number">5.3</span> Receiver conditioning</h2>
@@ -337,7 +338,7 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
 <ul>
 <li>Transparent comparison: <code>evaluation/communication.py</code></li>
 <li>Causal message baselines: <code>evaluation/m3_baselines.py</code></li>
-<li>Innovation and receiver-conditioned model: <code>evaluation/m4_learned.py</code></li>
+<li>Learned messages: <code>evaluation/m4_learned.py</code>.</li>
 <li>Context-cost audit: <code>evaluation/m5_cost.py</code></li>
 <li>Repeated-seed summary: <code>evaluation/m5_replication.py</code></li>
 </ul>

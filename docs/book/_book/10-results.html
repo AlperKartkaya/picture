@@ -116,7 +116,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two aircraft, one hidden target</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -207,13 +207,14 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#can-the-recurrent-predictor-roll-forward" id="toc-can-the-recurrent-predictor-roll-forward" class="nav-link active" data-scroll-target="#can-the-recurrent-predictor-roll-forward"><span class="header-section-number">11.1</span> Can the recurrent predictor roll forward?</a></li>
-  <li><a href="#does-the-receiver-have-a-real-information-gap" id="toc-does-the-receiver-have-a-real-information-gap" class="nav-link" data-scroll-target="#does-the-receiver-have-a-real-information-gap"><span class="header-section-number">11.2</span> Does the receiver have a real information gap?</a></li>
-  <li><a href="#how-do-causal-message-choices-compare" id="toc-how-do-causal-message-choices-compare" class="nav-link" data-scroll-target="#how-do-causal-message-choices-compare"><span class="header-section-number">11.3</span> How do causal message choices compare?</a></li>
-  <li><a href="#does-receiver-conditioning-help-at-equal-payload" id="toc-does-receiver-conditioning-help-at-equal-payload" class="nav-link" data-scroll-target="#does-receiver-conditioning-help-at-equal-payload"><span class="header-section-number">11.4</span> Does receiver conditioning help at equal payload?</a></li>
-  <li><a href="#what-changes-when-receiver-context-is-charged" id="toc-what-changes-when-receiver-context-is-charged" class="nav-link" data-scroll-target="#what-changes-when-receiver-context-is-charged"><span class="header-section-number">11.5</span> What changes when receiver context is charged?</a></li>
-  <li><a href="#does-the-equal-payload-observation-survive-new-seeds" id="toc-does-the-equal-payload-observation-survive-new-seeds" class="nav-link" data-scroll-target="#does-the-equal-payload-observation-survive-new-seeds"><span class="header-section-number">11.6</span> Does the equal-payload observation survive new seeds?</a></li>
-  <li><a href="#the-combined-lesson" id="toc-the-combined-lesson" class="nav-link" data-scroll-target="#the-combined-lesson"><span class="header-section-number">11.7</span> The combined lesson</a></li>
+  <li><a href="#metric-key" id="toc-metric-key" class="nav-link active" data-scroll-target="#metric-key"><span class="header-section-number">11.1</span> Metric key</a></li>
+  <li><a href="#can-the-recurrent-predictor-roll-forward" id="toc-can-the-recurrent-predictor-roll-forward" class="nav-link" data-scroll-target="#can-the-recurrent-predictor-roll-forward"><span class="header-section-number">11.2</span> Can the recurrent predictor roll forward?</a></li>
+  <li><a href="#does-the-receiver-have-a-real-information-gap" id="toc-does-the-receiver-have-a-real-information-gap" class="nav-link" data-scroll-target="#does-the-receiver-have-a-real-information-gap"><span class="header-section-number">11.3</span> Does the receiver have a real information gap?</a></li>
+  <li><a href="#how-do-causal-message-choices-compare" id="toc-how-do-causal-message-choices-compare" class="nav-link" data-scroll-target="#how-do-causal-message-choices-compare"><span class="header-section-number">11.4</span> How do causal message choices compare?</a></li>
+  <li><a href="#does-receiver-conditioning-help-at-equal-payload" id="toc-does-receiver-conditioning-help-at-equal-payload" class="nav-link" data-scroll-target="#does-receiver-conditioning-help-at-equal-payload"><span class="header-section-number">11.5</span> Does receiver conditioning help at equal payload?</a></li>
+  <li><a href="#what-changes-when-receiver-context-is-charged" id="toc-what-changes-when-receiver-context-is-charged" class="nav-link" data-scroll-target="#what-changes-when-receiver-context-is-charged"><span class="header-section-number">11.6</span> What changes when receiver context is charged?</a></li>
+  <li><a href="#does-the-equal-payload-observation-survive-new-seeds" id="toc-does-the-equal-payload-observation-survive-new-seeds" class="nav-link" data-scroll-target="#does-the-equal-payload-observation-survive-new-seeds"><span class="header-section-number">11.7</span> Does the equal-payload observation survive new seeds?</a></li>
+  <li><a href="#the-combined-lesson" id="toc-the-combined-lesson" class="nav-link" data-scroll-target="#the-combined-lesson"><span class="header-section-number">11.8</span> The combined lesson</a></li>
   </ul>
 </nav>
     </div>
@@ -239,21 +240,39 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter reads the recorded artifacts as worked examples. The section names describe the question being tested rather than the order in which code was written.</p>
-<section id="can-the-recurrent-predictor-roll-forward" class="level2" data-number="11.1">
-<h2 data-number="11.1" class="anchored" data-anchor-id="can-the-recurrent-predictor-roll-forward"><span class="header-section-number">11.1</span> Can the recurrent predictor roll forward?</h2>
-<p>The small GRU has 19,911 trainable parameters. In one recorded held-out rollout, position MAE is <code>0.4102</code> at the first predicted step and <code>0.1907</code> at the last. The values show that the data, model, training loop, and rollout path execute. They do not establish superiority over a classical tracker or broad generalization.</p>
-<p>Artifact: <code>experiments/artifacts/m1_metrics.json</code></p>
+<p>This chapter reads recorded local artifacts as worked examples. Each section states the data source, split, prediction target, evaluated subset, metric unit, configuration, seed, and file role before interpreting a number.</p>
+<p>The raw run directory, <code>experiments/artifacts/</code>, is ignored by Git. A fresh checkout includes this rendered account and the exported replay, but may not contain the trajectories, checkpoints, or metrics named below. Those files must be reproduced locally from the recorded configurations. An absent file is missing evidence in that checkout, not a zero score or a failed experiment.</p>
+<section id="metric-key" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="metric-key"><span class="header-section-number">11.1</span> Metric key</h2>
+<p>Unless a section says otherwise, communication results predict the target’s next <code>(x, y)</code> position. MAE averages the absolute x and y errors across the selected transitions and is reported in simulator world units per coordinate. “All-step MAE” uses every held-out transition. “Focused MAE” uses only held-out transitions where agent 0 sees the target and agent 1 does not.</p>
+<p>To keep filenames readable, this chapter uses these common directories:</p>
+<pre class="text"><code>configs/communication/
+    communication experiment settings
+experiments/artifacts/
+    trajectories, weights, metrics, figures</code></pre>
+<p>The local recurrent config is the one exception; it is stored in <code>configs/world_model/</code>.</p>
 </section>
-<section id="does-the-receiver-have-a-real-information-gap" class="level2" data-number="11.2">
-<h2 data-number="11.2" class="anchored" data-anchor-id="does-the-receiver-have-a-real-information-gap"><span class="header-section-number">11.2</span> Does the receiver have a real information gap?</h2>
-<p>On 496 sender-visible/receiver-blind transitions:</p>
+<section id="can-the-recurrent-predictor-roll-forward" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="can-the-recurrent-predictor-roll-forward"><span class="header-section-number">11.2</span> Can the recurrent predictor roll forward?</h2>
+<p>This result uses <code>tracking_trajectories.npz</code>, selected by <code>gru.yaml</code>. The file contains 16 episodes of 32 steps at seed 0. Episodes 0–11 train the 19,911-parameter GRU; episodes 12–15 are held out. The displayed autoregressive rollout is episode index 12.</p>
+<p>Here the two scored values are <strong>agent 0’s next local x/y coordinates</strong>, taken from <code>next_observations[..., 0, :2]</code>. They are not target coordinates. The first-step MAE is <code>0.4102</code> and the final, 32nd-step MAE is <code>0.1907</code> simulator world units per coordinate. A smaller final value does not prove that rollout error improves with horizon; these are two points on one trajectory whose geometry changes over time.</p>
+<ul>
+<li>Metrics and run metadata: <code>m1_metrics.json</code></li>
+<li>Learned weights: <code>gru_world_model.pt</code></li>
+<li>Rollout visualization: <code>gru_rollout.png</code></li>
+<li>Provenance limitation: the M1 JSON records config-derived dimensions, seed, split, commit, and scores, but omits the trajectory path; the associated YAML config supplies that path.</li>
+</ul>
+<p>The result proves that the recurrent data, training, and autoregressive rollout paths execute on one held-out episode. It does not compare tracking methods or show broad generalization.</p>
+</section>
+<section id="does-the-receiver-have-a-real-information-gap" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="does-the-receiver-have-a-real-information-gap"><span class="header-section-number">11.3</span> Does the receiver have a real information gap?</h2>
+<p>This transparent comparison uses <code>m2_structured.yaml</code>, seed 0, and <code>tracking_m2_trajectories.npz</code>: 128 episodes × 32 steps with <code>dt = 0.1</code> and sensor range <code>0.6</code>. No weights are fitted, so all 4,096 transitions are evaluated; 496 satisfy the focused visibility condition.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>case</th>
-<th style="text-align: right;">focused next-position MAE</th>
-<th style="text-align: right;">payload per step</th>
+<th style="text-align: right;">focused MAE</th>
+<th style="text-align: right;">payload bytes/step</th>
 </tr>
 </thead>
 <tbody>
@@ -279,18 +298,23 @@ Figure&nbsp;11.1: Prediction quality versus measured payload for the transparent
 </figcaption>
 </figure>
 </div>
-<p>The zero error is expected because the structured case uses diagnostic current position and velocity. The useful conclusion is narrower: the fixture contains steps where information available on the sender side can eliminate receiver prediction error.</p>
-<p>Artifact: <code>experiments/artifacts/m2_metrics.json</code></p>
+<p>The zero error is expected because the structured case reads diagnostic current target position and velocity, then applies the same deterministic transition as the label. It is an oracle upper bound rather than a deployable message.</p>
+<ul>
+<li>Metrics, counts, config path, trajectory path, and caveat: <code>m2_metrics.json</code></li>
+<li>Figure: <code>m2_communication_tradeoff.png</code>.</li>
+</ul>
+<p>The useful conclusion is narrow: this fixture contains a measured information gap on 496 transitions. The result does not show that a causal sender can attain zero error.</p>
 </section>
-<section id="how-do-causal-message-choices-compare" class="level2" data-number="11.3">
-<h2 data-number="11.3" class="anchored" data-anchor-id="how-do-causal-message-choices-compare"><span class="header-section-number">11.3</span> How do causal message choices compare?</h2>
-<p>The sender-local comparison removes the diagnostic oracle from the messages. The focused errors for one recorded seed are:</p>
+<section id="how-do-causal-message-choices-compare" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="how-do-causal-message-choices-compare"><span class="header-section-number">11.4</span> How do causal message choices compare?</h2>
+<p>The configuration is <code>m3_baselines.yaml</code>, with seed 0. The trajectory file is <code>tracking_m3_trajectories.npz</code>. It contains 128 episodes × 32 steps, with episodes 0–95 used for fitting and episodes 96–127 held out. All 1,024 held-out transitions are scored; 119 are sender-visible/receiver-blind. The GRU trains for 20 epochs and is frozen before the learned fusion heads train for 250 epochs.</p>
+<p>The messages use sender-local histories; diagnostic target state is used only as the supervised label. Focused held-out errors are:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>message</th>
 <th style="text-align: right;">focused MAE</th>
-<th style="text-align: right;">payload per step</th>
+<th style="text-align: right;">payload bytes/step</th>
 </tr>
 </thead>
 <tbody>
@@ -331,12 +355,18 @@ Figure&nbsp;11.2: Causal message choices at their measured payloads
 </figcaption>
 </figure>
 </div>
-<p>The structured track nearly matches larger learned representations in this simple fixture. That is evidence against assuming a learned latent is automatically necessary.</p>
-<p>Artifact: <code>experiments/artifacts/m3_metrics.json</code></p>
+<p>The structured local track and raw local observation happen to produce the same estimate in this implementation, so their identical error is expected even though their payloads differ. The 16-byte structured track also nearly matches the larger learned representations on this focused subset.</p>
+<ul>
+<li>Metrics, split, counts, training losses, costs, and caveat: <code>m3_metrics.json</code></li>
+<li>Learned GRU and fusion-head state: <code>m3_baselines.pt</code></li>
+<li>Figure source: <code>m3_communication_tradeoff.png</code></li>
+</ul>
+<p>This is evidence that a simple structured baseline remains competitive in the seed-0 fixture. It is not evidence that learned messages are unnecessary in other tasks.</p>
 </section>
-<section id="does-receiver-conditioning-help-at-equal-payload" class="level2" data-number="11.4">
-<h2 data-number="11.4" class="anchored" data-anchor-id="does-receiver-conditioning-help-at-equal-payload"><span class="header-section-number">11.4</span> Does receiver conditioning help at equal payload?</h2>
-<p>The fixed learned projection and receiver-conditioned message both contain seven <code>float32</code> values, so each measured message payload is 28 bytes.</p>
+<section id="does-receiver-conditioning-help-at-equal-payload" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="does-receiver-conditioning-help-at-equal-payload"><span class="header-section-number">11.5</span> Does receiver conditioning help at equal payload?</h2>
+<p>This result uses <code>m4_receiver_conditioned.yaml</code>, seed 0, and <code>tracking_m4_trajectories.npz</code>. It uses the same 128-episode, 96/32 episode split as the preceding experiment: 1,024 held-out transitions, including 119 focused transitions. The local 64-value GRU state is frozen; the receiver-conditioned message and prediction head train for 250 epochs.</p>
+<p>The fixed projection and receiver-conditioned message both contain seven <code>float32</code> values, so each downstream message payload is 28 bytes. This equality does not yet charge the nine-value receiver context used to compose B6.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -388,42 +418,36 @@ Figure&nbsp;11.3: Receiver-conditioned message and comparison baselines
 </figcaption>
 </figure>
 </div>
-<p>Normal messages outperform zero and shuffled messages, showing that transition-specific message content affects prediction. The experiment still uses simulator-side receiver context.</p>
-<p>Artifact: <code>experiments/artifacts/m4_metrics.json</code></p>
+<p>Normal messages outperform zero and shuffled messages on the same 119 focused transitions. This intervention shows that the receiver uses transition-specific message content; it does not reveal the semantic meaning of individual message coordinates.</p>
+<ul>
+<li>Metrics, split, context assumption, intervention scores, and costs: <code>m4_metrics.json</code></li>
+<li>Learned weights: <code>m4_receiver_conditioned.pt</code></li>
+<li>Figure source: <code>m4_communication_tradeoff.png</code></li>
+</ul>
+<p>The experiment still supplies receiver context from simulator-side state and does not model how that context reaches the sender.</p>
 </section>
-<section id="what-changes-when-receiver-context-is-charged" class="level2" data-number="11.5">
-<h2 data-number="11.5" class="anchored" data-anchor-id="what-changes-when-receiver-context-is-charged"><span class="header-section-number">11.5</span> What changes when receiver context is charged?</h2>
-<p>Charging fresh context on every evaluated step changes the effective cost:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>method</th>
-<th style="text-align: right;">measured message</th>
-<th style="text-align: right;">context charge</th>
-<th style="text-align: right;">effective cost</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>innovation</td>
-<td style="text-align: right;">8 bytes</td>
-<td style="text-align: right;">8 bytes</td>
-<td style="text-align: right;">16 bytes/step</td>
-</tr>
-<tr class="even">
-<td>receiver-conditioned message</td>
-<td style="text-align: right;">28 bytes</td>
-<td style="text-align: right;">36 bytes</td>
-<td style="text-align: right;">64 bytes/step</td>
-</tr>
-</tbody>
-</table>
-<p>No prediction changes in this audit. Only the interpretation of resource use changes. This is why cost assumptions must be stored separately from prediction outputs.</p>
-<p>Artifact: <code>experiments/artifacts/m5_cost_audit.json</code></p>
+<section id="what-changes-when-receiver-context-is-charged" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="what-changes-when-receiver-context-is-charged"><span class="header-section-number">11.6</span> What changes when receiver context is charged?</h2>
+<p><code>m5_cost_audit.yaml</code> reads the recorded seed-0 M4 metrics and assumes receiver context is refreshed once per evaluated step. It does not load a trajectory, retrain a model, or change any of the 1,024 predictions. Charging that required context changes the effective cost:</p>
+<ul>
+<li><strong>Innovation:</strong> 8-byte message + 8-byte context = 16 bytes/step.</li>
+<li><strong>Receiver-conditioned message:</strong> 28-byte message + 36-byte context = 64 bytes/step.</li>
+</ul>
+<p>The unit is expected payload bytes per evaluated step: transmitted float count times four bytes, plus the assumed context refresh cost. Headers, retransmission, latency, airtime, and energy remain unmeasured.</p>
+<ul>
+<li>Input metrics: <code>m4_metrics.json</code></li>
+<li>Audit assumptions and recalculated rows: <code>m5_cost_audit.json</code></li>
+</ul>
+<p>Only the resource interpretation changes. Under this explicit accounting, B4 costs 28 bytes/step and B6 costs 64 bytes/step, so their earlier comparison is equal in downstream message payload but not equal in effective information delivery.</p>
 </section>
-<section id="does-the-equal-payload-observation-survive-new-seeds" class="level2" data-number="11.6">
-<h2 data-number="11.6" class="anchored" data-anchor-id="does-the-equal-payload-observation-survive-new-seeds"><span class="header-section-number">11.6</span> Does the equal-payload observation survive new seeds?</h2>
-<p>For seeds <code>0</code> through <code>4</code>, the receiver-conditioned message has lower focused error than the fixed projection in all five paired runs. The mean difference <code>receiver-conditioned - fixed</code> is <code>-0.0084</code>, with sample standard deviation <code>0.0044</code>.</p>
+<section id="does-the-equal-payload-observation-survive-new-seeds" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="does-the-equal-payload-observation-survive-new-seeds"><span class="header-section-number">11.7</span> Does the equal-payload observation survive new seeds?</h2>
+<p><code>m5_seed_replication.yaml</code> reruns the complete M4 protocol for seeds <code>0</code> through <code>4</code>. Each seed generates its own 128 × 32 trajectories, uses the same 96/32 episode split, evaluates 1,024 held-out transitions, and has 119 focused transitions. The seed changes both generated trajectories and model initialization, so B4 and B6 are compared as a pair within each seed.</p>
+<ul>
+<li><strong>Fixed projection (B4):</strong> mean focused MAE <code>0.0362</code>, sample SD <code>0.0071</code>, range <code>0.0269</code> to <code>0.0432</code>, effective cost 28 bytes/step.</li>
+<li><strong>Receiver-conditioned (B6):</strong> mean focused MAE <code>0.0278</code>, sample SD <code>0.0065</code>, range <code>0.0203</code> to <code>0.0369</code>, effective cost 64 bytes/step.</li>
+</ul>
+<p>B6 has lower focused error in all five paired runs. The paired difference <code>B6 - B4</code> has mean <code>-0.008381</code>, sample standard deviation <code>0.004386</code>, and range <code>-0.014730</code> to <code>-0.003478</code> simulator world units per coordinate.</p>
 <div id="fig-seed-repetition" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-seed-repetition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -434,11 +458,16 @@ Figure&nbsp;11.4: Paired seed variation and effective cost
 </figcaption>
 </figure>
 </div>
-<p>Five seeds provide descriptive stability evidence. They are not a statistical significance test, a new-environment evaluation, or a physical communication result.</p>
-<p>Artifact: <code>experiments/artifacts/m5_seed_replication.json</code></p>
+<p>The same artifact also retains the five normal, zero-message, and shuffled-message rows. Across seeds their mean focused MAEs are <code>0.0278</code>, <code>0.2764</code>, and <code>0.5173</code>, respectively.</p>
+<ul>
+<li>Per-seed baselines, paired differences, aggregate summaries, protocol, and limitations: <code>m5_seed_replication.json</code></li>
+<li>Figure source: <code>m5_seed_replication.png</code></li>
+<li>Provenance limitation: the five trajectory batches are generated in memory and are not saved as five separate <code>.npz</code> files. The JSON retains their seeds, protocol parameters, counts, and result rows, but it cannot reconstruct the raw arrays without rerunning the deterministic generator.</li>
+</ul>
+<p>Five seeds provide descriptive stability evidence. They are not a significance test, a new-environment evaluation, an equal-effective-cost result, or a physical communication result.</p>
 </section>
-<section id="the-combined-lesson" class="level2" data-number="11.7">
-<h2 data-number="11.7" class="anchored" data-anchor-id="the-combined-lesson"><span class="header-section-number">11.7</span> The combined lesson</h2>
+<section id="the-combined-lesson" class="level2" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="the-combined-lesson"><span class="header-section-number">11.8</span> The combined lesson</h2>
 <p>The strongest current conclusion is not “the learned method wins.” It is:</p>
 <ol type="1">
 <li>the task contains an observable information asymmetry;</li>

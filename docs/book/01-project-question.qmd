@@ -74,7 +74,9 @@ Every noun in this question corresponds to a stored tensor, function, or metric:
 
 - Prediction target: `ground_truth_state[..., :2] + velocity * dt`
 - Visibility mask: `TrajectoryBatch.visibility`
-- Error calculation: `src/predictive_comm/evaluation/communication.py`
+- Error calculation: the `evaluation/communication.py` module.
 - Recorded examples: `experiments/artifacts/*.json`
-- One-step trace: `build_tracking_step_trace` in
-  `src/predictive_comm/ui/services.py`
+- One-step trace: `build_tracking_step_trace`.
+  Find this function in `services.py` under `src/predictive_comm/ui/`.
+
+The evaluation module is relative to `src/predictive_comm/`.

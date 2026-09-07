@@ -31,6 +31,12 @@ Selecting an agent, message, or prediction opens one contextual inspector answer
 
 An advanced disclosure exposes raw observation/message vectors, tensor widths, payload bytes, model labels, seed, source artifacts, and evidence caveats. No latent dimension receives a semantic label.
 
+The disclosure immediately above the world explains the next-position target,
+simulator units, Euclidean spatial miss versus coordinate MAE, selected episode
+and source ticks, and incomplete payload accounting. These definitions are
+available without selecting a particular object. Panel titles and legends occupy
+separate rows. The inspector stacks its title, facts, and raw-data disclosure.
+
 ## Interaction model
 
 - Play/pause, exact one-tick step, restart, and synchronized timeline scrub.
