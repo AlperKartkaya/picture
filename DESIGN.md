@@ -4,7 +4,7 @@
 
 **Status:** Active
 
-**Date:** 2026-09-05
+**Date:** 2026-09-11
 
 **Product surfaces:** Static interactive experiment replay and separate local developer workbench.
 
@@ -115,6 +115,12 @@ The replay schema owns scientific values. Components never invent missing model 
 - **No benefit:** explicitly show unchanged or worse error; never celebrate it.
 - **Unavailable evidence:** disable unsupported semantics and say what evidence is missing in one sentence.
 - **Error:** show artifact/schema failure without substituting demo data.
+
+For workbench evidence, each stage is independently available or missing.
+An absent cost audit must not hide an available learned-message result, and an
+absent source run must not hide a recorded audit. Missing stages name their
+expected file, the existing reproduction command, and any prerequisite. Presence
+does not certify that separately recorded stages came from the same run.
 
 ## Content voice
 

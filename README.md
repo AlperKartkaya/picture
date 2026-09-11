@@ -28,6 +28,16 @@ separate developer workbench:
 uv run predictive-comm-workbench
 ```
 
+Start with **Understand one step** in the workbench. If its teaching data is
+missing, **Generate the missing teaching example** creates the small M2 fixture.
+**Run the basics** separately generates M1 data and trains the local predictor.
+The [workbench guide](docs/developer-workbench.md) explains which path to use.
+
+The replay JSON and rendered book are included in Git. Raw trajectories,
+checkpoints, and metrics under `experiments/artifacts/` are generated locally
+and are Git-ignored. You can explore the recorded replay before training anything;
+the workbench reports which local evidence files are present.
+
 ## Minimal experiment
 
 ```text
@@ -61,12 +71,21 @@ The repository also contains recorded experiments for:
 - explicit innovation and a learned receiver-conditioned message;
 - expected receiver-context byte accounting and a five-seed repetition.
 
-These artifacts power the interactive replay and remain inspectable in the
-developer workbench. The context audit is expected-byte
+An exported snapshot of these experiments powers the interactive replay. Local
+result files, when present, are inspectable independently in the developer
+workbench. A missing M5 file does not hide an available M4 result.
+The context audit is expected-byte
 accounting, not a packet trace or radio simulation. The five-seed result is
 descriptive, not a general superiority or significance claim.
 
 ## Reproduce from the terminal
+
+Run these from the repository root. Choose the experiment you need rather than
+running the entire list to open the UI. M4 generates its own data and trains its
+models; it does not require an earlier M1/M3 output. The M5 cost audit requires
+the M4 metrics file. Seed repetition reruns the configured protocol independently
+and takes more work than reading an existing result. Commands can replace their
+configured local output files; preserve a run separately if you need to keep it.
 
 ```bash
 uv run pytest

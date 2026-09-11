@@ -153,6 +153,27 @@ offers to generate it through the existing structured-comparison service and
 its M2 configuration. The M1 data-generation action produces a different file;
 it cannot repair this missing teaching fixture.
 
+### Reading a partly reproduced experiment
+
+Suppose you have trained the receiver-conditioned comparison, but have not run
+the context-cost audit or repeated seeds. The M4 metrics still answer their
+original question: how did the message choices change prediction on that run's
+held-out data? The workbench displays those metrics on their own. It marks the
+two missing follow-up records separately and gives their reproduction commands.
+
+The converse also matters. A saved context audit contains its own rows, source
+path, and accounting assumptions. It remains readable when the original M4
+file is unavailable. Recreating the audit, however, requires that source file.
+The repeated-seed record is another independent numerical record; its script
+regenerates and trains each seed rather than consuming a previously saved M4
+checkpoint.
+
+File availability is not run identity. If you rerun M4 at the same output path,
+an older audit does not automatically update. Its source filename may now point
+to different contents. Read the provenance on each result and reproduce the
+dependent audit when you intend to compare it with a new run. The UI does not
+certify that separately saved files belong to one experiment.
+
 ## 8. Verify boundaries
 
 - `tests/test_tracking_env.py`: environment contract and determinism

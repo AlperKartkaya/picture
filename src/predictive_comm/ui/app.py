@@ -348,8 +348,9 @@ def _render_recorded_evidence(paths: WorkbenchPaths) -> None:
             "difference across the two coordinates; lower is better.\n"
             "- **Focused subset:** steps where the sender sees the target and the "
             "receiver does not. Tables call this **sender-visible / receiver-blind "
-            "MAE**. M2 uses its full generated fixture; M4-M5 use the held-out final "
-            "25% of episodes.\n"
+            "MAE**. M2 uses its full generated fixture. The default M4 and repeated-"
+            "seed protocol uses the held-out final 25% of episodes; the separate cost "
+            "audit inherits recorded M4 errors and does not store the split itself.\n"
             "- **Communication cost:** float32 payload bytes per evaluated step. M5 "
             "adds expected receiver-context delivery bytes at the configured refresh "
             "frequency; it is accounting, not a radio simulation."
@@ -464,17 +465,19 @@ def _render_recorded_evidence(paths: WorkbenchPaths) -> None:
             )
 
     st.subheader("Receiver-conditioned and context-cost evidence")
+    st.caption(
+        "Each file is read independently. Presence beside another file does not prove "
+        "that both came from the same run. In particular, rerunning M4 does not update "
+        "an older cost audit or seed-replication artifact."
+    )
     m4 = load_m4_metrics(paths)
     m5 = load_m5_cost_metrics(paths)
     seeds = load_m5_seed_replication_metrics(paths)
-    if m4 and m5 and seeds:
-        b4 = _baseline(m4, "B4 fixed learned bottleneck")
-        b6 = _baseline(m4, "B6 receiver-conditioned learned message")
-        paired = seeds["paired_b4_b6"]
-        b4_mae = b4["complementary_position_mae"]
-        b6_mae = b6["complementary_position_mae"]
-        with st.expander("M4 · Inspect the learned-message comparison"):
-            st.markdown("#### M4 · Equal-payload learned-message comparison")
+
+    with st.expander("M4 · Equal-payload learned-message comparison"):
+        if m4:
+            b4 = _baseline(m4, "B4 fixed learned bottleneck")
+            b6 = _baseline(m4, "B6 receiver-conditioned learned message")
             st.write(
                 "B4 and B6 each send seven float32 values (28 bytes). B6 also uses a "
                 "nine-value receiver context. The table evaluates the next target "
@@ -483,17 +486,12 @@ def _render_recorded_evidence(paths: WorkbenchPaths) -> None:
             st.dataframe(
                 [
                     {
-                        "baseline": b4["name"],
-                        "focused MAE": b4_mae,
-                        "payload bytes / step": b4["bytes_per_evaluated_step"],
-                        "focused steps": b4["complementary_steps"],
-                    },
-                    {
-                        "baseline": b6["name"],
-                        "focused MAE": b6_mae,
-                        "payload bytes / step": b6["bytes_per_evaluated_step"],
-                        "focused steps": b6["complementary_steps"],
-                    },
+                        "baseline": baseline["name"],
+                        "focused MAE": baseline["complementary_position_mae"],
+                        "payload bytes / step": baseline["bytes_per_evaluated_step"],
+                        "focused steps": baseline["complementary_steps"],
+                    }
+                    for baseline in (b4, b6)
                 ],
                 hide_index=True,
             )
@@ -505,42 +503,137 @@ def _render_recorded_evidence(paths: WorkbenchPaths) -> None:
                 f"`{paths.m4_metrics_path}` · checkpoint: "
                 f"`{paths.m4_checkpoint_path}` · figure: `{paths.m4_plot_path}`"
             )
-
-        with st.expander("M5 · Inspect context cost and repeated seeds"):
-            st.markdown("#### M5 · Context accounting and seed repetition")
-            st.write(
-                f"The cost audit reuses M4 predictions and charges receiver-context "
-                f"delivery at refresh frequency `{m5['context_refresh_frequency']}`. "
-                f"Across {seeds['seed_count']} seeds, the mean paired B6-B4 focused "
-                f"MAE difference is `{paired['difference']['mean']:.4f}`. Negative "
-                "means B6 had lower error in this recorded protocol."
-            )
-            st.caption(
-                f"Cost config: `{m5['config']}` · source metrics: "
-                f"`{m5['source_metrics_path']}` · audit: "
-                f"`{paths.m5_cost_metrics_path}`  \n"
-                f"Replication config: `{seeds['config']}` · seeds: "
-                f"{seeds['seeds']} · metrics: "
-                f"`{paths.m5_seed_replication_metrics_path}` · figure: "
-                f"`{paths.m5_seed_replication_plot_path}`"
-            )
-        st.warning(
-            "This does not prove B6 is generally superior. B6 uses receiver context; "
-            "the audit charges expected bytes for that context but still does not "
-            "simulate a radio protocol.",
-            icon=":material/warning:",
-        )
-        with st.expander("Open the recorded comparison figures"):
             if paths.m4_plot_path.exists():
                 st.image(str(paths.m4_plot_path), caption=str(paths.m4_plot_path))
+            else:
+                st.caption(
+                    f"Optional figure missing: `{paths.m4_plot_path}`. The numeric "
+                    "metrics above remain available."
+                )
+        else:
+            st.info(f"Metrics file missing: `{paths.m4_metrics_path}`")
+            st.caption(
+                "Prerequisite: the locked project environment and "
+                "`configs/communication/m4_receiver_conditioned.yaml`. The script "
+                "generates its own trajectories, metrics, checkpoint, and figure."
+            )
+            st.code(
+                "uv run python scripts/evaluate_learned_communication.py --config "
+                "configs/communication/m4_receiver_conditioned.yaml",
+                language="bash",
+            )
+
+    with st.expander("M5 · Receiver-context cost audit"):
+        if m5:
+            st.write(
+                "This audit reuses recorded M4 prediction errors and charges the "
+                "receiver context at refresh frequency "
+                f"`{m5['context_refresh_frequency']}`. It changes byte accounting; "
+                "it does not retrain a model or recompute predictions."
+            )
+            st.dataframe(
+                [
+                    {
+                        "baseline": row["name"],
+                        "focused MAE (inherited)": row["complementary_position_mae"],
+                        "message bytes / step": row["measured_payload_bytes_per_step"],
+                        "context bytes / step": row["context_bytes_per_step"],
+                        "effective bytes / step": row["effective_bytes_per_step"],
+                    }
+                    for row in m5["rows"]
+                ],
+                hide_index=True,
+            )
+            st.caption(
+                f"Config: `{m5['config']}` · source metrics recorded in the audit: "
+                f"`{m5['source_metrics_path']}` · audit: "
+                f"`{paths.m5_cost_metrics_path}`"
+            )
+            st.caption(
+                "The audit JSON does not separately record the source seed or split. "
+                "Use its named source metrics file to verify those fields when that "
+                "exact source file is available."
+            )
+            st.caption(
+                "This accounting stage has no separate figure. Its JSON rows are "
+                "the complete output."
+            )
+        else:
+            st.info(f"Metrics file missing: `{paths.m5_cost_metrics_path}`")
+            st.caption(
+                "Prerequisite: this audit requires "
+                "`experiments/artifacts/m4_metrics.json`; reproduce M4 first if that "
+                "source file is absent."
+            )
+            st.code(
+                "uv run python scripts/evaluate_m5_cost.py --config "
+                "configs/communication/m5_cost_audit.yaml",
+                language="bash",
+            )
+
+    with st.expander("M5 · Repeated-seed comparison"):
+        if seeds:
+            paired = seeds["paired_b4_b6"]
+            st.write(
+                f"This reruns the unchanged comparison across {seeds['seed_count']} "
+                "seeds. The paired difference is B6 focused MAE minus B4 focused "
+                "MAE; negative means B6 had lower error in that run."
+            )
+            st.dataframe(
+                [
+                    {
+                        "seed": row["seed"],
+                        "B4 focused MAE": row["b4_focused_mae"],
+                        "B6 focused MAE": row["b6_focused_mae"],
+                        "B6 - B4": row["difference_b6_minus_b4"],
+                    }
+                    for row in paired["per_seed"]
+                ],
+                hide_index=True,
+            )
+            st.write(
+                f"Mean paired difference: `{paired['difference']['mean']:.4f}` · "
+                f"B6 lower-error runs: `{paired['b6_lower_error_count']}/"
+                f"{seeds['seed_count']}`."
+            )
+            base_config = seeds.get("base_config", seeds.get("source_config"))
+            st.caption(
+                f"Replication config: `{seeds['config']}` · base config: "
+                f"`{base_config}` · seeds: {seeds['seeds']}  \n"
+                f"Metrics: `{paths.m5_seed_replication_metrics_path}` · figure: "
+                f"`{paths.m5_seed_replication_plot_path}`"
+            )
             if paths.m5_seed_replication_plot_path.exists():
                 st.image(
                     str(paths.m5_seed_replication_plot_path),
                     caption=str(paths.m5_seed_replication_plot_path),
                 )
-    else:
-        st.caption(
-            "One or more advanced artifacts are missing; nothing is regenerated."
+            else:
+                st.caption(
+                    "Optional figure missing: "
+                    f"`{paths.m5_seed_replication_plot_path}`. The per-seed metrics "
+                    "above remain available."
+                )
+        else:
+            st.info(f"Metrics file missing: `{paths.m5_seed_replication_metrics_path}`")
+            st.caption(
+                "Prerequisite: the locked project environment and "
+                "`configs/communication/m4_receiver_conditioned.yaml`. This command "
+                "reruns every configured seed in memory; it does not require the M4 "
+                "or cost-audit JSON files."
+            )
+            st.code(
+                "uv run python scripts/evaluate_m5_seed_replication.py --config "
+                "configs/communication/m5_seed_replication.yaml",
+                language="bash",
+            )
+
+    if m4 or m5 or seeds:
+        st.warning(
+            "This does not prove B6 is generally superior. B6 uses receiver context; "
+            "the audit charges expected bytes for that context but still does not "
+            "simulate a radio protocol.",
+            icon=":material/warning:",
         )
 
     if paths.docs_pdf_path.exists():
