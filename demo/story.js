@@ -282,6 +282,12 @@ for (const vehicle of [vehicleA, vehicleB]) {
   vehicle.userData.brakeGlow = glow;
 }
 const van = car(0xc4c6bd, true);
+// The visible van blocks the world behind it, not its own painted surfaces.
+van.traverse(part => {
+  if (!part.isMesh) return;
+  part.material = part.material.clone();
+  applyInspectionFog(part.material, inspectionUniforms, true);
+});
 van.position.set(BLOCKER.x, 0, BLOCKER.z);
 van.scale.set(1.09, 1, 1.24);
 const traffic = [car(0x747a83), car(0x4b575a), car(0x4e607b)];
@@ -296,15 +302,6 @@ function person(color) {
   return group;
 }
 const pedestrian = person(0xbf835d);
-const sharedPedestrian = person(0x65cebc);
-// A labeled belief overlay, not another sensed pedestrian. It remains legible
-// through fog and occluders without exposing hidden scene geometry.
-const sharedMaterial = new THREE.MeshBasicMaterial({ color: 0x65cebc, transparent: true,
-  opacity: .72, depthTest: false, depthWrite: false, fog: false });
-sharedPedestrian.traverse(part => {
-  if (part.isMesh) { part.material = sharedMaterial; part.renderOrder = 20; part.castShadow = false; }
-});
-sharedPedestrian.visible = false;
 const walkers = [person(0x6c8a96), person(0x99906c), person(0x7c9472)];
 function sensor(color) {
   const geometry = new THREE.CircleGeometry(12, 60);
@@ -392,7 +389,6 @@ function inspectVehicle(agent) {
 function applyVehicleInspection(frame) {
   const agent = inspectionAgent(frame, state);
   const shared = sharedPedestrianEstimate(frame, agent);
-  sharedPedestrian.visible = Boolean(shared);
   $('label-shared').hidden = !shared;
   inspectionUniforms.inspectionEnabled.value = agent ? 1 : 0;
   $('inspection-hint').textContent = agent ? `${agent.toUpperCase()}’s view${shared ? ' + information from B' : ''} · ${state.inspection ? 'click again to return' : 'click a car to inspect'}` : 'Click a car to see what it sees';
@@ -407,11 +403,13 @@ function applyVehicleInspection(frame) {
   desiredCamera.set(ego.x - 10, 12, ego.z + 15);
   if (innerWidth < 720) desiredCamera.set(ego.x - 13, 17, ego.z + 21);
   // Fog is geometric local visibility, not the decoded predictive belief.
-  const actors = [[vehicleA, frame.a], [vehicleB, frame.b], [pedestrian, frame.pedestrian],
+  // The pedestrian emerges part by part through its fog shader. Hiding its
+  // entire mesh by center visibility made it pop out of the occlusion.
+  const actors = [[vehicleA, frame.a], [vehicleB, frame.b],
     ...walkers.map((walker, j) => [walker, { x: walker.position.x, z: walker.position.z }]),
     ...traffic.map(car => [car, { x: car.position.x, z: car.position.z }])];
   actors.forEach(([object, point]) => { object.visible = object.visible && locallyVisible(frame, agent, point, range); });
-  $('label-pedestrian').hidden = !pedestrian.visible;
+  $('label-pedestrian').hidden = !locallyVisible(frame, agent, frame.pedestrian, range);
   $('label-a').hidden = !vehicleA.visible; $('label-b').hidden = !vehicleB.visible;
   sensorA.disc.visible = sensorA.ring.visible = agent === 'a';
   sensorB.disc.visible = sensorB.ring.visible = agent === 'b';
@@ -419,7 +417,8 @@ function applyVehicleInspection(frame) {
   sightA.visible = sightB.visible = futureTrack.visible = remoteRing.visible = plannedPath.visible = packet.visible = packetPath.visible = false;
   $('label-message').hidden = true;
   if (shared) {
-    sharedPedestrian.position.set(shared.x, 0, shared.z);
+    // A future estimate is a marker, never a second person that can teleport
+    // into the real pedestrian when direct sight resumes.
     remoteRing.visible = true; remoteRing.position.set(shared.x, .17, shared.z);
     $('label-shared').textContent = shared.label;
   }
@@ -729,7 +728,7 @@ renderer.setAnimationLoop(now => {
   positionLabel('label-a', currentFrame.a, 2.2);
   positionLabel('label-b', currentFrame.b, 2.2);
   positionLabel('label-pedestrian', currentFrame.pedestrian, 1.7);
-  positionLabel('label-shared', sharedPedestrian.position, 1.7);
+  positionLabel('label-shared', remoteRing.position, 1.7);
   positionLabel('label-message', { x: packet.position.x, z: packet.position.z }, packet.position.y + .7);
   renderer.render(scene, camera);
 });

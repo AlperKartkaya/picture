@@ -60,7 +60,7 @@ export function sharedPedestrianEstimate(frame, agent) {
   if (frame.recorded) {
     // A forecast is observable model output; do not reveal hidden scene truth.
     const [x, z] = frame.predictionsAfter[frame.focusObjectId][0];
-    return { x, z, label: `B → A · forecast +${frame.horizonSeconds[0]} s` };
+    return { x, z, label: `B → A · pedestrian forecast +${frame.horizonSeconds[0]} s` };
   }
   const [x, z, vx, vz] = frame.packet;
   const elapsed = Math.max(0, frame.time - CHAPTERS[5].start);
@@ -84,14 +84,16 @@ export function isDecelerating(previous, current) {
   return Boolean(previous && Math.hypot(previous.vx, previous.vz) - Math.hypot(current.vx, current.vz) > .025);
 }
 
-export function applyInspectionFog(material, uniforms) {
+export function applyInspectionFog(material, uniforms, occluder = false) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
+    shader.uniforms.inspectionOccluder = { value: Number(occluder) };
     shader.vertexShader = `varying vec3 vInspectionWorld;\n${shader.vertexShader}`
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvInspectionWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = `
       varying vec3 vInspectionWorld;
       uniform float inspectionEnabled;
+      uniform float inspectionOccluder;
       uniform vec2 inspectionEgo;
       uniform vec4 inspectionBounds;
       uniform float inspectionRange;
@@ -116,9 +118,9 @@ export function applyInspectionFog(material, uniforms) {
         if (inspectionEnabled > 0.5) {
           vec2 point = vInspectionWorld.xz;
           float haze = smoothstep(inspectionRange - 0.4, inspectionRange, distance(point, inspectionEgo));
-          if (inspectionOccluded(point)) haze = 1.0;
+          if (inspectionOccluder < 0.5 && inspectionOccluded(point)) haze = 1.0;
           gl_FragColor.rgb = mix(gl_FragColor.rgb, inspectionColor, haze * 0.98);
         }`);
   };
-  material.customProgramCacheKey = () => 'local-visibility-fog-v1';
+  material.customProgramCacheKey = () => 'local-visibility-fog-v2';
 }

@@ -97,12 +97,16 @@ the automatic mask. Camera framing and the panel use the same selected vehicle.
 
 Click a vehicle or its A/B label button to pause at the exact current story time.
 The camera gently frames it, and a range/van-occlusion shader leaves its directly
-visible world clear while unknown regions are fogged. Hidden actors and labels
-are removed, not merely dimmed. Display visibility uses the recording's sensor range and the displayed moving
+visible world clear while unknown regions are fogged. Hidden labels and other
+actors are removed. The pedestrian stays on one continuous physical path;
+its fragments emerge from the fog instead of the whole mesh popping into view
+when its center clears the van. The van's own surfaces remain visible within
+sensor range: it blocks what is behind it, not itself. Display visibility uses the recording's sensor range and the displayed moving
 blocker, not the original experiment's parked blocker. This is a geometric visibility explanation, **not an image
 decoded from the learned state**; static homes/trees are scene context, not learned
-map features. Once B→A delivery completes, A's inspection adds a mint pedestrian
-silhouette/ring visible through fog and the van. This is **shared predictive
+map features. Once B→A delivery completes, A's inspection adds a mint forecast
+ring visible through fog and the van. There is no second humanoid at the forecast
+position to be mistaken for a teleporting physical pedestrian. This is **shared predictive
 knowledge**, not a wider physical sensor field. Recorded mode uses A's first
 fused future point (+0.5 s), with the horizon explicitly labeled; concept mode
 uses the delivered structured track, advanced from the held observation. Never

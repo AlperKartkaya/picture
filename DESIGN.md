@@ -235,8 +235,11 @@ sixteen-value grid is a combined internal summary, not sixteen named features.
 
 Clicking a car or its accessible label enters a paused, lightly zoomed local-view
 inspection. Range/van occlusion masks fog unknown regions and suppress hidden
-actors/labels. After B→A delivery, A also shows a mint pedestrian belief overlay
-through the occlusion, distinctly labeled as a shared track or +0.5 s forecast.
+actors/labels. The physical pedestrian is fragment-masked, not center-hidden, so
+it emerges progressively from fog on the same continuous path. The van remains
+visible within range and only fogs the world behind it. After B→A delivery, A
+also shows a mint ring through the occlusion, distinctly labeled as a shared
+track or +0.5 s forecast, not a second humanoid at an estimated position.
 Unknown surroundings stay fogged; B’s whole view is not copied. A second
 click, Escape or Back to story restores the original moment and playback mode.
 Path surfaces are depth-separated. Brake materials are per car with rear,

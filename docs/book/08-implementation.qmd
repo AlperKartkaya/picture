@@ -340,12 +340,17 @@ The badge/details state that model evidence and traffic presentation differ.
 
 Selecting A or B freezes the moment and slightly zooms toward that car. The
 range/van visibility rule masks unknown world fragments with fog, and hidden
-pedestrians/cars/labels are suppressed. This shows direct sight, not decoded
-learned imagery or a learned map. After B→A delivery, a mint pedestrian silhouette
-and ring show **additional communicated knowledge** through the occlusion. In
-recorded mode their position is A's first fused forecast (+0.5 s), not the hidden
-pedestrian's true position. The label states this horizon. In concept mode they
-show the delivered structured track. Unknown surroundings remain fogged; receiving
+cars/labels are suppressed. The pedestrian stays on its continuous physical path
+and emerges fragment by fragment rather than appearing all at once when its
+center clears the van. The van's materials skip self-occlusion but retain range
+fog: A sees the van, not the world behind it. This shows direct sight, not decoded
+learned imagery or a learned map. After B→A delivery, a mint forecast ring shows
+**additional communicated knowledge** through the occlusion. It is deliberately
+not another humanoid: switching from an estimated future position to the real
+pedestrian would look like teleportation. In recorded mode its position is A's
+first fused forecast (+0.5 s), not the hidden pedestrian's true position. The
+label states this horizon. In concept mode it shows the delivered structured
+track. Unknown surroundings remain fogged; receiving
 a message does not turn A's sensor into an omniscient camera. No-message,
 pre-delivery, B-inspection, direct-sight and illustrated-ending states omit this
 extra overlay. The forecast may be inaccurate; visibility of this overlay does

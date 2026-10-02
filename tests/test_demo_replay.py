@@ -270,5 +270,5 @@ def test_short_story_has_accessible_local_view_controls() -> None:
     assert "const blocker = frame.blocker || BLOCKER" in script
     assert "[van, frame.brakingVan]" in script
     assert "state.playing = false; state.dirty = true" in script
-    assert "part.renderOrder = 20" in script
+    assert "remoteRing.renderOrder = 20" in script
     assert "Technical details & recorded values" in index

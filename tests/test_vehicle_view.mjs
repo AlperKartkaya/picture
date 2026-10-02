@@ -52,8 +52,17 @@ test('fog patch preserves the PBR pipeline and has one stable shader cache key',
   assert.ok(shader.vertexShader.includes('vInspectionWorld'));
   assert.ok(shader.fragmentShader.includes('inspectionOccluded'));
   assert.ok(shader.fragmentShader.includes('#include <fog_fragment>'));
-  assert.equal(material.customProgramCacheKey(), 'local-visibility-fog-v1');
+  assert.equal(shader.uniforms.inspectionOccluder.value, 0);
+  assert.ok(shader.fragmentShader.includes('inspectionOccluder < 0.5 && inspectionOccluded(point)'));
+  assert.equal(material.customProgramCacheKey(), 'local-visibility-fog-v2');
   }
+  const vanMaterial = material.clone();
+  applyInspectionFog(vanMaterial, uniforms, true);
+  const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader };
+  vanMaterial.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.inspectionOccluder.value, 1);
+  assert.ok(shader.fragmentShader.includes('distance(point, inspectionEgo)')); // Range still applies.
+  assert.equal(vanMaterial.customProgramCacheKey(), material.customProgramCacheKey());
 });
 
 
@@ -83,7 +92,7 @@ test('A can inspect shared pedestrian knowledge despite direct occlusion', () =>
   assert.equal(sharedPedestrianEstimate({ ...after, illustratedEnding: true }, 'a'), null);
 });
 
-test('recorded shared silhouette comes from fused forecast, never hidden truth', () => {
+test('recorded shared marker comes from fused forecast, never hidden truth', () => {
   const recording = JSON.parse(fs.readFileSync(new URL('../demo/data/vehicle-evidence.json', import.meta.url), 'utf8'));
   const source = recording.frames[recording.metadata.focus_tick];
   const frame = { recorded: true, received: true, visibleA: false,
@@ -156,4 +165,25 @@ test('display traffic moves smoothly and stops before the stop line and crosswal
     }
   }
   assert.equal(JSON.stringify(recording), original);
+});
+
+test('the physical pedestrian emerges continuously, separate from its forecast marker', async () => {
+  const { recordedAt } = await import('../demo/vehicle-recording.mjs');
+  const recording = JSON.parse(fs.readFileSync(new URL('../demo/data/vehicle-evidence.json', import.meta.url), 'utf8'));
+  for (const recorded of [false, true]) {
+    const display = t => trafficPresentation(recorded ? recordedAt(recording, t) : storyAt(t));
+    let emergence = false;
+    for (let t = 11.5; t < 18; t += .001) {
+      const from = display(t), to = display(t + .001);
+      assert(Math.hypot(to.pedestrian.x - from.pedestrian.x, to.pedestrian.z - from.pedestrian.z) < .004);
+      if (!from.visibleA && to.visibleA) emergence = true;
+    }
+    assert(emergence);
+  }
+  const script = fs.readFileSync(new URL('../demo/story.js', import.meta.url), 'utf8');
+  assert(!script.includes('sharedPedestrian = person('));
+  assert(script.includes("positionLabel('label-shared', remoteRing.position"));
+  const masking = script.slice(script.indexOf('const actors ='), script.indexOf("$('label-pedestrian').hidden =", script.indexOf('const actors =')));
+  assert(!masking.includes('[pedestrian, frame.pedestrian]')); // Its fragments, not its center, control emergence.
+  assert(script.includes('applyInspectionFog(part.material, inspectionUniforms, true)'));
 });
