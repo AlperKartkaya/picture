@@ -240,12 +240,22 @@ through the occlusion, distinctly labeled as a shared track or +0.5 s forecast.
 Unknown surroundings stay fogged; B’s whole view is not copied. A second
 click, Escape or Back to story restores the original moment and playback mode.
 Path surfaces are depth-separated. Brake materials are per car with rear,
-wraparound and high-mounted lamps. Recorded poses interpolate smoothly without
-changing source model tensors or scores. Only the 15–18 s labeled ending adds a
-scripted crossing and stop; it hides learned forecast/summary overlays and is not
-recorded or learned driving. Concept braking is scripted; in the evidence segment,
-recorded lamps follow recorded deceleration only. Inspection remains available in
-the illustrated ending, showing geometric sight rather than frozen model values.
+wraparound and high-mounted lamps. Automatic A/B/A close-ups use the same
+visibility and shared-estimate rendering as clicks, without pausing playback.
+Pullbacks and exploration restore the wider world; explicit inspection overrides
+auto selection and retains pause/restore behavior.
+
+Displayed traffic is scripted independently of the original model snapshots.
+The van starts farther behind, moves during the intro/final motion beats and
+stops with its front before west stop line x=-7. A smoothly decelerates after
+11.5 s, stops at center x=-9.3 by 17.2 s, and holds before the line and crosswalk.
+The pedestrian finishes on the marked crosswalk at x=-5.3, just ahead of A.
+The concept display tour holds A at x=-12.5 so the moving van still masks the
+pedestrian before delivery. The existing recorded signal flip stays intact. Frame-specific blocker geometry
+feeds vehicle rendering, CPU actor visibility and the fog shader consistently.
+Original observations, visibility flags, tensors, forecasts and scores remain
+unchanged; displayed poses are not a new learned driving result. The final
+15–18 s ending hides learned summaries and explains the illustrative boundary.
 
 Traffic heads now face their approaching lanes: A's lamp normal is −x and B's
 is −z, matching the +x/+z vehicle motion. Shared estimates use delivered tracks

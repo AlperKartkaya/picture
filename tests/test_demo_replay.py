@@ -265,5 +265,10 @@ def test_short_story_has_accessible_local_view_controls() -> None:
     assert "sharedPedestrianEstimate(frame, agent)" in script
     assert "TRAFFIC_SIGNAL_YAW.a" in script
     assert "TRAFFIC_SIGNAL_YAW.b" in script
+    assert "inspectionAgent(frame, state)" in script
+    assert "trafficPresentation(sourceFrame)" in script
+    assert "const blocker = frame.blocker || BLOCKER" in script
+    assert "[van, frame.brakingVan]" in script
+    assert "state.playing = false; state.dirty = true" in script
     assert "part.renderOrder = 20" in script
     assert "Technical details & recorded values" in index

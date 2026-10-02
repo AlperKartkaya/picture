@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { BLOCKER, CHAPTERS, DURATION, MESSAGE_TIME, clamp, formatTime, narrativeFor, storyAt } from './story-state.mjs';
 import { recordedAt, validateRecording } from './vehicle-recording.mjs';
-import { VILLA_SURFACES, TRAFFIC_SIGNAL_YAW, sharedPedestrianEstimate, inspectionTransition, locallyVisible, applyInspectionFog } from './vehicle-view.mjs';
+import { VILLA_SURFACES, TRAFFIC_SIGNAL_YAW, WEST_STOP_LINE, trafficPresentation, inspectionAgent, sharedPedestrianEstimate, inspectionTransition, locallyVisible, applyInspectionFog } from './vehicle-view.mjs';
 
 const $ = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -169,8 +169,8 @@ for (const side of [-1, 1]) {
     box(side * 5.3, .09, stripe, 1.65, .02, .35, 0xc6c8bd);
     box(stripe, .095, side * 5.3, .35, .02, 1.65, 0xc6c8bd);
   }
-  box(side * 7, .09, 1.8, .12, .02, 3.1, 0xc6c8bd);
-  box(1.8, .095, side * 7, 3.1, .02, .12, 0xc6c8bd);
+  box(side * -WEST_STOP_LINE, .09, 1.8, .12, .02, 3.1, 0xc6c8bd);
+  box(1.8, .095, side * -WEST_STOP_LINE, 3.1, .02, .12, 0xc6c8bd);
 }
 for (const [x, z, rotation] of [[-17, -13, 0], [-17, 13, Math.PI], [15, -13, 0], [15, 13, Math.PI], [-28, -13, 0], [27, 13, Math.PI]]) {
   villa(x, z, (x > 0 ? 0xaba394 : 0xbeb7a9), rotation);
@@ -390,16 +390,16 @@ function inspectVehicle(agent) {
   updatePlayback();
 }
 function applyVehicleInspection(frame) {
-  const agent = state.inspection;
+  const agent = inspectionAgent(frame, state);
   const shared = sharedPedestrianEstimate(frame, agent);
   sharedPedestrian.visible = Boolean(shared);
   $('label-shared').hidden = !shared;
   inspectionUniforms.inspectionEnabled.value = agent ? 1 : 0;
-  $('inspection-hint').textContent = agent ? `${agent.toUpperCase()}’s view${shared ? ' + information from B' : ''} · click again to return` : 'Click a car to see what it sees';
+  $('inspection-hint').textContent = agent ? `${agent.toUpperCase()}’s view${shared ? ' + information from B' : ''} · ${state.inspection ? 'click again to return' : 'click a car to inspect'}` : 'Click a car to see what it sees';
   $('label-a').hidden = false; $('label-b').hidden = false; $('label-pedestrian').hidden = false;
   if (!agent) return;
   const ego = frame[agent], range = frame.recorded ? recording.metadata.sensor_range : 18;
-  const blocker = frame.recorded ? recording.blocker : BLOCKER;
+  const blocker = frame.blocker || BLOCKER;
   inspectionUniforms.inspectionEgo.value.set(ego.x, ego.z);
   inspectionUniforms.inspectionBounds.value.set(blocker.x - blocker.halfX, blocker.z - blocker.halfZ, blocker.x + blocker.halfX, blocker.z + blocker.halfZ);
   inspectionUniforms.inspectionRange.value = range;
@@ -460,17 +460,18 @@ function recordedNarrative(frame) {
 }
 function updatePanel(frame) {
   const i = frame.chapter;
-  const show = Boolean(state.inspection) || (!frame.illustratedEnding && i > 0);
+  const viewAgent = inspectionAgent(frame, state);
+  const show = Boolean(viewAgent) || (!frame.illustratedEnding && i > 0);
   $('representation').hidden = !show;
   document.querySelector('.legend').hidden = show;
   $('world').setAttribute('aria-label', frame.illustratedEnding ? 'Scripted ending, not recorded driving. A slows and stops before the pedestrian crossing.' : `Illustrative neighborhood. A ${frame.visibleA ? 'sees' : 'cannot see'} the pedestrian. B ${frame.visibleB ? 'sees' : 'cannot see'} the pedestrian. ${frame.recorded ? (frame.received ? 'A fuses B’s learned message into its predictive state.' : 'The incoming learned message is zeroed.') : (frame.received ? 'A has received B’s track.' : 'A has not received a track.')}`);
-  const key = `${i}:${frame.recorded ? frame.tick : Math.floor(frame.simulationTime * 10)}:${frame.received}:${frame.communication}:${frame.recorded}:${state.inspection}`;
+  const key = `${i}:${frame.recorded ? frame.tick : Math.floor(frame.simulationTime * 10)}:${frame.received}:${frame.communication}:${frame.recorded}:${viewAgent}:${frame.visibleA}:${frame.visibleB}:${frame.illustratedEnding ? Math.floor(frame.time * 10) : 0}`;
   if (!show || key === panelKey) return;
   panelKey = key;
-  const sender = state.inspection ? state.inspection === 'b' : i >= 2 && i <= 4;
+  const sender = viewAgent ? viewAgent === 'b' : i >= 2 && i <= 4;
   const fused = !sender && frame.received;
   const visible = sender ? frame.visibleB : frame.visibleA;
-  const shared = sharedPedestrianEstimate(frame, state.inspection);
+  const shared = sharedPedestrianEstimate(frame, viewAgent);
   $('embedding').hidden = Boolean(frame.illustratedEnding);
   document.querySelector('.embedding-top').hidden = Boolean(frame.illustratedEnding);
   if (frame.illustratedEnding) {
@@ -485,7 +486,7 @@ function updatePanel(frame) {
   }
   $('agent-tag').textContent = sender ? 'B' : 'A';
   $('agent-tag').className = `agent-tag${sender ? ' sender' : ''}`;
-  $('representation-title').textContent = state.inspection ? shared ? 'A’s view + B’s information' : `Through ${sender ? 'B' : 'A'}’s eyes` : i === 3 || i === 4 ? 'B’s message to A' : fused ? 'A’s updated picture' : `${sender ? 'B' : 'A'}’s view`;
+  $('representation-title').textContent = viewAgent ? shared ? 'A’s view + B’s information' : `Through ${sender ? 'B' : 'A'}’s eyes` : i === 3 || i === 4 ? 'B’s message to A' : fused ? 'A’s updated picture' : `${sender ? 'B' : 'A'}’s view`;
   $('components').innerHTML = component('Direction', sender ? 'toward the crossing' : 'along the street', '', 'route')
     + component('Traffic light', frame.recorded && !(sender ? frame.observationB[4] : frame.observationA[4]) ? 'red' : 'green', '', 'traffic-cone')
     + component('Pedestrian', visible ? 'in view' : shared ? 'shown using B’s information' : fused ? 'estimate updated · out of sight' : 'out of sight', fused ? 'shared' : visible ? '' : 'missing', 'person-standing')
@@ -505,10 +506,10 @@ function updatePanel(frame) {
   });
   $('pipeline-end').textContent = i === 3 || i === 4 ? 'share' : fused ? 'update → look ahead' : 'look ahead';
   $('representation-note').textContent = 'These colors are a combined number summary, not a picture. No square means “pedestrian” or “speed” by itself. Outlined squares changed after B’s message.';
-  $('embedding-caption').textContent = state.inspection ? shared ? `${shared.label}. Mint shows shared knowledge, not direct sight. Fog still hides unknown surroundings.` : 'Clear areas are directly visible. A message can add a labeled pedestrian estimate behind the fog.' : fused ? 'New information from B changes A’s summary.' : 'Seeing more can change this summary. Click a car to explore its view.';
+  $('embedding-caption').textContent = viewAgent ? shared ? `${shared.label}. Mint shows shared knowledge, not direct sight. Fog still hides unknown surroundings.` : 'Clear areas are directly visible. A message can add a labeled pedestrian estimate behind the fog.' : fused ? 'New information from B changes A’s summary.' : 'Seeing more can change this summary. Click a car to explore its view.';
   if (frame.recorded) {
     const messageVisible = i === 3 || i === 4 || frame.received;
-    $('raw-values').textContent = `Test episode ${recording.metadata.episode_index}, tick ${frame.tick}, seed ${recording.metadata.seed}\nObservation: [${(sender ? frame.observationB : frame.observationA).map(v => v.toFixed(3)).join(', ')}]\nObservation embedding24: [${(sender ? frame.rawEmbeddingB : frame.rawEmbeddingA).map(v => v.toFixed(3)).join(', ')}]\nPedestrian ${summaryObject + 1} state16: [${values.map(v => v.toFixed(3)).join(', ')}]\n${messageVisible ? `Message8: [${frame.packet.map(v => v.toFixed(3)).join(', ')}]\nSelected object: ${frame.selectedObjectId + 1}\nApplication bytes: 39 forward + 71 context` : 'No incoming message applied'}\nPedestrian 1 ADE zero/normal: ${frame.beforeADE.toFixed(3)} / ${frame.afterADE.toFixed(3)} m\nSources: ${JSON.stringify(recording.metadata.sources, null, 2)}\nSame B6 weights, zero-message intervention. Not B0. No trained driving or radio measurement.`;
+    $('raw-values').textContent = `Test episode ${recording.metadata.episode_index}, tick ${frame.tick}, seed ${recording.metadata.seed}\nObservation: [${(sender ? frame.observationB : frame.observationA).map(v => v.toFixed(3)).join(', ')}]\nObservation embedding24: [${(sender ? frame.rawEmbeddingB : frame.rawEmbeddingA).map(v => v.toFixed(3)).join(', ')}]\nPedestrian ${summaryObject + 1} state16: [${values.map(v => v.toFixed(3)).join(', ')}]\n${messageVisible ? `Message8: [${frame.packet.map(v => v.toFixed(3)).join(', ')}]\nSelected object: ${frame.selectedObjectId + 1}\nApplication bytes: 39 forward + 71 context` : 'No incoming message applied'}\nPedestrian 1 ADE zero/normal: ${frame.beforeADE.toFixed(3)} / ${frame.afterADE.toFixed(3)} m\nSources: ${JSON.stringify(recording.metadata.sources, null, 2)}\nSame B6 weights, zero-message intervention. Not B0. Display traffic/blocker are scripted, not the source experiment geometry. No trained driving or radio measurement.`;
     return;
   }
   const hasPacket = i === 3 || i === 4 || frame.received;
@@ -516,7 +517,8 @@ function updatePanel(frame) {
   $('raw-values').textContent = `Embedding: [${values.map(v => v.toFixed(3)).join(', ')}]\n${packetText}\nCoordinates: illustrative scene units\nHorizon: 12 scene seconds\nNot a learned model or measured driving result.`;
 }
 function updateFrame() {
-  const frame = state.useRecording ? recordedAt(recording, state.time, state.communication) : storyAt(state.time, state.communication);
+  const sourceFrame = state.useRecording ? recordedAt(recording, state.time, state.communication) : storyAt(state.time, state.communication);
+  const frame = trafficPresentation(sourceFrame);
   const i = frame.chapter;
   if (`${i}:${frame.communication}:${frame.recorded}:${frame.illustratedEnding}:${frame.visibleA}:${frame.recorded ? frame.tick : 0}` !== contentKey) {
     contentKey = `${i}:${frame.communication}:${frame.recorded}:${frame.illustratedEnding}:${frame.visibleA}:${frame.recorded ? frame.tick : 0}`;
@@ -549,8 +551,8 @@ function updateFrame() {
     // Vertical composition leaves room for narrative above and inspection below.
     desiredTarget.y = -4;
   }
-  document.querySelector('.concept').textContent = frame.illustratedEnding ? 'ILLUSTRATED STOP · NOT MODEL CONTROL' : frame.recorded ? 'RECORDED MODEL · NOT TRAINED DRIVING' : 'CONCEPT SCENE · NOT TRAINED DRIVING';
-  const blocker = frame.recorded ? recording.blocker : BLOCKER;
+  document.querySelector('.concept').textContent = frame.illustratedEnding ? 'ILLUSTRATED STOP · NOT MODEL CONTROL' : frame.recorded ? 'RECORDED MODEL · SCRIPTED TRAFFIC' : 'CONCEPT SCENE · NOT TRAINED DRIVING';
+  const blocker = frame.blocker || BLOCKER;
   van.position.set(blocker.x, 0, blocker.z);
   van.scale.set(blocker.halfX / 2.2, 1, blocker.halfZ / .925);
   signals.forEach((bulbs, agent) => {
@@ -602,9 +604,9 @@ function updateFrame() {
   $('pedestrian-state').textContent = frame.illustratedEnding ? 'illustrated crossing' : frame.visibleA ? 'visible to A' : frame.received ? (frame.recorded ? 'forecast updated' : 'known from B') : 'hidden from A';
   $('timeline').value = state.time;
   $('time').textContent = formatTime(state.time);
-  for (const [car, braking] of [[vehicleA, frame.brakingA], [vehicleB, frame.brakingB]]) {
+  for (const [car, braking] of [[vehicleA, frame.brakingA], [vehicleB, frame.brakingB], [van, frame.brakingVan]]) {
     car.userData.brakeLamps.forEach(lamp => { lamp.material.emissiveIntensity = braking ? 2.5 : .08; lamp.material.color.set(braking ? 0xff3020 : 0x681f20); });
-    car.userData.brakeGlow.intensity = braking ? 5 : 0;
+    if (car.userData.brakeGlow) car.userData.brakeGlow.intensity = braking ? 5 : 0;
   }
   applyVehicleInspection(frame);
   updatePanel(frame);
@@ -652,7 +654,7 @@ $('communication').addEventListener('click', () => {
 });
 $('explore').addEventListener('click', () => {
   if (state.inspection) inspectVehicle(null);
-  state.explore = !state.explore; state.playing = false;
+  state.explore = !state.explore; state.playing = false; state.dirty = true;
   controls.enabled = state.explore; controls.enableDamping = !reducedMotion && state.explore;
   $('explore').setAttribute('aria-pressed', String(state.explore));
   $('explore').querySelector('.button-label').textContent = state.explore ? 'Return to story' : 'Explore scene';

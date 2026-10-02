@@ -37,30 +37,32 @@ export function embedding(features) {
   return Array.from({ length: 16 }, (_, i) => Math.tanh(features.reduce(
     (sum, value, j) => sum + value * Math.sin((i + 1) * (j + 1) * 1.7) / 4, 0)));
 }
+// Shared display-only cubic stop; no driving policy is introduced.
+export function stoppingPose(actor, target, seconds, duration, rate = 1) {
+  const u = clamp(seconds / duration, 0, 1);
+  const pose = { ...actor };
+  for (const [axis, velocity] of [['x', 'vx'], ['z', 'vz']]) {
+    const distance = target[axis] - actor[axis];
+    const entry = actor[velocity] * rate;
+    pose[axis] = actor[axis] + distance * (3 * u * u - 2 * u ** 3)
+      + entry * duration * (u ** 3 - 2 * u * u + u);
+    pose[velocity] = distance * (6 * u - 6 * u * u) / duration
+      + entry * (3 * u * u - 4 * u + 1);
+  }
+  return pose;
+}
 // Cubic display motion with matched entry velocity and zero exit velocity.
 // This is a scripted illustration, never a learned control or experiment result.
 export function crossingEnding(a, b, pedestrian, seconds, duration, rate = 1) {
   const u = clamp(seconds / duration, 0, 1);
-  const move = (actor, target) => {
-    const pose = { ...actor };
-    for (const [axis, velocity] of [['x', 'vx'], ['z', 'vz']]) {
-      const distance = target[axis] - actor[axis];
-      const entry = actor[velocity] * rate;
-      pose[axis] = actor[axis] + distance * (3 * u * u - 2 * u ** 3)
-        + entry * duration * (u ** 3 - 2 * u * u + u);
-      pose[velocity] = distance * (6 * u - 6 * u * u) / duration
-        + entry * (3 * u * u - 4 * u + 1);
-    }
-    return pose;
-  };
   const targetPedestrian = { x: pedestrian.x + pedestrian.vx * rate * duration / 2, z: a.z + .6 };
   const targetA = { x: targetPedestrian.x - 2.8, z: a.z };
-  const stoppedA = move(a, targetA);
+  const stoppedA = stoppingPose(a, targetA, seconds, duration, rate);
   const accelerationA = (targetA.x - a.x) * (6 - 12 * u) / duration ** 2
     + a.vx * rate * (6 * u - 4) / duration;
   return { a: stoppedA,
     b: { ...b, x: b.x + b.vx * rate * seconds, z: b.z + b.vz * rate * seconds, vx: b.vx * rate, vz: b.vz * rate },
-    pedestrian: move(pedestrian, targetPedestrian),
+    pedestrian: stoppingPose(pedestrian, targetPedestrian, seconds, duration, rate),
     brakingA: accelerationA < 0 || u === 1, brakingB: false };
 }
 export function storyAt(seconds, communication = true) {

@@ -331,10 +331,12 @@ exchange 9–11.5, updated forecast 11.5–15, and an explicitly illustrated
 crossing/stop 15–18. Camera, held observation, packet
 arrival and recording lookup share these boundaries. Playback uses wall time;
 camera smoothing can use a bounded timestep without slowing story progress.
-Recorded scene poses interpolate between adjacent ticks at render cadence. Model
-inputs, states, predictions, scores and source visibility flags remain at the
+B/pedestrian scene poses interpolate between adjacent ticks at render cadence.
+A's stopping pose and the van's motion are a separate scripted traffic display.
+Model inputs, states, predictions, scores and source visibility flags retain the
 preceding actual tick, never fabricated intermediate model outputs. Display
-visibility is recomputed from the interpolated geometry for local-view fog.
+visibility is recomputed from displayed geometry, not original source visibility.
+The badge/details state that model evidence and traffic presentation differ.
 
 Selecting A or B freezes the moment and slightly zooms toward that car. The
 range/van visibility rule masks unknown world fragments with fog, and hidden
@@ -357,24 +359,37 @@ The implementation reuses Three.js's existing
 PBR rendering and the ordinary scene fog. `vehicle-view.mjs` owns the small,
 tested inspection/visibility helpers and shader patch; no framework is added.
 Villa paths have a depth gap above lawn surfaces rather than coplanar top faces.
-Per-car brake-light materials avoid shared-material illumination. Concept mode
-illustrates scripted deceleration; actual recorded velocities govern lamps in
-the evidence segment, without introducing a driving policy into the experiment.
-The constant-speed artifact has no recorded braking. Its labeled final three
-seconds use a cubic display continuation with matched entry velocity and a safe
-stop before the pedestrian, who crosses A's lane. Forecast lines and learned
-summaries are hidden here; inspection explains the illustrative boundary rather
-than showing frozen model values as current beliefs. This ending is identical
-with and without the message and changes no experiment tensors or metrics.
-Larger rear/side-wrap lamps, a high-mounted strip and a local red road light make
-the scripted braking visible. Tone mapping is disabled for the emissive red lamps;
-A's stopped brake hold remains illuminated independently from B.
+Per-car brake-light materials avoid shared-material illumination. Automatic
+A/B/A close-ups reuse the manual inspection rendering without its pause/restore
+transition. Pullbacks/exploration remove the mask; explicit inspection overrides
+auto selection. One selected-view helper drives both scene and panel.
+
+`trafficPresentation` keeps the van's display AABB and A's stopping motion separate
+from the experiment. The van starts farther behind and stops before west line
+x=-7; A decelerates after the 11.5 s motion restart to center x=-9.3 by 17.2 s,
+then holds for the final pullback. The pedestrian finishes on the marked
+crosswalk at x=-5.3, about 1.8 scene units beyond A’s front. Concept display A
+holds at x=-12.5 during the tour to preserve the intended A-blind/B-visible view. Its front remains before the stop-line paint
+and the crosswalk beginning at x=-6.125. Both motions reuse the existing cubic
+stop helper; they do not introduce a trained controller. The recorded signal
+flip at tick 16 remains unchanged. Mesh pose, shader bounds and CPU visibility
+all use the displayed moving blocker. Original model observations, parked-blocker
+visibility flags, states, forecasts, scores and hashes remain unchanged.
+
+The final 15–18 s crossing ending hides learned summaries/forecasts rather than
+showing old model output as new driving evidence. All displayed motion remains
+identical with and without the message. Larger rear/side-wrap lamps, a high-mounted
+strip and a local red road light show A's braking; the van uses its own brake
+materials. Tone mapping is disabled for emissive red lamps, and the stopped brake
+hold stays illuminated independently from B.
 
 Primary text says what each car sees and shares. The colored cells are explained
 as sixteen values working together, not individual named objects. Model tensors,
 packet accounting and source hashes remain available under technical details.
 Node tests cover timing, pause/restore, recorded visibility, depth separation,
-deceleration, shared-estimate source/toggle boundaries, traffic-head direction
+deceleration, automatic/manual view precedence, traffic bumper bounds, moving
+blocker continuity, immutable source evidence, shared-estimate source/toggle
+boundaries, traffic-head direction
 and shader patch structure. Actual GPU compilation and visual
 acceptance are not established by these tests; browser/emulator verification
 was explicitly excluded by the user.

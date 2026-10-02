@@ -76,20 +76,30 @@ autonomous-driving evidence.
 Chapter holds, camera pullbacks, packet progress and recorded-tick mapping are
 retimed together; this is not a playback-speed multiplier. Playback tracks wall
 seconds even at low frame rates. The observation is frozen during the two views
-and exchange; motion resumes for the final result. Display poses interpolate
-between recorded ticks, while observations, states, forecasts and scores retain
-the exact source tick. Direct-sight display visibility follows the interpolated
-geometry; recorded visibility flags remain unchanged in the source frame. A brief final camera pullback
+and exchange; motion resumes for the final result. B/pedestrian display poses interpolate between recorded ticks. A's stop and the
+moving van are scripted presentation motion, while observations, states, forecasts
+and scores retain the exact source tick. Direct-sight display visibility follows
+the displayed geometry; original visibility flags remain in the source frame. A brief final camera pullback
 leaves a readable shared-world end state. Intro/body copy stays short; numerical
 schemas, model names and provenance belong in expandable technical details.
+
+### Automatic close-up views
+
+A's first close-up (2–4.1 s), B's close-up (4.5–6.6 s), and the return to A
+(11.5–17.2 s) automatically use the same fog/actor/shared-estimate view as a click.
+This changes the rendering only: no pause transition, captured return state or
+fake click event is triggered. The last .4 s of the first two beats pull back
+without fog; the final .8 s gives a wider stopped-world view. Explicit manual
+inspection takes precedence and pauses/resumes as before; Explore scene removes
+the automatic mask. Camera framing and the panel use the same selected vehicle.
 
 ### Inspect a vehicle’s local world
 
 Click a vehicle or its A/B label button to pause at the exact current story time.
 The camera gently frames it, and a range/van-occlusion shader leaves its directly
 visible world clear while unknown regions are fogged. Hidden actors and labels
-are removed, not merely dimmed. Recorded visibility uses the recording's sensor
-range and blocker. This is a geometric visibility explanation, **not an image
+are removed, not merely dimmed. Display visibility uses the recording's sensor range and the displayed moving
+blocker, not the original experiment's parked blocker. This is a geometric visibility explanation, **not an image
 decoded from the learned state**; static homes/trees are scene context, not learned
 map features. Once B→A delivery completes, A's inspection adds a mint pedestrian
 silhouette/ring visible through fog and the van. This is **shared predictive
@@ -117,18 +127,23 @@ that a selected message describes the displayed pedestrian.
 Villa paths sit above lawns with a physical depth gap; the top faces are no
 longer coplanar. Depth testing remains enabled. Each car owns its brake-light
 material so one car's deceleration cannot brighten another car's lamps.
-Concept mode has a scripted slowing/stopping illustration in the last beat,
-identical motion with communication enabled or disabled. During the recorded
-segment, lamps follow measured recorded deceleration; this artifact has constant
-vehicle speeds, so it has no recorded braking. The labeled 15–18 s illustrated
-ending smoothly continues the final poses, brings the pedestrian across A's lane,
-and stops A with clearance before the crossing. This is not a learned policy or
-recorded experiment result. Forecast lines and the learned-summary panel are
-hidden during this ending; vehicle inspection shows direct sight and an explicit
-illustration notice instead. Source tensors, scores and hashes are unchanged.
-Rear lamps have side wraps and a high-mounted strip with tone mapping disabled,
-plus a small local road light on each focal vehicle. Lights follow deceleration
-and remain on for the scripted stopped brake hold, independently per car.
+Both modes now use a labeled scripted traffic presentation. The van begins
+farther behind, moves to the held camera-tour pose, then approaches its stop
+before x=-7. A slows after delivery/the 11.5 s motion restart and stops at center
+x=-9.3 by 17.2 s; its front stays before the stop-line paint and crosswalk's near
+edge x=-6.125. The last .8 s holds the stopped cars; the pedestrian finishes on crosswalk
+x=-5.3, about 1.8 scene units beyond A’s front. Concept display A holds at x=-12.5
+during the tour so it also remains pedestrian-blind before delivery. Signal states/timing are not
+changed: the default source turns A's light red at tick 16 (~13.83 s).
+
+Scripted motion is identical with communication enabled or disabled. The new
+moving blocker and stopping poses are not experiment inputs, trained control,
+or a new evaluation. Learned tensors/scores retain the original parked-blocker
+fixture; the UI badge/details explain this separation. The 15–18 s crossing
+ending still hides learned forecasts/summaries. Rear/side-wrap/high-mounted lamps
+and local road lighting show braking independently; the van's lamps also respond
+to its scripted deceleration. Direct visibility always uses the displayed blocker
+for both shader fog and actor masking.
 
 ## Six-stage story
 

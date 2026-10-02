@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import * as THREE from '../demo/vendor/three/three.module.js';
-import { VILLA_SURFACES, TRAFFIC_SIGNAL_YAW, sharedPedestrianEstimate, inspectionTransition, locallyVisible, isDecelerating, applyInspectionFog } from '../demo/vehicle-view.mjs';
+import { VILLA_SURFACES, TRAFFIC_SIGNAL_YAW, WEST_STOP_LINE, trafficPresentation, inspectionAgent, sharedPedestrianEstimate, inspectionTransition, locallyVisible, isDecelerating, applyInspectionFog } from '../demo/vehicle-view.mjs';
 import { storyAt } from '../demo/story-state.mjs';
 
 test('inspection freezes and restores the exact story and prior playback mode', () => {
@@ -99,4 +99,61 @@ test('traffic signal bulb faces oppose the approaching vehicle directions', () =
     const normal = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), TRAFFIC_SIGNAL_YAW[agent]);
     assert(normal.dot(direction) < -.999);
   }
+});
+
+
+test('automatic close-ups use local views without pausing or replacing manual inspection', () => {
+  const state = { playing: true, inspection: null, explore: false };
+  for (const [time, expected] of [[0, null], [2, 'a'], [4.2, null], [4.5, 'b'], [6.9, null], [9, null], [11.5, 'a'], [16, 'a'], [17.5, null]]) {
+    assert.equal(inspectionAgent(storyAt(time), state), expected);
+    assert.equal(state.playing, true);
+  }
+  assert.equal(inspectionAgent(storyAt(2), { ...state, explore: true }), null);
+  assert.equal(inspectionAgent(storyAt(2), { ...state, inspection: 'b' }), 'b');
+});
+
+test('display traffic moves smoothly and stops before the stop line and crosswalk', async () => {
+  const { recordedAt, validateRecording } = await import('../demo/vehicle-recording.mjs');
+  const recording = validateRecording(JSON.parse(fs.readFileSync(new URL('../demo/data/vehicle-evidence.json', import.meta.url), 'utf8')));
+  const original = JSON.stringify(recording);
+  for (const mode of ['concept', 'recorded']) {
+    const source = t => mode === 'recorded' ? recordedAt(recording, t) : storyAt(t);
+    const display = t => trafficPresentation(source(t));
+    assert.equal(display(2).visibleA, false);
+    assert.equal(display(4.5).visibleB, true);
+    assert(sharedPedestrianEstimate(display(11.5), inspectionAgent(display(11.5), { inspection: null, explore: false })));
+    assert(display(0).blocker.x < display(2).blocker.x);
+    assert(display(11.5).blocker.x < display(17.2).blocker.x);
+    assert(display(12).a.vx > display(16).a.vx);
+    for (let t = 0; t <= 18; t += .1) {
+      const frame = display(t);
+      assert(frame.a.x + 2.22 < WEST_STOP_LINE);
+      assert(frame.blocker.x + frame.blocker.halfX < WEST_STOP_LINE);
+      assert(frame.a.x + 2.22 < -6.125);
+      const next = display(t + .001);
+      assert(Math.abs(next.a.x - frame.a.x) < .006);
+      assert(Math.abs(next.blocker.x - frame.blocker.x) < .006);
+    }
+    const final = display(18);
+    assert.equal(final.a.vx, 0);
+    assert.equal(final.brakingA, true);
+    assert.equal(final.brakingVan, true);
+    assert.equal(final.pedestrian.x, -5.3);
+    const gap = final.pedestrian.x - (final.a.x + 2.22);
+    assert(gap > .5 && gap < 2);
+    assert(final.pedestrian.z > final.a.z);
+    assert.equal(final.visibleA, locallyVisible(final, 'a', final.pedestrian));
+    const after = display(12);
+    const without = trafficPresentation(mode === 'recorded' ? recordedAt(recording, 12, false) : storyAt(12, false));
+    assert.deepEqual(after.a, without.a);
+    assert.deepEqual(after.blocker, without.blocker);
+    if (mode === 'recorded') {
+      assert.equal(after.recordedFrame, source(12).recordedFrame);
+      assert.equal(after.observationA, source(12).observationA);
+      assert.equal(after.predictionsAfter, source(12).predictionsAfter);
+      assert.equal(after.afterADE, source(12).afterADE);
+      assert.equal(display(14).observationA[4], 0); // Preserve the original later red light.
+    }
+  }
+  assert.equal(JSON.stringify(recording), original);
 });

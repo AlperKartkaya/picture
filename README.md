@@ -37,14 +37,16 @@ uv run predictive-comm-ui
 
 The default Three.js scene loads `demo/data/vehicle-evidence.json`: recorded
 observations, learned embeddings, object predictive states, selected messages,
-and forecasts from a held-out test episode. The six-chapter story finishes in 18 seconds, including a labeled three-second
-scripted crossing/stop after the recorded evidence. Display motion is smoothly
-interpolated; learned outputs and scores stay on their original source ticks.
-After B→A delivery, A’s inspection also shows a mint shared pedestrian estimate
-through the occlusion, labeled separately from direct sight. Click a car to pause and inspect
-its local view: visible areas stay clear, unknown areas turn foggy. Click again
-or press Escape to return at the same moment. Scrubbing, fullscreen and a
-same-world zero-message intervention remain available.
+and forecasts from a held-out test episode. The six-chapter story lasts 18 seconds.
+Automatic A/B close-ups show their local fogged views; the post-message return to
+A also shows the mint shared pedestrian forecast through the occlusion.
+Traffic is illustrative: the van starts farther back and moves to the stop line;
+A slows after delivery and stops before the line/crosswalk. Source model outputs,
+scores and signal changes remain unchanged; the moving scene is not a new driving
+experiment. The final three seconds are an explicitly labeled crossing ending.
+Click a car to pause and inspect its view; click again or press Escape to resume
+at the same moment. Scrubbing, fullscreen and a same-world zero-message
+intervention remain available.
 **Recorded model** toggles to the original illustrative story.
 
 ## Run the actual study
