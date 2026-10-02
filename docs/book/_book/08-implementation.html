@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>7&nbsp; Follow one transition through the code – Predictive Communication Between Distributed World Models</title>
+<title>8&nbsp; Follow one transition through the code – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -23,7 +23,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 /* CSS for syntax highlighting */
@@ -123,8 +123,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-implementation.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-implementation.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -138,7 +138,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Predictive Communication Between Distributed World Models</a> 
+      <a href="./">Predictive Communication Between Distributed World Models</a>
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -146,90 +146,96 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <div id="quarto-search" class="" title="Search"></div>
         </div>
         </div>
-    <div class="sidebar-menu-container"> 
+    <div class="sidebar-menu-container">
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./02-multi-agent-setting.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./03-world-models.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
+  <a href="./04-embedding-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">From observation to embedding</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./10-results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./11-failures-and-lessons.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./12-related-work.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
   </div>
 </li>
     </ul>
@@ -240,19 +246,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-   
+
   <ul>
-  <li><a href="#create-the-world" id="toc-create-the-world" class="nav-link active" data-scroll-target="#create-the-world"><span class="header-section-number">7.1</span> 1. Create the world</a></li>
-  <li><a href="#choose-actions-without-learning-control" id="toc-choose-actions-without-learning-control" class="nav-link" data-scroll-target="#choose-actions-without-learning-control"><span class="header-section-number">7.2</span> 2. Choose actions without learning control</a></li>
-  <li><a href="#record-supervised-transitions" id="toc-record-supervised-transitions" class="nav-link" data-scroll-target="#record-supervised-transitions"><span class="header-section-number">7.3</span> 3. Record supervised transitions</a></li>
-  <li><a href="#update-predictive-memory" id="toc-update-predictive-memory" class="nav-link" data-scroll-target="#update-predictive-memory"><span class="header-section-number">7.4</span> 4. Update predictive memory</a></li>
-  <li><a href="#construct-a-transparent-communication-comparison" id="toc-construct-a-transparent-communication-comparison" class="nav-link" data-scroll-target="#construct-a-transparent-communication-comparison"><span class="header-section-number">7.5</span> 5. Construct a transparent communication comparison</a></li>
-  <li><a href="#train-a-message-while-freezing-local-prediction" id="toc-train-a-message-while-freezing-local-prediction" class="nav-link" data-scroll-target="#train-a-message-while-freezing-local-prediction"><span class="header-section-number">7.6</span> 6. Train a message while freezing local prediction</a></li>
-  <li><a href="#write-evidence-as-artifacts" id="toc-write-evidence-as-artifacts" class="nav-link" data-scroll-target="#write-evidence-as-artifacts"><span class="header-section-number">7.7</span> 7. Write evidence as artifacts</a>
+  <li><a href="#create-the-world" id="toc-create-the-world" class="nav-link active" data-scroll-target="#create-the-world"><span class="header-section-number">8.1</span> 1. Create the world</a></li>
+  <li><a href="#choose-actions-without-learning-control" id="toc-choose-actions-without-learning-control" class="nav-link" data-scroll-target="#choose-actions-without-learning-control"><span class="header-section-number">8.2</span> 2. Choose actions without learning control</a></li>
+  <li><a href="#record-supervised-transitions" id="toc-record-supervised-transitions" class="nav-link" data-scroll-target="#record-supervised-transitions"><span class="header-section-number">8.3</span> 3. Record supervised transitions</a></li>
+  <li><a href="#make-the-model-stages-inspectable" id="toc-make-the-model-stages-inspectable" class="nav-link" data-scroll-target="#make-the-model-stages-inspectable"><span class="header-section-number">8.4</span> 4. Make the model stages inspectable</a></li>
+  <li><a href="#construct-a-transparent-communication-comparison" id="toc-construct-a-transparent-communication-comparison" class="nav-link" data-scroll-target="#construct-a-transparent-communication-comparison"><span class="header-section-number">8.5</span> 5. Construct a transparent communication comparison</a></li>
+  <li><a href="#train-a-message-while-freezing-local-prediction" id="toc-train-a-message-while-freezing-local-prediction" class="nav-link" data-scroll-target="#train-a-message-while-freezing-local-prediction"><span class="header-section-number">8.6</span> 6. Train a message while freezing local prediction</a></li>
+  <li><a href="#write-evidence-as-artifacts" id="toc-write-evidence-as-artifacts" class="nav-link" data-scroll-target="#write-evidence-as-artifacts"><span class="header-section-number">8.7</span> 7. Write evidence as artifacts</a>
   <ul class="collapse">
-  <li><a href="#reading-a-partly-reproduced-experiment" id="toc-reading-a-partly-reproduced-experiment" class="nav-link" data-scroll-target="#reading-a-partly-reproduced-experiment"><span class="header-section-number">7.7.1</span> Reading a partly reproduced experiment</a></li>
+  <li><a href="#reading-a-partly-reproduced-experiment" id="toc-reading-a-partly-reproduced-experiment" class="nav-link" data-scroll-target="#reading-a-partly-reproduced-experiment"><span class="header-section-number">8.7.1</span> Reading a partly reproduced experiment</a></li>
   </ul></li>
-  <li><a href="#verify-boundaries" id="toc-verify-boundaries" class="nav-link" data-scroll-target="#verify-boundaries"><span class="header-section-number">7.8</span> 8. Verify boundaries</a></li>
+  <li><a href="#separate-the-vehicle-story-from-scientific-evidence" id="toc-separate-the-vehicle-story-from-scientific-evidence" class="nav-link" data-scroll-target="#separate-the-vehicle-story-from-scientific-evidence"><span class="header-section-number">8.8</span> 8. Separate the vehicle story from scientific evidence</a></li>
+  <li><a href="#verify-boundaries" id="toc-verify-boundaries" class="nav-link" data-scroll-target="#verify-boundaries"><span class="header-section-number">8.9</span> 9. Verify boundaries</a></li>
+  <li><a href="#learned-vehicle-oriented-research-lane" id="toc-learned-vehicle-oriented-research-lane" class="nav-link" data-scroll-target="#learned-vehicle-oriented-research-lane"><span class="header-section-number">8.10</span> 10. Learned vehicle-oriented research lane</a></li>
   </ul>
 </nav>
     </div>
@@ -261,41 +269,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></h1>
+<h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
-    
-  
-    
+
+
+
   </div>
-  
+
 
 
 </header>
 
 
 <p>This chapter maps the physical story to files and tensors. Read it after the scenario, observation, prediction, and communication chapters; otherwise the module names are just labels.</p>
-<section id="create-the-world" class="level2" data-number="7.1">
-<h2 data-number="7.1" class="anchored" data-anchor-id="create-the-world"><span class="header-section-number">7.1</span> 1. Create the world</h2>
+<section id="create-the-world" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="create-the-world"><span class="header-section-number">8.1</span> 1. Create the world</h2>
 <p>The environment class is <code>CooperativeTrackingEnv</code>. Its module is <code>envs/tracking.py</code>, under <code>src/predictive_comm/</code>. It stores agent positions, target position, target velocity, sensor range, and time step.</p>
 <pre class="text"><code>reset(seed)
     -&gt; observations: dict[agent_name, float32[7]]
     -&gt; infos: diagnostic state and visibility</code></pre>
 <p>The environment implements PettingZoo’s <code>ParallelEnv</code>. PettingZoo standardizes reset/step semantics and agent dictionaries; project code defines the actual tracking state and observation meaning.</p>
 </section>
-<section id="choose-actions-without-learning-control" class="level2" data-number="7.2">
-<h2 data-number="7.2" class="anchored" data-anchor-id="choose-actions-without-learning-control"><span class="header-section-number">7.2</span> 2. Choose actions without learning control</h2>
+<section id="choose-actions-without-learning-control" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="choose-actions-without-learning-control"><span class="header-section-number">8.2</span> 2. Choose actions without learning control</h2>
 <p><code>scripted_pursuit_actions</code> reads only each agent’s local observation.</p>
 <pre class="text"><code>visible target -&gt; move toward relative target coordinates
 hidden target  -&gt; deterministic sweeping motion</code></pre>
 <p>This separation matters: prediction and communication can be studied without also debugging a reinforcement-learning policy.</p>
 </section>
-<section id="record-supervised-transitions" class="level2" data-number="7.3">
-<h2 data-number="7.3" class="anchored" data-anchor-id="record-supervised-transitions"><span class="header-section-number">7.3</span> 3. Record supervised transitions</h2>
+<section id="record-supervised-transitions" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="record-supervised-transitions"><span class="header-section-number">8.3</span> 3. Record supervised transitions</h2>
 <p><code>collect_tracking_trajectories</code> stores the transition</p>
 <pre class="text"><code>observation[t] + action[t] -&gt; next_observation[t+1]</code></pre>
 <p>inside <code>TrajectoryBatch</code>:</p>
@@ -306,33 +314,45 @@ ground_truth_state:    [B, T, 8]
 visibility:            [B, T, A]</code></pre>
 <p><code>B</code> is episodes, <code>T</code> time, and <code>A</code> agents. Ground truth and visibility are diagnostics; they are not silently appended to the model input.</p>
 </section>
-<section id="update-predictive-memory" class="level2" data-number="7.4">
-<h2 data-number="7.4" class="anchored" data-anchor-id="update-predictive-memory"><span class="header-section-number">7.4</span> 4. Update predictive memory</h2>
-<p><code>LocalPredictiveGRU.forward</code> reshapes the agent axis so the same network processes each agent independently:</p>
-<pre class="text"><code>observations [B,T,A,7]
-actions      [B,T,A,2]
-    -&gt; encode observations
-    -&gt; concatenate actions
-    -&gt; recurrent update
-latent       [B,T,A,64]
-prediction   [B,T,A,7]</code></pre>
+<section id="make-the-model-stages-inspectable" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="make-the-model-stages-inspectable"><span class="header-section-number">8.4</span> 4. Make the model stages inspectable</h2>
+<p><code>LocalPredictiveGRU.forward</code> is an orchestration method rather than a hidden monolith. It calls four project-owned stages:</p>
+<pre class="text"><code>embed_observations(observations)
+    -&gt; observation_embeddings [B,T,A,32]
+
+build_recurrent_inputs(embeddings, actions)
+    -&gt; recurrent_inputs [B,T,A,34]
+
+update_predictive_state(recurrent_inputs)
+    -&gt; latent [B,T,A,64]
+
+predict_next_observations(latent)
+    -&gt; predictions [B,T,A,7]</code></pre>
+<p>The first stage applies <code>Linear(7, 32)</code> followed by <code>ReLU</code>. It does not inspect ground truth, visibility diagnostics, or another agent’s tensor. The second stage appends the two-value action. The third stage reorders the data to <code>[B*A,T,34]</code> so one shared GRU processes each agent’s time sequence while keeping hidden state separate. The final stage maps predictive state back to the seven-value observation space.</p>
+<p>The forward result exposes the intermediate tensors rather than hiding them:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>output.embedding_pre_activations  <span class="co"># [B,T,A,32]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>output.observation_embeddings  <span class="co"># [B,T,A,32]</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>output.recurrent_inputs         <span class="co"># [B,T,A,34]</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>output.latent                   <span class="co"># [B,T,A,64]</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>output.predictions              <span class="co"># [B,T,A,7]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Use <code>uv run python scripts/inspect_world_model.py</code> for one concrete trace, including the values before and after the embedding’s ReLU.</p>
 <p>The training loop performs a deterministic episode split. The first portion is used for gradient updates; the held-out portion is used for validation and an autoregressive rollout.</p>
 </section>
-<section id="construct-a-transparent-communication-comparison" class="level2" data-number="7.5">
-<h2 data-number="7.5" class="anchored" data-anchor-id="construct-a-transparent-communication-comparison"><span class="header-section-number">7.5</span> 5. Construct a transparent communication comparison</h2>
+<section id="construct-a-transparent-communication-comparison" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="construct-a-transparent-communication-comparison"><span class="header-section-number">8.5</span> 5. Construct a transparent communication comparison</h2>
 <p>The transparent evaluator computes the next target position and a boolean mask. Its function is named <code>evaluate_structured_communication</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sender_only <span class="op">=</span> sender_visible <span class="op">&amp;</span> <span class="op">~</span>receiver_visible</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>sender_only <span class="op">=</span> sender_visible <span class="op">&amp;</span> <span class="op">~</span>receiver_visible</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>It evaluates no communication and the ideal structured message on both all steps and this focused subset. Because the structured message uses diagnostic state, the code and prose label it as an upper bound.</p>
 </section>
-<section id="train-a-message-while-freezing-local-prediction" class="level2" data-number="7.6">
-<h2 data-number="7.6" class="anchored" data-anchor-id="train-a-message-while-freezing-local-prediction"><span class="header-section-number">7.6</span> 6. Train a message while freezing local prediction</h2>
+<section id="train-a-message-while-freezing-local-prediction" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="train-a-message-while-freezing-local-prediction"><span class="header-section-number">8.6</span> 6. Train a message while freezing local prediction</h2>
 <p>The causal baseline evaluator first trains the local GRU. The receiver-conditioned evaluator restores and freezes that state. It disables gradients with <code>requires_grad_(False)</code> and trains only:</p>
 <pre class="text"><code>message_projection parameters
 prediction_head parameters</code></pre>
 <p>This prevents an improved local world model from being mistaken for an improved communication representation.</p>
 </section>
-<section id="write-evidence-as-artifacts" class="level2" data-number="7.7">
-<h2 data-number="7.7" class="anchored" data-anchor-id="write-evidence-as-artifacts"><span class="header-section-number">7.7</span> 7. Write evidence as artifacts</h2>
+<section id="write-evidence-as-artifacts" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="write-evidence-as-artifacts"><span class="header-section-number">8.7</span> 7. Write evidence as artifacts</h2>
 <p>Scripts under <code>scripts/</code> resolve YAML configuration, run the project functions, and write named artifacts under <code>experiments/artifacts/</code>:</p>
 <pre class="text"><code>trajectory .npz   arrays used by the experiment
 checkpoint .pt    learned parameter state
@@ -354,15 +374,68 @@ figure
 <p><code>m5_cost_audit.json</code> is a special case: it reads <code>m4_metrics.json</code> and changes only resource accounting. It has no new trajectory or checkpoint because it does not retrain or recompute predictions. <code>m5_seed_replication.json</code> is another special case: it retains the per-seed rows and aggregate summaries in one file; its configured output trajectory path is not used as a single shared dataset because each seed generates its own trajectories in memory.</p>
 <p>The Streamlit workbench uses the same files and services. Its first view extracts one exact transition with <code>build_tracking_step_trace</code>; it does not invent a separate demonstration dataset.</p>
 <p>If the narrow-range teaching trajectory is missing, the first workbench view offers to generate it through the existing structured-comparison service and its M2 configuration. The M1 data-generation action produces a different file; it cannot repair this missing teaching fixture.</p>
-<section id="reading-a-partly-reproduced-experiment" class="level3" data-number="7.7.1">
-<h3 data-number="7.7.1" class="anchored" data-anchor-id="reading-a-partly-reproduced-experiment"><span class="header-section-number">7.7.1</span> Reading a partly reproduced experiment</h3>
+<section id="reading-a-partly-reproduced-experiment" class="level3" data-number="8.7.1">
+<h3 data-number="8.7.1" class="anchored" data-anchor-id="reading-a-partly-reproduced-experiment"><span class="header-section-number">8.7.1</span> Reading a partly reproduced experiment</h3>
 <p>Suppose you have trained the receiver-conditioned comparison, but have not run the context-cost audit or repeated seeds. The M4 metrics still answer their original question: how did the message choices change prediction on that run’s held-out data? The workbench displays those metrics on their own. It marks the two missing follow-up records separately and gives their reproduction commands.</p>
 <p>The converse also matters. A saved context audit contains its own rows, source path, and accounting assumptions. It remains readable when the original M4 file is unavailable. Recreating the audit, however, requires that source file. The repeated-seed record is another independent numerical record; its script regenerates and trains each seed rather than consuming a previously saved M4 checkpoint.</p>
 <p>File availability is not run identity. If you rerun M4 at the same output path, an older audit does not automatically update. Its source filename may now point to different contents. Read the provenance on each result and reproduce the dependent audit when you intend to compare it with a new run. The UI does not certify that separately saved files belong to one experiment.</p>
 </section>
 </section>
-<section id="verify-boundaries" class="level2" data-number="7.8">
-<h2 data-number="7.8" class="anchored" data-anchor-id="verify-boundaries"><span class="header-section-number">7.8</span> 8. Verify boundaries</h2>
+<section id="separate-the-vehicle-story-from-scientific-evidence" class="level2" data-number="8.8">
+<h2 data-number="8.8" class="anchored" data-anchor-id="separate-the-vehicle-story-from-scientific-evidence"><span class="header-section-number">8.8</span> 8. Separate the vehicle story from scientific evidence</h2>
+<p>The default browser route now explains the motivating use case with autonomous road vehicles. It does not replace the cooperative-tracking environment or add a vehicle dataset, controller, perception model, or training run.</p>
+<pre class="text"><code>demo/index.html
+    -&gt; story.css
+    -&gt; story.js
+        -&gt; story-state.mjs
+        -&gt; vendor/three/three.module.js
+        -&gt; vendor/three/three.core.js
+        -&gt; vendor/three/RoomEnvironment.js
+    -&gt; vendor/lucide/sprite.svg</code></pre>
+<p><code>story-state.mjs</code> is the inspectable source of <strong>concept-mode</strong> explanatory state. One deterministic clock drives neighborhood motion and the six chapters. The module uses geometric visibility, projects hand-authored scene features through a fixed matrix, and applies an explicit future-intersection rule that selects the pedestrian’s current position and velocity for the B → A message. The projection values are therefore illustrative embeddings, not outputs learned by the GRU, a communication network, or a semantic probe.</p>
+<p><code>story.js</code> renders concept state or validated recorded-model state with locally vendored Three.js 0.186.1. The neighborhood, vehicles, villas, trees, signals, and pedestrians are project-owned procedural geometry; the browser does not download external models. Cars reuse beveled body/cabin geometry and physically based paint and glass materials. A local <code>RoomEnvironment</code> is filtered once by Three.js’s PMREM generator to supply fixed studio reflections. This is a rendering input, not a live reflection, camera feed, perception output, or measured property of the scene.</p>
+<p><code>story.css</code> owns the grounded dusk presentation and responsive controls. Playback, scrubbing, chapter jumps, and the no-message comparison all read the same derived state rather than maintaining separate simulations. The fullscreen button uses the browser’s native Fullscreen API and changes no scientific or story state. Control icons come from a locally vendored Lucide subset; the full ISC and inherited Feather MIT notices remain in <code>demo/vendor/lucide/LICENSE</code>.</p>
+<p>The story keeps the roles stable: Vehicle A is the receiver and Vehicle B is the sender. It first shows ordinary traffic, then A’s incomplete local representation, B’s complementary view, the predicted information need, the selected B → A message, and a final view that combines A’s fusion with its wider prediction. The message animation explains information flow; it does not measure latency, airtime, packet reliability, or vehicle safety.</p>
+<p>The earlier artifact-backed replay remains at <code>demo/replay.html</code> with <code>demo/app.js</code>, <code>demo/styles.css</code>, and <code>demo/data/*.json</code>. That route still consumes <code>predictive-comm-replay/v1</code>, exposes provenance, and compares recorded predictions in the same tracking world. In short:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>What it establishes</th>
+<th>What it does not establish</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Three.js concept mode</td>
+<td>A concrete explanation of predictive communication</td>
+<td>Learned embeddings or scientific performance</td>
+</tr>
+<tr class="even">
+<td>Three.js recorded-model mode</td>
+<td>Inspection of saved learned states, messages and forecasts from the vehicle fixture</td>
+<td>Trained driving, radio behavior or broad generalization</td>
+</tr>
+<tr class="odd">
+<td>Recorded tracking replay</td>
+<td>Behavior of exported repository artifacts for selected tracking episodes and methods</td>
+<td>Physical vehicles, live networks, or broad generalization</td>
+</tr>
+<tr class="even">
+<td>Python experiment pipeline</td>
+<td>Reproducible vehicle-oriented and historical cooperative-tracking studies</td>
+<td>A production autonomy stack</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="verify-boundaries" class="level2" data-number="8.9">
+<h2 data-number="8.9" class="anchored" data-anchor-id="verify-boundaries"><span class="header-section-number">8.9</span> 9. Verify boundaries</h2>
 <ul>
 <li><code>tests/test_tracking_env.py</code>: environment contract and determinism</li>
 <li><code>tests/test_data.py</code>: trajectory shapes and serialization</li>
@@ -370,8 +443,32 @@ figure
 <li><code>tests/test_communication.py</code>: masks, cost accounting, and baselines</li>
 <li><code>tests/test_ui_services.py</code>: artifact persistence and teaching trace</li>
 <li><code>tests/test_ui.py</code>: reader-facing workbench structure</li>
+<li><code>tests/test_vehicle_story.mjs</code>: pure story state, occlusion, selection, and same-world no-message behavior</li>
+<li><code>tests/test_demo_replay.py</code>: replay schema, static shell semantics, and launch behavior for both browser routes</li>
 </ul>
 <p>Frameworks own tensor operations, optimization, plotting, and browser widgets. Project code owns the scientific target, information boundary, message definitions, and evidence claims.</p>
+</section>
+<section id="learned-vehicle-oriented-research-lane" class="level2" data-number="8.10">
+<h2 data-number="8.10" class="anchored" data-anchor-id="learned-vehicle-oriented-research-lane"><span class="header-section-number">8.10</span> 10. Learned vehicle-oriented research lane</h2>
+<p>The new lane preserves tracking M0–M5 and reuses MPE2 particle integration rather than introducing a vehicle simulator. It is a controlled vector fixture: two observer particles, three known-identity pedestrians, seeded piecewise motion, range sensing and line-segment/AABB occlusion. Signals are exogenous; vehicles do not perform driving control. Future labels are sampled at actual <code>t+2</code>, <code>t+4</code>, <code>t+8</code> simulator steps (0.5, 1 and 2 s), not constant-velocity labels.</p>
+<pre class="text"><code>envs/neighborhood.py → vehicle_data.py
+  observations[E,T,2,16], current desired velocities[E,T,2,2]
+  future global position targets[E,T,3,3,2]
+world_models/vehicle.py
+  shared observation encoder16→24
+  independent local GRU histories → state48 → three object states16
+  shared forecast head16→three future positions
+  frozen local predictor → B0–B6 message/fusion heads
+  B6: sender object state + delivered receiver context16
+      → one selected object + learned message8
+      → receiver object-state residual → frozen forecast head
+evaluation/vehicles.py
+  train/validation/test episodes; validation checkpoint selection
+  held-out ADE/FDE metres; fixed visibility subsets; zero/shuffle/context tests
+  exact application packet serialization: 7-byte header + float32 values</code></pre>
+<p>The local GRUs do not access the other observer’s history. Ground-truth future positions supervise training and scoring, never messaging inputs. Visible pedestrian velocity is estimated from past visible positions for causal tracks; true velocity is not supplied to the observation. Fusion is per tick, not fed back into the next GRU state. Learned dimensions are not human-labeled semantics.</p>
+<p>Reproduce with <code>scripts/evaluate_vehicle_communication.py</code> and <code>configs/communication/vehicle_predictive.yaml</code>; export the fixed first held-out occluded-crossing episode with <code>scripts/export_vehicle_replay.py</code>. <code>demo/vehicle-recording.mjs</code> validates and adapts that recording without running a model in the browser. The recorded before comparison is <strong>same B6 weights with zeroed payload and selector</strong>, not a separately trained no-message baseline. Paths and SHA-256 hashes connect the recording to trajectories, predictions and checkpoint. <code>experiments/vehicle_predictive/results.json</code> also captures config, source hashes, split, seeds and a truthful dirty-tree flag.</p>
+<p>The initial selector collapses to one fixed slot per run. This is a working learned information path, not evidence that dynamic object selection succeeds. See the <a href="../paper/paper.qmd">paper draft</a> for the complete protocol and explicitly unfinished external-data, calibration and robustness work.</p>
 
 
 </section>
@@ -388,7 +485,7 @@ figure
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -408,11 +505,11 @@ figure
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {
@@ -489,7 +586,7 @@ figure
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config); 
+      window.tippy(el, config);
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -564,7 +661,7 @@ figure
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined; 
+        let hash = undefined;
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -592,7 +689,7 @@ figure
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              } 
+              }
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -616,7 +713,7 @@ figure
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            } 
+            }
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -656,7 +753,7 @@ figure
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
+              // cook up a div (if necessary) and position it
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
@@ -780,12 +877,12 @@ figure
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
       <a href="./06-representations.html" class="pagination-link" aria-label="What should a message contain?">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span>
-      </a>          
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span>
+      </a>
   </div>
   <div class="nav-page nav-page-next">
       <a href="./07-experimental-design.html" class="pagination-link" aria-label="How to make the comparison fair">
-        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

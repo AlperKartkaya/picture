@@ -3,41 +3,170 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   python:
+    name: Python and experiment checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SDL_VIDEODRIVER: dummy
+      UV_NO_PROGRESS: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          version: latest
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pytest --cov=predictive_comm --cov-report=term-missing
-      - run: uv run python scripts/smoke_test.py
-      - run: uv run python scripts/generate_data.py --config configs/tracking.yaml --output /tmp/tracking_trajectories.npz
-      - run: uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml --data /tmp/tracking_trajectories.npz --output-dir /tmp/predictive-comm-m1
-      - run: uv run python scripts/evaluate_communication.py --config configs/communication/m2_structured.yaml --output-dir /tmp/predictive-comm-m2
-      - run: uv run python scripts/evaluate_communication_baselines.py --config configs/communication/m3_baselines.yaml --output-dir /tmp/predictive-comm-m3
-      - run: uv run python scripts/evaluate_learned_communication.py --config configs/communication/m4_receiver_conditioned.yaml --output-dir /tmp/predictive-comm-m4
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.10.11
+          enable-cache: true
+
+      - name: Install the locked environment
+        run: uv sync --locked
+
+      - name: Check the lockfile
+        run: uv lock --check
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Check the simulator contract
+        run: uv run python scripts/smoke_test.py
+
+      - name: Print the explicit world-model trace
+        run: uv run python scripts/inspect_world_model.py
+
+      # The workbench intentionally reads these generated, git-ignored files.
+      # Create them before pytest so a fresh GitHub runner behaves like a fresh
+      # local checkout after the documented reproduction commands are run.
+      - name: Prepare recorded UI fixtures
+        run: |
+          uv run python scripts/evaluate_communication.py \
+            --config configs/communication/m2_structured.yaml
+          uv run python scripts/evaluate_learned_communication.py \
+            --config configs/communication/m4_receiver_conditioned.yaml
+          test -s experiments/artifacts/tracking_m2_trajectories.npz
+          test -s experiments/artifacts/tracking_m4_trajectories.npz
+
+      - name: Run the Python test suite
+        run: uv run pytest --cov=predictive_comm --cov-report=term-missing
+
+      - name: Reproduce the local predictor
+        run: |
+          uv run python scripts/generate_data.py \
+            --config configs/tracking.yaml \
+            --output /tmp/tracking_trajectories.npz
+          uv run python scripts/train_world_model.py \
+            --config configs/world_model/gru.yaml \
+            --data /tmp/tracking_trajectories.npz \
+            --output-dir /tmp/predictive-comm-m1
+
+      - name: Reproduce the baseline suite
+        run: |
+          uv run python scripts/evaluate_communication_baselines.py \
+            --config configs/communication/m3_baselines.yaml \
+            --output-dir /tmp/predictive-comm-m3
+
+  demo:
+    name: Replay and visual assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the replay JavaScript
+        run: |
+          node --check demo/app.js
+          node --check demo/story.js
+          node --check demo/story-state.mjs
+          node --check demo/vehicle-recording.mjs
+          node tests/test_vehicle_story.mjs
+          node tests/test_vehicle_recording.mjs
+          node --input-type=module -e "import fs from 'node:fs'; import {validateRecording} from './demo/vehicle-recording.mjs'; validateRecording(JSON.parse(fs.readFileSync('demo/data/vehicle-evidence.json', 'utf8')))"
+
+      - name: Check replay data and README media
+        run: |
+          node -e "for (const file of ['demo/data/hidden-motion.json', 'demo/data/receiver-already-sees.json']) JSON.parse(require('fs').readFileSync(file, 'utf8'))"
+          test -s demo/index.html
+          test -s demo/styles.css
+          test -s docs/media/replay.png
+          test -s docs/media/replay.gif
 
   documentation:
+    name: Render the book
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: quarto-dev/quarto-actions/setup@v2
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install Quarto and TinyTeX
+        uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: 1.10.18
-          # Keep the published HTML and PDF outputs on the same fresh build
-          # path as local development. TinyTeX supplies xelatex on runners.
           tinytex: true
-      - run: quarto render docs/book --to html
-      - run: quarto render docs/book --to pdf --pdf-engine xelatex
-      - run: test -s docs/book/_book/index.html
-      - run: test -s docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf
-      - uses: actions/upload-artifact@v4
+
+      # Quarto's single-format render cleans the other format from the output
+      # directory. Render into two temporary directories, then assemble the
+      # documented canonical HTML + PDF output directory.
+      - name: Render HTML and PDF
+        run: |
+          set -euo pipefail
+          html_dir="$(mktemp -d)"
+          pdf_dir="$(mktemp -d)"
+          quarto render docs/book --to html --output-dir "$html_dir"
+          quarto render docs/book --to pdf --pdf-engine xelatex --output-dir "$pdf_dir"
+          rm -rf docs/book/_book
+          mkdir -p docs/book/_book
+          cp -R "$html_dir"/. docs/book/_book/
+          cp "$pdf_dir"/*.pdf docs/book/_book/
+
+      - name: Render the research paper
+        run: |
+          set -euo pipefail
+          html_dir="$(mktemp -d)"
+          pdf_dir="$(mktemp -d)"
+          quarto render docs/paper --to html --output-dir "$html_dir"
+          quarto render docs/paper --to pdf --pdf-engine xelatex --output-dir "$pdf_dir"
+          mkdir -p docs/paper/_output
+          cp -R "$html_dir"/. docs/paper/_output/
+          cp "$pdf_dir"/*.pdf docs/paper/_output/
+          test -s docs/paper/_output/paper.html
+          test -s docs/paper/_output/paper.pdf
+
+      - name: Verify canonical book outputs
+        run: |
+          test -s docs/book/_book/index.html
+          test -s docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf
+
+      - name: Upload the rendered book
+        uses: actions/upload-artifact@v4
         with:
           name: predictive-communication-book
-          path: docs/book/_book/
+          path: |
+            docs/book/_book/
+            docs/paper/_output/
+          if-no-files-found: error

@@ -130,7 +130,7 @@ def evaluate_m3_baselines(
     float_bytes: int = 4,
     observation_dim: int = 7,
     action_dim: int = 2,
-    encoder_dim: int = 32,
+    embedding_dim: int = 32,
     latent_dim: int = 64,
     bottleneck_dim: int = 7,
     world_model_epochs: int = 20,
@@ -171,7 +171,7 @@ def evaluate_m3_baselines(
     model_config = {
         "observation_dim": observation_dim,
         "action_dim": action_dim,
-        "encoder_dim": encoder_dim,
+        "embedding_dim": embedding_dim,
         "latent_dim": latent_dim,
     }
     model = LocalPredictiveGRU(**model_config).to(device)

@@ -224,3 +224,42 @@ The strongest current conclusion is not “the learned method wins.” It is:
 3. receiver conditioning changes prediction behavior;
 4. charging required context changes the cost interpretation;
 5. all evidence remains limited to a small deterministic vector fixture.
+
+
+## Vehicle-oriented learned communication: preliminary negative result
+
+This separate lane predicts the three pedestrians' future global positions at
+0.5, 1 and 2 seconds in a scripted MPE2 particle fixture. ADE is mean Euclidean
+forecast error in metres over these horizons; it is **not** the tracking
+coordinate-MAE metric above. Config: `vehicle_predictive.yaml`; seeds 0, 1, 2;
+96 episodes × 24 ticks per seed; train 0:57, validation 57:76, locked test 76:96.
+All methods use the same frozen local world model per seed. The complementary
+subset contains only object-ticks visible to B and hidden from A.
+
+| Method | Total application bytes/tick | Complementary ADE (m), mean ± sample SD |
+|---|---:|---:|
+| B0 no communication | 0 | 1.411 ± 0.013 |
+| B1 raw observation | 71 | 1.042 ± 0.075 |
+| B2 causal tracks | 79 | 0.864 ± 0.135 |
+| B3 full object predictive states | 199 | 1.375 ± 0.107 |
+| B4 learned bottleneck | 39 | 1.361 ± 0.080 |
+| B5 aligned innovation | 102 | 0.723 ± 0.069 |
+| B6 receiver-conditioned message | 110 | 1.391 ± 0.067 |
+
+B6's forward packet matches B4 at 39 bytes, but B6 also consumes 71 receiver-context
+bytes. Charging B4 the same extra bytes is an accounting-only counterfactual,
+not a second matched-information model. B6 is worse than B4 on the complementary
+subset in all three seeds and its selector chooses a single fixed slot within
+each run. Zero/shuffle interventions degrade B6, showing use of learned content,
+not proving the dynamic-selection hypothesis or superiority to explicit tracks.
+
+- Tracked results: `experiments/vehicle_predictive/results.json`.
+- Local artifacts: `experiments/artifacts/vehicle_predictive/seed-{0,1,2}-`
+  trajectories NPZ, model PT, prediction NPZ and metrics JSON.
+- Viewer artifact: `demo/data/vehicle-evidence.json`, exported from the first test
+  occluded-crossing episode, without selecting by improvement.
+- Full measured tables and limitations: `docs/paper/paper.qmd`.
+
+Three seeds yield descriptive summaries only. No real vehicle control, external
+sensor dataset, physical communication, uncertainty calibration, or broad
+out-of-distribution conclusion is established.

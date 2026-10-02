@@ -6,7 +6,6 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-from torch import Tensor
 
 from .data import TrajectoryBatch
 from .world_models import LocalPredictiveGRU, prediction_loss
@@ -84,15 +83,4 @@ def train_world_model(
         train_losses=tuple(train_losses),
         validation_losses=tuple(validation_losses),
         validation_start=validation_start,
-    )
-
-
-def trajectory_tensors(
-    trajectories: TrajectoryBatch, *, device: str = "cpu"
-) -> tuple[Tensor, Tensor, Tensor]:
-    """Convert the project-owned NumPy contract to model-ready tensors."""
-    return (
-        torch.from_numpy(trajectories.observations).to(device),
-        torch.from_numpy(trajectories.actions).to(device),
-        torch.from_numpy(trajectories.next_observations).to(device),
     )

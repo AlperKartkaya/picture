@@ -41,3 +41,25 @@ message comparisons, cost assumptions, and evidence protocol.
 Use “we compare,” “we adapt,” and “we investigate” until a deliberate literature
 search supports anything stronger. This repository does not claim to be first,
 novel, or state of the art.
+
+
+## Commission an independent deep review
+
+The ready-to-copy English brief is linked from `docs/README.md`:
+
+```text
+docs/research/deep-research-prompt.md
+```
+
+It supplies the vehicle study's observation/state/message interfaces, baseline
+costs, episode splits and preliminary negative results so a researcher can start
+without knowing this repository. It asks for primary-source mechanism analyses,
+classical as well as learned alternatives, license/resource checks, and at most
+three evidence-linked immediate experiments with falsification criteria.
+
+The brief is not a completed review. Its supplied project snapshot is dated
+2026-10-01, while the commissioned search should cover the research agent's
+actual execution date. Recommendations must distinguish reported evidence,
+inference and proposed experiments. In particular, message use is not proof of
+adaptive selection, matched forward bytes are not matched total information,
+and our vector fixture is not sensor-level autonomous-driving evidence.

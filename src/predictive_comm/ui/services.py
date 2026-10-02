@@ -322,7 +322,7 @@ def train_m1(
     seed: int,
     observation_dim: int,
     action_dim: int,
-    encoder_dim: int,
+    embedding_dim: int,
     latent_dim: int,
     epochs: int,
     learning_rate: float,
@@ -336,7 +336,7 @@ def train_m1(
     model_config = {
         "observation_dim": observation_dim,
         "action_dim": action_dim,
-        "encoder_dim": encoder_dim,
+        "embedding_dim": embedding_dim,
         "latent_dim": latent_dim,
     }
     model = LocalPredictiveGRU(**model_config)
@@ -539,7 +539,7 @@ def run_m3_baseline_suite(
     bottleneck_dim: int = 7,
     observation_dim: int = 7,
     action_dim: int = 2,
-    encoder_dim: int = 32,
+    embedding_dim: int = 32,
     latent_dim: int = 64,
     world_model_epochs: int = 20,
     world_model_learning_rate: float = 1e-3,
@@ -571,7 +571,7 @@ def run_m3_baseline_suite(
         float_bytes=float_bytes,
         observation_dim=observation_dim,
         action_dim=action_dim,
-        encoder_dim=encoder_dim,
+        embedding_dim=embedding_dim,
         latent_dim=latent_dim,
         bottleneck_dim=bottleneck_dim,
         world_model_epochs=world_model_epochs,
@@ -635,7 +635,7 @@ def run_m4_learned_communication(
     message_dim: int | None = None,
     observation_dim: int = 7,
     action_dim: int = 2,
-    encoder_dim: int = 32,
+    embedding_dim: int = 32,
     latent_dim: int = 64,
     world_model_epochs: int = 20,
     world_model_learning_rate: float = 1e-3,
@@ -667,7 +667,7 @@ def run_m4_learned_communication(
         float_bytes=float_bytes,
         observation_dim=observation_dim,
         action_dim=action_dim,
-        encoder_dim=encoder_dim,
+        embedding_dim=embedding_dim,
         latent_dim=latent_dim,
         bottleneck_dim=bottleneck_dim,
         message_dim=message_dim,
@@ -782,7 +782,9 @@ def run_m5_seed_replication(
         message_dim=communication_config.get("message_dim"),
         observation_dim=int(model_config.get("observation_dim", 7)),
         action_dim=int(model_config.get("action_dim", 2)),
-        encoder_dim=int(model_config.get("encoder_dim", 32)),
+        embedding_dim=int(
+            model_config.get("embedding_dim", model_config.get("encoder_dim", 32))
+        ),
         latent_dim=int(model_config.get("latent_dim", 64)),
         world_model_epochs=int(training_config.get("world_model_epochs", 20)),
         world_model_learning_rate=float(

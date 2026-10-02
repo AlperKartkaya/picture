@@ -37,17 +37,20 @@ velocity, and elapsed time as named variables.
 ## When “world model” is an earned term
 
 A **world model** is an internal predictive representation of how relevant
-parts of the environment change over time. An encoder output is not a world
-model merely because it is called a latent. It must participate in a defined
-predictive update and predict something measurable.
+parts of the environment change over time. An observation embedding is not a
+world model merely because it is called a latent. It must participate in a
+defined predictive update and predict something measurable.
 
-The repository uses a deliberately small model:
+The repository uses a deliberately small model. The first stage is an
+observation embedding; the next chapter follows that stage numerically:
+
+[Read the complete observation-to-embedding trace](04-embedding-pipeline.qmd).
 
 ```text
 local observation [7]
         |
         v
-MLP encoder [32]
+observation embedding [32]
         |
         + previous action [2]
         v
@@ -70,11 +73,15 @@ $$
 \mathcal{L} = \frac{1}{BTAO}\sum(\hat o_{t+1}-o_{t+1})^2.
 $$
 
+Here (B) is the number of episodes, (T) the time steps, (A) the agents,
+and (O=7) the observation values. The sum therefore averages one squared
+error for every predicted scalar in the batch.
+
 During teacher forcing, the model receives the recorded observation at every
 step. During an autoregressive rollout, it consumes its own previous prediction.
 Small errors can therefore accumulate.
 
-- The encoder, GRU, and prediction head are learned.
+- The observation projection, GRU, and prediction head are learned.
 - No pretrained model is downloaded.
 - Both agents share parameters but maintain separate hidden states.
 - No agent's tensor crosses into the other agent's stream here.
@@ -82,6 +89,7 @@ Small errors can therefore accumulate.
 Code mapping:
 
 - Model: `world_models/gru.py`, under `src/predictive_comm/`.
+- Embedding trace: `scripts/inspect_world_model.py`.
 - Training loop: `src/predictive_comm/training.py`
 - Training script: `scripts/train_world_model.py`
 - Tests: `tests/test_world_model.py`

@@ -6,6 +6,7 @@ installed merely to read the result:
 
 - [HTML book entry point](book/_book/index.html)
 - [PDF book](book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf)
+- [Observation → embedding → prediction chapter](book/04-embedding-pipeline.qmd)
 
 After changing `.qmd`, `_quarto.yml`, `references.bib`, or another documentation
 input, open the workbench's **Read the book** view and select **Freshly render
@@ -18,6 +19,20 @@ uvx --from quarto-cli==1.10.18 quarto render docs/book
 A documentation change is incomplete until both canonical output files exist,
 are non-empty, and have been inspected. The UI shows both paths and provides
 PDF/HTML downloads.
+
+## Start with one explicit model trace
+
+Before running a communication experiment, inspect the small local predictor:
+
+```bash
+uv run python scripts/inspect_world_model.py
+```
+
+This command creates a two-step fixture if no artifact is supplied. It prints
+the seven-value observation, the linear projection, the post-ReLU embedding,
+the action-concatenated GRU input, the recurrent predictive state, the next
+observation prediction, and parameter counts. To inspect an existing
+trajectory instead, pass `--data path/to/trajectories.npz`.
 
 The workbench has four intentionally separate views: **Overview** explains the
 current question, **Run pipeline** runs bounded operations, **Inspect evidence**
@@ -153,3 +168,35 @@ experiments/artifacts/m5_seed_replication.png
 The workbench's **Run pipeline** view exposes the same bounded action and seed
 controls. **Inspect evidence** shows the paired per-seed table, all-baseline
 summary, effective M5 bytes, and the exact source/config paths.
+
+
+## Vehicle-oriented research paper
+
+The English draft separates implemented methods and measured preliminary
+results from explicit **TO BE FILLED** external-data, robustness and calibration
+sections. It makes no novelty or driving-safety claim.
+
+- [Editable paper](paper/paper.qmd)
+- [Rendered HTML](paper/_output/paper.html)
+- [Rendered PDF](paper/_output/paper.pdf)
+- [Recorded three-seed metrics](../experiments/vehicle_predictive/results.json)
+
+```bash
+uvx --from quarto-cli==1.10.18 quarto render docs/paper
+```
+
+The rendering check validates generated HTML/PDF and citations without browser
+or emulator verification; visual acceptance remains with the author.
+
+Paper equations use native MathML rather than external math scripts, using
+[Quarto's HTML math option](https://quarto.org/docs/output-formats/html-basics#latex-equations).
+
+
+## Commission a mechanism-level literature review
+
+[Deep-research prompt](research/deep-research-prompt.md) is a self-contained
+English brief for an external researcher with no repository context. It includes
+the implemented vehicle fixture, preliminary negative results, source-quality
+rules, causal method walkthroughs, license checks, and a requested ranked set
+of transferable ideas and falsifiable experiments. It commissions research;
+it is not itself a completed review.

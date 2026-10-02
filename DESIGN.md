@@ -4,147 +4,223 @@
 
 **Status:** Active
 
-**Date:** 2026-09-11
+**Date:** 2026-10-01
 
-**Product surfaces:** Static interactive experiment replay and separate local developer workbench.
+**Product surfaces:** Three.js autonomous-vehicle story, preserved recorded
+experiment replay, and separate local developer workbench.
 
-**Evidence reviewed:** `AGENTS.md`, existing Streamlit workbench, tracking environment, trajectory artifacts, communication checkpoints, recorded metrics, and the living book.
+**Evidence reviewed:** `AGENTS.md`, `docs/plans/2026-09-30-vehicle-story.md`,
+the tracking pipeline and replay artifacts, the Streamlit workbench, and the
+living book.
 
+The vehicle route defaults to artifact-backed learned outputs from the held-out
+synthetic study (`demo/data/vehicle-evidence.json`). A mode button retains the
+illustrative fixed-projection story. Learned-mode state and message values must
+come from the recording; the ground-truth scene is not an input to either model.
 The detailed interaction contract is `docs/demo/UX_SPEC.md`.
 
 ## Brand
 
-**Personality:** Calm scientific instrument, spatial, direct, honest.
+**Personality:** Cinematic but restrained, spatial, direct, technically honest.
 
-**Trust signals:** Synchronized counterfactuals, visible ground truth, explicit observation boundaries, replay provenance, and failure cases.
+**Trust signals:** Same-world counterfactuals, visible occlusion, labeled local
+and received information, explicit conceptual-versus-recorded boundaries,
+artifact provenance in the recorded replay, and failure cases.
 
-**Avoid:** Admin dashboards, card grids, decorative gradients, paper-like pages, milestone vocabulary, unexplained neural-network boxes, and fake semantics.
+**Avoid:** Admin dashboards, card grids, decorative neon, paper-like pages,
+milestone vocabulary, unexplained neural-network boxes, fake learned semantics,
+and autonomous-driving claims.
 
 ## Product goals
 
-- Make the causal chain visible: world → different observations → different beliefs → message → receiver update → changed prediction.
-- Let a newcomer discover partial observability and communication value through direct manipulation in two to five minutes.
-- Replay real repository artifacts deterministically rather than fabricate live model behavior.
-- Make no-communication counterfactuals first-class.
+- Make the motivating chain visible: neighborhood → partial local views → local
+  representations → selected B → A message → receiver fusion → wider prediction.
+- Let a newcomer understand predictive communication in two to five minutes.
+- Keep Vehicle A as receiver and Vehicle B as sender throughout the story.
+- Make the no-message counterfactual available without changing the world.
+- Preserve the cooperative-tracking replay and distinguish recorded learned
+  vehicle evidence from concept mode; neither establishes trained driving.
 
-**Non-goals:** Training controls, experiment management, paper reading, broad scenario coverage, or claims unsupported by the current simulator and probes.
+**Non-goals:** Browser-side training, driving control, collision avoidance,
+vehicle dynamics, radio simulation, semantic probes, experiment management, or
+broad scenario coverage.
 
-**Success signal:** After one replay, a viewer can explain what A saw, what B missed, what was sent, how B changed, and whether it helped.
+**Success signal:** After one run, a viewer can explain what A could not see,
+what B observed, why B selected the pedestrian information, how A's prediction
+changed, and which parts were illustrative rather than learned.
 
 ## Personas and jobs
 
-The primary viewer can program and knows undergraduate mathematics but has not studied world models, learned communication, JEPA, or multi-agent learning. They want to understand the system without first reading the book.
+The primary viewer can program and knows undergraduate mathematics but has not
+studied world models or learned communication. They want to see the idea before
+reading the implementation.
 
-An advanced viewer may inspect actual vectors, tensor shapes, payload bytes, model labels, seed, and artifact provenance after understanding the spatial story.
+An advanced viewer wants the scientific boundary: concept mode uses fixed
+deterministic browser rules; recorded-model mode uses learned vehicle artifacts, while `demo/replay.html` exposes exported tracking
+artifacts, model labels, payloads, seed, and provenance.
 
 ## Information architecture
 
-There is one continuous explorable scene, not a set of pages:
+The default route, `demo/index.html`, is one continuous cinematic scene:
 
-1. The world occupies most of the screen.
-2. Playback and scenario/method controls sit immediately above it.
-3. A synchronized causal trace sits directly below it.
-4. Selection reveals one contextual inspector: agent, message, or prediction.
-5. Advanced data remains behind an explicit inspector disclosure.
+1. The Three.js neighborhood occupies the viewport.
+2. A compact title and boundary label identify recorded-model or illustrative concept mode.
+3. Playback, chapter navigation, timeline scrubbing, restart, and no-message
+   comparison stay available without covering the world.
+4. Six chapters progressively reveal ordinary traffic, A's representation, B's
+   complementary view, the predicted need, the selected B → A message, and A's
+   fused wider prediction.
+5. Short annotations explain the current transformation; they do not become a
+   dashboard or data inspector.
 
-The developer workbench remains a separate engineering surface and is not mixed into the public demonstration.
+The recorded route, `demo/replay.html`, retains the prior artifact-backed SVG
+experience: method and scenario selection, synchronized comparison, causal
+trace, effect timeline, contextual inspector, guide, and advanced provenance.
 
-The workbench has three task-based views: **Understand one step**, **Run the
-basics**, and **Recorded evidence**. Each view presents one selected task or
-experiment at a time. Introduce the question, data source, prediction target,
-and evaluation protocol before the corresponding table. Keep raw tensors,
-historical runs, and file manifests in labeled disclosures. The book provides
-the connected explanation that these compact interaction surfaces cannot.
+The Streamlit developer workbench remains a separate engineering surface with
+its task-based views. It is not embedded in either public explanation.
 
 ## Design principles
 
-1. The simulation is the interface.
-2. Show spatial meaning before terminology.
-3. Preserve one world state across counterfactual methods.
-4. Animate transformations, not decoration.
-5. Every encoded meaning must be measured, observed, or clearly labeled as an interface interpretation.
-6. Default to one obvious next interaction.
-7. Failure and redundancy are legitimate outcomes.
+1. The world is the interface.
+2. Show ordinary motion before exposing representation mechanics.
+3. Preserve one scene state across with-message and no-message views.
+4. Animate causal transformations, not decoration.
+5. Label deterministic explanatory values as illustrative.
+6. Keep recorded evidence separate and discoverable.
+7. Provide one obvious next interaction and a global pause.
 
 ## Visual language
 
-- Warm off-white canvas with dark ink; no glass or neon treatment.
-- Ground truth: solid dark target and continuous path.
-- Observation: labeled field-of-view boundary plus visible/hidden state.
-- Belief: outlined marker.
-- Prediction: dashed/fading trajectory ending in a labeled prediction marker.
-- Sender and receiver: different shapes as well as different colors.
-- Message: moving packet with direction and payload label.
-- Before/after: dotted amber versus solid blue, always labeled.
-- Typography: readable system sans-serif with a monospace layer only for raw values and provenance.
-- Motion: short causal transitions with a global pause and reduced-motion mode.
+Use a grounded dusk neighborhood on a deep charcoal background, not a pastel
+toy-town treatment. Opaque dark control surfaces, restrained teal/orange agent
+accents, beveled automotive silhouettes, and physically based paint/glass
+materials establish the scene. A fixed studio `RoomEnvironment` is filtered once
+through PMREM for material reflections; it is not a live reflection, perception,
+or environment-sensing feature. Grounded shadows and warm practical lights
+replace decorative gradients or neon.
+
+Use the locally vendored Lucide subset for line icons rather than Unicode or
+emoji controls. Preserve its full ISC/Feather license text. Maintain readable
+contrast and 44 px primary touch targets. The scene, not a dashboard, remains
+primary. Browser/emulator visual validation is explicitly user-owned for this
+pass; agent verification remains code, static, unit, and document rendering only.
+
+- A grounded neighborhood contains roads, markings, traffic lights, villas,
+  trees, pedestrians, and moving vehicles.
+- Vehicles use original procedural geometry; no external vehicle asset is
+  needed.
+- Vehicle A and Vehicle B remain distinguishable by color, label, and role.
+- Local visibility uses geometric boundaries and occlusion, never an implied
+  probabilistic sensor model.
+- Representation components appear as compact labeled features around the
+  selected vehicle; projected embedding values remain unnamed.
+- The B → A message has a clear direction and contains only pedestrian position
+  and velocity; the future-intersection rule explains why the track is selected.
+- Fusion visibly expands or updates A's predicted world; the no-message view
+  preserves the same scene and omits that information.
+- Motion is smooth but optional; reduced motion presents the same chapters
+  without essential animated-only meaning.
 
 ## Components
 
-- `WorldReplay`: shared coordinate system, entities, FOVs, beliefs, predictions.
-- `CausalTrace`: live stages that expose the concrete datum at the current tick.
-- `PlaybackControls`: play, pause, step, restart, synchronized scrubber.
-- `MethodToggle`: selected method plus an independently selectable synchronized reference method.
-- `ContextInspector`: selection-driven agent/message/prediction detail.
-- `GuidedWalkthrough`: at most seven highlights anchored to live elements.
+- `NeighborhoodScene`: Three.js world, procedural environment, entities, and
+  deterministic motion.
+- `StoryState`: pure timeline-to-chapter state in `demo/story-state.mjs`.
+- `CinematicCamera`: chapter framing for traffic, A, B, transfer, and fusion.
+- `RepresentationOverlay`: local features and fixed projected embedding.
+- `MessageTransfer`: selected B → A pedestrian information.
+- `StoryControls`: play/pause, scrubber, chapter buttons, restart, and
+  no-message comparison, plus native fullscreen when the browser supports it.
+- `EvidenceLink`: direct route to the preserved recorded replay.
 
-The replay schema owns scientific values. Components never invent missing model outputs.
+The recorded replay keeps its existing `WorldReplay`, causal trace, method
+comparison, contextual inspector, and guided walkthrough behavior. Its replay
+schema remains the owner of scientific values.
 
 ## Accessibility
 
-- Controls and timeline are keyboard operable.
-- Every color distinction also uses shape, line style, label, or icon.
-- Focus indicators are visible.
+- All controls and chapters are keyboard operable with visible focus.
+- The native fullscreen control exposes entered/exited state through its label
+  and `aria-pressed`, and remains absent when the Fullscreen API is unavailable.
+- Every color distinction also uses text, shape, line style, or position.
+- The current chapter and explanation are exposed as text.
 - Animation can be paused and respects `prefers-reduced-motion`.
-- SVG elements have names and descriptions; current state is available as terse text for assistive technology.
-- Desktop is primary; smaller screens stack the inspector below the world.
+- Canvas meaning has a concise accessible description; essential state is not
+  available only through WebGL pixels.
+- No interaction depends only on hover.
 
 ## Responsive behavior
 
-- ≥1100 px: world plus contextual inspector, with comparison lanes side by side.
-- 720–1099 px: world remains full width; inspector moves below.
-- <720 px: counterfactual lanes stack but share one timeline; controls wrap.
-- No interaction depends only on hover.
+- ≥1100 px: full cinematic composition with controls over safe screen edges.
+- 720–1099 px: preserve the world; compact the chapter controls and annotations.
+- <720 px: stack text controls below the canvas and keep touch targets usable.
+- The recorded replay retains its existing side-by-side-to-stacked comparison
+  behavior at the same breakpoints.
 
 ## Interaction states
 
-- **Loading:** reserve the world canvas and identify the artifact being loaded.
-- **Playing:** advance a deterministic tick and animate message phases.
-- **Paused:** preserve the exact state; inspectors remain interactive.
-- **Selected:** emphasize one agent/message/prediction without hiding context.
-- **No benefit:** explicitly show unchanged or worse error; never celebrate it.
-- **Unavailable evidence:** disable unsupported semantics and say what evidence is missing in one sentence.
-- **Error:** show artifact/schema failure without substituting demo data.
+- **Ordinary traffic:** establish the neighborhood before teaching mechanism.
+- **A local representation:** focus A and reveal only its geometrically visible
+  features and fixed projection.
+- **B complementary view:** show the pedestrian information available to B.
+- **Predict a need:** project pedestrian motion into A's route and select the
+  missing track.
+- **Selected message:** send the rule-selected pedestrian state from B to A.
+- **A updates:** fuse the received track and show the wider
+  future-intersection prediction together.
+- **No-message comparison:** preserve time and world state; omit transfer and
+  fusion so the causal difference stays legible.
+- **Paused/scrubbed:** preserve the exact chapter time and derived state.
+- **Fullscreen:** use the browser's native Fullscreen API without creating a
+  second scene or playback state.
+- **WebGL unavailable:** show the explanatory text and recorded replay link;
+  never substitute fabricated evidence.
 
-For workbench evidence, each stage is independently available or missing.
-An absent cost audit must not hide an available learned-message result, and an
-absent source run must not hide a recorded audit. Missing stages name their
-expected file, the existing reproduction command, and any prerequisite. Presence
-does not certify that separately recorded stages came from the same run.
+The recorded replay retains loading, playing, paused, selected, no-benefit,
+unavailable-evidence, and artifact/schema error states. It never substitutes
+demo data for a failed recording.
 
 ## Content voice
 
-Use brief present-tense observations: “B cannot see the target” and “A sends 28 bytes.” Avoid milestone IDs, paper language, acronyms before need, and explanatory paragraphs. Tooltips may use one or two sentences.
+Use short present-tense observations: “A cannot see the pedestrian,” “B predicts
+A will need this,” and “A adds the message to its local representation.” Call
+the browser values “illustrative features” and “fixed projection,” not learned
+embeddings or probes.
 
-This brevity rule applies to the replay scene, not to the book. The book must
-teach with connected prose and worked examples. In all surfaces, name the
-target, units, sample scope, and origin of a number. The replay identifies its
-selected validation episode and explains Euclidean spatial miss separately
-from coordinate MAE. Label source paths by their purpose; never show an
-unexplained list of filenames as provenance.
+The recorded replay may use prediction-error and payload terms because its
+values come from exported artifacts. It must continue to name the target, units,
+sample scope, seed, and source.
 
 ## Implementation constraints
 
-- Static HTML/CSS/JavaScript consumes a versioned JSON replay exported by Python.
-- Heavy inference and training stay in the research pipeline.
-- Both scenarios use the current constant-velocity two-agent fixture; neither is labeled as acceleration.
-- “Receiver already sees” opens paused on a measured regression so the failure is inspectable before playback advances.
-- The existing Streamlit workbench remains available separately for developer operations.
-- No frontend framework or runtime dependency is required for the first vertical slice; the interaction surface is small enough for project-owned SVG and DOM code.
-- Tests validate replay schema, artifact provenance, DOM semantics, and launch behavior.
+- `demo/index.html` is the default conceptual Three.js story.
+- Three.js 0.186.1 is vendored locally under `demo/vendor/three/` with its MIT license;
+  the demo has no CDN or runtime network dependency.
+- `RoomEnvironment.js` and PMREM supply one fixed studio reflection environment
+  for PBR materials; they do not render a live reflection or measured scene.
+- The locally vendored Lucide SVG subset keeps its complete ISC/Feather license
+  at `demo/vendor/lucide/LICENSE`.
+- Scene models are original procedural geometry.
+- `demo/story-state.mjs` owns deterministic chapter and explanatory state;
+  `demo/story.js` renders it; `demo/story.css` presents it.
+- Visibility is illustrative deterministic geometry. Embeddings are a fixed
+  feature projection, not a trained model or probe. Message selection is the
+  explicit future-intersection rule for selecting pedestrian position and
+  velocity.
+- `demo/replay.html`, `demo/app.js`, `demo/styles.css`, and `demo/data/*.json`
+  preserve the existing recorded evidence experience.
+- The Python simulator, models, configs, checkpoints, and training pipeline do
+  not become a vehicle stack and make no new scientific claim.
+- Tests cover pure story state, static semantics, accessibility controls, the
+  vendored dependency, and continued availability of the recorded replay.
 
 ## Open questions
 
-- [ ] Add semantic probe overlays only after probe artifacts exist. Owner: research pipeline. Impact: representation inspector depth.
-- [ ] Add receiver-specific multi-recipient comparison only after a third agent and corresponding trained artifact exist. Owner: research pipeline. Impact: receiver-conditioning demonstration.
-- [ ] Decide public hosting target after the static vertical slice is accepted. Owner: author. Impact: deployment only, not local functionality.
+- [ ] Replace the fixed projection only after a vehicle-specific trained
+  artifact and evaluation protocol exist. Owner: research pipeline.
+- [ ] Add richer occlusion or driving dynamics only when they answer a measured
+  research question. Owner: research design.
+- [ ] Add semantic probe overlays only after probe artifacts exist. Owner:
+  research pipeline.
+- [ ] Decide public hosting after both local routes are accepted. Owner: author.

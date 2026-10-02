@@ -1,0 +1,13 @@
+# Preliminary synthetic study; no driving-control or sensor-level claims.
+seeds: [0, 1, 2]
+data:
+  episodes: 96
+  horizon: 24
+  dt: 0.25
+  horizon_steps: [2, 4, 8]
+  sensor_range: 18.0
+training:
+  world_epochs: 40
+  communication_epochs: 80
+  learning_rate: 0.003
+output_dir: experiments/artifacts/vehicle_predictive

@@ -300,7 +300,7 @@ def _render_basic_actions(paths: WorkbenchPaths) -> None:
                     seed=int(model["data"]["seed"]),
                     observation_dim=int(model["model"]["observation_dim"]),
                     action_dim=int(model["model"]["action_dim"]),
-                    encoder_dim=int(model["model"]["encoder_dim"]),
+                    embedding_dim=int(model["model"]["embedding_dim"]),
                     latent_dim=int(model["model"]["latent_dim"]),
                     epochs=int(model["training"]["epochs"]),
                     learning_rate=float(model["training"]["learning_rate"]),

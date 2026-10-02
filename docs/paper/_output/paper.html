@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Alper Kartkaya">
+<meta name="dcterms.date" content="2026-10-01">
+<meta name="keywords" content="predictive communication, distributed world models, cooperative perception, partial observability, multi-agent systems">
+
+<title>Predictive Communication Between Distributed World Models: A Controlled Vehicle-Oriented Study</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="paper_files/libs/clipboard/clipboard.min.js"></script>
+<script src="paper_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="paper_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="paper_files/libs/quarto-html/popper.min.js"></script>
+<script src="paper_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="paper_files/libs/quarto-html/anchor.min.js"></script>
+<link href="paper_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="paper_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="paper_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="paper_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="paper_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#related-work" id="toc-related-work" class="nav-link" data-scroll-target="#related-work"><span class="header-section-number">2</span> Related work</a>
+  <ul class="collapse">
+  <li><a href="#cooperative-perception-and-prediction" id="toc-cooperative-perception-and-prediction" class="nav-link" data-scroll-target="#cooperative-perception-and-prediction"><span class="header-section-number">2.1</span> Cooperative perception and prediction</a></li>
+  <li><a href="#predictive-representations-and-world-models" id="toc-predictive-representations-and-world-models" class="nav-link" data-scroll-target="#predictive-representations-and-world-models"><span class="header-section-number">2.2</span> Predictive representations and world models</a></li>
+  <li><a href="#scope-of-the-comparison" id="toc-scope-of-the-comparison" class="nav-link" data-scroll-target="#scope-of-the-comparison"><span class="header-section-number">2.3</span> Scope of the comparison</a></li>
+  </ul></li>
+  <li><a href="#problem-formulation" id="toc-problem-formulation" class="nav-link" data-scroll-target="#problem-formulation"><span class="header-section-number">3</span> Problem formulation</a></li>
+  <li><a href="#controlled-vehicle-oriented-environment" id="toc-controlled-vehicle-oriented-environment" class="nav-link" data-scroll-target="#controlled-vehicle-oriented-environment"><span class="header-section-number">4</span> Controlled vehicle-oriented environment</a></li>
+  <li><a href="#models-and-training-protocol" id="toc-models-and-training-protocol" class="nav-link" data-scroll-target="#models-and-training-protocol"><span class="header-section-number">5</span> Models and training protocol</a>
+  <ul class="collapse">
+  <li><a href="#stage-1-local-predictive-world-model" id="toc-stage-1-local-predictive-world-model" class="nav-link" data-scroll-target="#stage-1-local-predictive-world-model"><span class="header-section-number">5.1</span> Stage 1: local predictive world model</a></li>
+  <li><a href="#stage-2-communication-and-residual-fusion" id="toc-stage-2-communication-and-residual-fusion" class="nav-link" data-scroll-target="#stage-2-communication-and-residual-fusion"><span class="header-section-number">5.2</span> Stage 2: communication and residual fusion</a></li>
+  </ul></li>
+  <li><a href="#communication-baselines" id="toc-communication-baselines" class="nav-link" data-scroll-target="#communication-baselines"><span class="header-section-number">6</span> Communication baselines</a></li>
+  <li><a href="#evaluation" id="toc-evaluation" class="nav-link" data-scroll-target="#evaluation"><span class="header-section-number">7</span> Evaluation</a>
+  <ul class="collapse">
+  <li><a href="#metrics" id="toc-metrics" class="nav-link" data-scroll-target="#metrics"><span class="header-section-number">7.1</span> Metrics</a></li>
+  <li><a href="#fixed-test-subsets" id="toc-fixed-test-subsets" class="nav-link" data-scroll-target="#fixed-test-subsets"><span class="header-section-number">7.2</span> Fixed test subsets</a></li>
+  <li><a href="#interventions" id="toc-interventions" class="nav-link" data-scroll-target="#interventions"><span class="header-section-number">7.3</span> Interventions</a></li>
+  <li><a href="#repetition-and-reporting" id="toc-repetition-and-reporting" class="nav-link" data-scroll-target="#repetition-and-reporting"><span class="header-section-number">7.4</span> Repetition and reporting</a></li>
+  </ul></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">8</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#recorded-preliminary-result" id="toc-recorded-preliminary-result" class="nav-link" data-scroll-target="#recorded-preliminary-result"><span class="header-section-number">8.1</span> Recorded preliminary result</a>
+  <ul class="collapse">
+  <li><a href="#main-comparison" id="toc-main-comparison" class="nav-link" data-scroll-target="#main-comparison"><span class="header-section-number">8.1.1</span> Main comparison</a></li>
+  <li><a href="#per-seed-ade" id="toc-per-seed-ade" class="nav-link" data-scroll-target="#per-seed-ade"><span class="header-section-number">8.1.2</span> Per-seed ADE</a></li>
+  <li><a href="#fixed-subset-counts" id="toc-fixed-subset-counts" class="nav-link" data-scroll-target="#fixed-subset-counts"><span class="header-section-number">8.1.3</span> Fixed-subset counts</a></li>
+  <li><a href="#message-and-context-interventions" id="toc-message-and-context-interventions" class="nav-link" data-scroll-target="#message-and-context-interventions"><span class="header-section-number">8.1.4</span> Message and context interventions</a></li>
+  <li><a href="#selector-behavior" id="toc-selector-behavior" class="nav-link" data-scroll-target="#selector-behavior"><span class="header-section-number">8.1.5</span> Selector behavior</a></li>
+  <li><a href="#run-configuration-and-model-size" id="toc-run-configuration-and-model-size" class="nav-link" data-scroll-target="#run-configuration-and-model-size"><span class="header-section-number">8.1.6</span> Run configuration and model size</a></li>
+  <li><a href="#evidence-boundary" id="toc-evidence-boundary" class="nav-link" data-scroll-target="#evidence-boundary"><span class="header-section-number">8.1.7</span> Evidence boundary</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#planned-analyses-marked-to-be-filled" id="toc-planned-analyses-marked-to-be-filled" class="nav-link" data-scroll-target="#planned-analyses-marked-to-be-filled"><span class="header-section-number">9</span> Planned analyses marked TO BE FILLED</a>
+  <ul class="collapse">
+  <li><a href="#external-datasets" id="toc-external-datasets" class="nav-link" data-scroll-target="#external-datasets"><span class="header-section-number">9.1</span> External datasets</a></li>
+  <li><a href="#full-scale-robustness" id="toc-full-scale-robustness" class="nav-link" data-scroll-target="#full-scale-robustness"><span class="header-section-number">9.2</span> Full-scale robustness</a></li>
+  <li><a href="#calibration" id="toc-calibration" class="nav-link" data-scroll-target="#calibration"><span class="header-section-number">9.3</span> Calibration</a></li>
+  <li><a href="#preregistered-sweep" id="toc-preregistered-sweep" class="nav-link" data-scroll-target="#preregistered-sweep"><span class="header-section-number">9.4</span> Preregistered sweep</a></li>
+  </ul></li>
+  <li><a href="#limitations-and-responsible-interpretation" id="toc-limitations-and-responsible-interpretation" class="nav-link" data-scroll-target="#limitations-and-responsible-interpretation"><span class="header-section-number">10</span> Limitations and responsible interpretation</a></li>
+  <li><a href="#reproducibility" id="toc-reproducibility" class="nav-link" data-scroll-target="#reproducibility"><span class="header-section-number">11</span> Reproducibility</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">12</span> Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="paper.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Predictive Communication Between Distributed World Models: A Controlled Vehicle-Oriented Study</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Alper Kartkaya </p>
+          </div>
+  </div>
+
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">October 1, 2026</p>
+    </div>
+  </div>
+
+
+  </div>
+
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p>Distributed autonomous systems observe different parts of a shared world, yet unrestricted sharing is rarely the right experimental assumption. This paper asks what one agent should communicate when the goal is to improve another agent’s future-state prediction. We define a controlled two-observer, three-object particle-world study in which a sender and receiver maintain local recurrent predictive states under partial observability. The local world model is trained first and then frozen; communication modules are evaluated through a common frozen forecast head. Across three independent synthetic runs, on sender-sees/receiver-blind examples the no-communication baseline measured 1.411 m average displacement error (ADE), causal tracks measured 0.864 m, and an aligned causal innovation measured 0.723 m. The receiver-conditioned message measured 1.391 m versus 1.361 m for the unconditioned bottleneck. Message and context interventions degraded the conditioned model, but its selector collapsed to one fixed object slot within each run. Thus the study demonstrates a working predictive-communication evaluation path but not successful dynamic receiver-adaptive selection. The vehicle interpretation is motivational: the environment uses scripted particles and does not model vehicle steering, cameras, networks, or safety-critical driving. External-data, robustness, calibration, and preregistered-sweep sections remain <strong>TO BE FILLED</strong>.</p>
+  </div>
+</div>
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>predictive communication, distributed world models, cooperative perception, partial observability, multi-agent systems</p>
+  </div>
+</div>
+
+</header>
+
+
+<blockquote class="blockquote">
+<p><strong>DRAFT MANUSCRIPT — NOT PEER REVIEWED.</strong> Preliminary synthetic results are recorded below. External-dataset evaluation, full-scale robustness, calibration analysis, and a preregistered hyperparameter sweep are <strong>TO BE FILLED</strong>. This document makes no autonomous-driving, safety, novelty, or deployment claim.</p>
+</blockquote>
+<section id="introduction" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<p>Networked agents often hold complementary observations of the same evolving world. A receiver may lose sight of a pedestrian while another vehicle retains a clear view; sending everything would reduce the information asymmetry, but it would not answer the scientific question of which information was useful or what resource it consumed. This work studies communication as an intervention on prediction rather than as an unqualified feature-sharing mechanism.</p>
+<p>Let agent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> receive local observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">o_{i,t}</annotation></semantics></math> and maintain recurrent predictive state <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">z_{i,t}</annotation></semantics></math>. A sender <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> constructs a message <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi>s</mi><mo>→</mo><mi>r</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">m_{s\rightarrow r,t}</annotation></semantics></math> for receiver <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>. The receiver uses the message to modify an object-specific predictive state before forecasting future object positions. The central comparison is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℰ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>r</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi mathvariant="script">ℋ</mi></mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi></mrow></msubsup><mo>,</mo><msub><mi>y</mi><mrow><mi>t</mi><mo>+</mo><mi mathvariant="script">ℋ</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="1.0em"></mspace><mtext mathvariant="normal">versus</mtext><mspace width="1.0em"></mspace><mi mathvariant="script">ℰ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>r</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi mathvariant="script">ℋ</mi></mrow><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msubsup><mo>,</mo><msub><mi>y</mi><mrow><mi>t</mi><mo>+</mo><mi mathvariant="script">ℋ</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathcal{E}\!\left(\hat y_{r,t+\mathcal H}^{\mathrm{message}},y_{t+\mathcal H}\right)
+\quad\text{versus}\quad
+\mathcal{E}\!\left(\hat y_{r,t+\mathcal H}^{\mathrm{local}},y_{t+\mathcal H}\right),
+</annotation></semantics></math></p>
+<p>with an explicit accounting of transmitted bytes. Lower error is not automatically preferable if it depends on substantially greater communication, privileged simulator state, or a receiver context whose delivery is left uncharged.</p>
+<p>The interface depicts autonomous road vehicles, occlusions, and pedestrians. Its default inspection path reads recorded predictions, object states, messages, and selections from the experiment artifacts; a separate concept toggle retains the deterministic explanatory story. The controlled experiment uses MPE2 particle dynamics <span class="citation" data-cites="mpe2_110">(<a href="#ref-mpe2_110" role="doc-biblioref">Farama Foundation, n.d.</a>)</span>, scripted observer motion, vector observations, and known object identities. This separation preserves a legible vehicle-oriented research question without presenting the Three.js scene or particle system as evidence of trained driving.</p>
+<p>The paper contributes an experimental protocol rather than a novelty claim:</p>
+<ol type="1">
+<li>a two-stage local-world-model and communication-training design with a frozen common forecast head;</li>
+<li>a baseline ladder spanning explicit causal state, learned fixed-rate messages, and receiver-conditioned selection;</li>
+<li>packet-level accounting that separately charges forward messages and receiver context;</li>
+<li>visibility-conditioned evaluation and message interventions intended to distinguish useful information from decoder shortcuts; and</li>
+<li>a reproducible manuscript structure in which unmeasured results remain visibly incomplete rather than being inferred from the demonstration.</li>
+</ol>
+</section>
+<section id="related-work" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Related work</h1>
+<section id="cooperative-perception-and-prediction" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="cooperative-perception-and-prediction"><span class="header-section-number">2.1</span> Cooperative perception and prediction</h2>
+<p>V2VNet jointly addresses cooperative perception and motion forecasting with vehicle-to-vehicle feature exchange <span class="citation" data-cites="wang2020v2vnet">(<a href="#ref-wang2020v2vnet" role="doc-biblioref">Wang et al. 2020</a>)</span>. Where2comm uses spatial confidence to select where communication is valuable <span class="citation" data-cites="hu2022where2comm">(<a href="#ref-hu2022where2comm" role="doc-biblioref">Hu et al. 2022</a>)</span>. Who2com and When2com study partner selection and communication graph construction <span class="citation" data-cites="liu2020who2com liu2020when2com">(<a href="#ref-liu2020who2com" role="doc-biblioref">Liu, Tian, Ma, et al. 2020</a>; <a href="#ref-liu2020when2com" role="doc-biblioref">Liu, Tian, Glaser, et al. 2020</a>)</span>. V2X-ViT develops transformer-based cooperative perception under pose and delay considerations <span class="citation" data-cites="xu2022v2xvit">(<a href="#ref-xu2022v2xvit" role="doc-biblioref">Xu, Xiang, Tu, et al. 2022</a>)</span>, while OPV2V provides a simulation-derived cooperative-perception dataset and fusion pipeline <span class="citation" data-cites="xu2022opv2v">(<a href="#ref-xu2022opv2v" role="doc-biblioref">Xu, Xiang, Xia, et al. 2022</a>)</span>.</p>
+<p>These systems motivate receiver-aware, selective communication, but they do not make the present controlled study redundant. Our immediate target is not 3-D detection performance or end-to-end vehicle forecasting. It is the effect of a message on a frozen receiver-side predictive state under a transparent vector observation and packet budget. Conversely, the present fixture is not evidence that the same behavior will hold for cameras, LiDAR, realistic traffic, or a lossy vehicle network.</p>
+</section>
+<section id="predictive-representations-and-world-models" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="predictive-representations-and-world-models"><span class="header-section-number">2.2</span> Predictive representations and world models</h2>
+<p>LeCun’s position paper describes predictive world models and joint-embedding objectives as components of autonomous machine intelligence <span class="citation" data-cites="lecun2022path">(<a href="#ref-lecun2022path" role="doc-biblioref">LeCun 2022</a>)</span>. V-JEPA studies visual representation learning by predicting representations rather than reconstructing pixels <span class="citation" data-cites="bardes2024vjepa">(<a href="#ref-bardes2024vjepa" role="doc-biblioref">Bardes et al. 2024</a>)</span>. The current model is more modest: a supervised recurrent predictor over structured observations. It is called a world model only in the operational sense that its hidden state is trained to predict future physical-object positions. It is not a JEPA, and no pretrained visual backbone is used.</p>
+</section>
+<section id="scope-of-the-comparison" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="scope-of-the-comparison"><span class="header-section-number">2.3</span> Scope of the comparison</h2>
+<p>The literature above establishes that learned, selective, and receiver-aware communication are active design choices. Our study asks a controlled diagnostic question within that broader space: when sender and receiver already possess separately updated recurrent predictive states, does a receiver-conditioned message improve the receiver’s future-position forecast at a matched forward payload, and does any gain survive causal and shuffle controls?</p>
+</section>
+</section>
+<section id="problem-formulation" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Problem formulation</h1>
+<p>We consider two scripted observers: receiver <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> and sender <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>. Three persistent pedestrian slots have known identities. The identity assumption removes data association from the first experiment; it must be relaxed before conclusions about realistic perception are attempted.</p>
+<p>At simulator tick <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, observer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> receives a 16-value vector</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>o</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">[</mo><msubsup><mi>p</mi><mi>t</mi><mi>i</mi></msubsup><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>g</mi><mi>t</mi><mi>i</mi></msubsup><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>h</mi><mi>t</mi><mi>i</mi></msubsup><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>q</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mn>1</mn></msubsup><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>q</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mn>2</mn></msubsup><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>q</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mn>3</mn></msubsup><mo stretchy="false" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+o_{i,t} = [p^i_t,\; g^i_t,\; h^i_t,\; q^1_{i,t},\; q^2_{i,t},\; q^3_{i,t}],
+</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>p</mi><mi>t</mi><mi>i</mi></msubsup><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">p^i_t\in\mathbb R^4</annotation></semantics></math> is the observer’s ego-state block, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>g</mi><mi>t</mi><mi>i</mi></msubsup><mo>∈</mo><mi mathvariant="double-struck">ℝ</mi></mrow><annotation encoding="application/x-tex">g^i_t\in\mathbb R</annotation></semantics></math> is a binary traffic-light feature, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>h</mi><mi>t</mi><mi>i</mi></msubsup><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">h^i_t\in\mathbb R^2</annotation></semantics></math> is a heading encoding, and each object block <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>q</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mi>j</mi></msubsup><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">q^j_{i,t}\in\mathbb R^3</annotation></semantics></math> contains relative <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y)</annotation></semantics></math> only when object <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> is visible plus one visibility bit. Hidden relative positions are zeroed. Neither ground-truth pedestrian velocity nor future simulator state enters the observation.</p>
+<p>The local recurrent update is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>E</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>o</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>24</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>G</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>e</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>48</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e_{i,t}=E_\theta(o_{i,t})\in\mathbb R^{24},\qquad
+z_{i,t}=G_\theta(e_{i,t},a_{i,t-1},z_{i,t-1})\in\mathbb R^{48}.
+</annotation></semantics></math></p>
+<p>A learned projection produces three object-specific predictive states,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msubsup><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mn>1</mn></msubsup><mo>,</mo><msubsup><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mn>3</mn></msubsup><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mi>R</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mi>j</mi></msubsup><mo>∈</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>16</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+[u^1_{i,t},u^2_{i,t},u^3_{i,t}]=R_\theta(z_{i,t}),
+\qquad u^j_{i,t}\in\mathbb R^{16}.
+</annotation></semantics></math></p>
+<p>One forecast head <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>θ</mi></msub><mo>:</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>16</mn></msup><mo>→</mo><msup><mi mathvariant="double-struck">ℝ</mi><mn>6</mn></msup></mrow><annotation encoding="application/x-tex">F_\theta:\mathbb R^{16}\rightarrow\mathbb R^6</annotation></semantics></math> is shared across object slots and predicts two-dimensional positions at three horizons:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi mathvariant="script">ℋ</mi></mrow><mi>j</mi></msubsup><mo>=</mo><msub><mi>F</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow><mi>j</mi></msubsup><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi mathvariant="script">ℋ</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat y^j_{i,t+\mathcal H}=F_\theta(u^j_{i,t}),
+\qquad \mathcal H=\{2,4,8\}.
+</annotation></semantics></math></p>
+<p>With simulator step <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\Delta t=0.25</annotation></semantics></math> s, the horizons correspond to 0.5, 1.0, and 2.0 s. Targets are global pedestrian positions read from the actual recorded simulator states at those offsets. Positions are normalized by a 20 m coordinate scale for training, and evaluation converts errors back to meters.</p>
+<p>Communication acts through a residual fusion function before the same frozen forecast head:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>u</mi><mo accent="true">̃</mo></mover><mrow><mi>A</mi><mo>,</mo><mi>t</mi></mrow><mi>j</mi></msubsup><mo>=</mo><msubsup><mi>u</mi><mrow><mi>A</mi><mo>,</mo><mi>t</mi></mrow><mi>j</mi></msubsup><mo>+</mo><msub><mi>U</mi><mi>ϕ</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mi>u</mi><mrow><mi>A</mi><mo>,</mo><mi>t</mi></mrow><mi>j</mi></msubsup><mo>,</mo><msub><mi>m</mi><mrow><mi>B</mi><mo>→</mo><mi>A</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>A</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi mathvariant="script">ℋ</mi></mrow><mi>j</mi></msubsup><mo>=</mo><msub><mi>F</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msubsup><mover><mi>u</mi><mo accent="true">̃</mo></mover><mrow><mi>A</mi><mo>,</mo><mi>t</mi></mrow><mi>j</mi></msubsup><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tilde u^j_{A,t}=u^j_{A,t}+U_\phi(u^j_{A,t},m_{B\rightarrow A,t}),
+\qquad
+\hat y^j_{A,t+\mathcal H}=F_\theta(\tilde u^j_{A,t}).
+</annotation></semantics></math></p>
+<p>The first implementation applies this fusion per tick for prediction only. The fused state is not fed back into the next GRU update. This is a deliberate experimental boundary, not a claim that one-shot fusion is the best recurrent design.</p>
+</section>
+<section id="controlled-vehicle-oriented-environment" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Controlled vehicle-oriented environment</h1>
+<p>The environment integrates with MPE2’s maintained multi-particle infrastructure <span class="citation" data-cites="mpe2_110">(<a href="#ref-mpe2_110" role="doc-biblioref">Farama Foundation, n.d.</a>)</span>. Observer particles are interpreted as vehicle-mounted sensing agents and object particles as pedestrians. Their motion is scripted so that training data can be produced without reinforcement learning and repeated under fixed seeds.</p>
+<p>The environment does <strong>not</strong> implement a vehicle bicycle model, tire forces, steering constraints, collision avoidance, cameras, learned control, map semantics, wireless propagation, or packet delay. Traffic-light and heading fields exist to support the observation contract; they do not establish compliant autonomous-driving behavior. The Three.js neighborhood is an inspection surface, not the scientific simulator. Its default learned-output view visualizes saved arrays from the recorded run; the concept view uses separate deterministic explanatory state.</p>
+<p>Each seed records 96 episodes of 24 prediction ticks. Episodes 0–56 train the model, 57–75 form the validation split, and 76–95 form the held-out test split. Windows from the same episode never cross partitions. Four scripted scenarios cycle evenly across the full 96-episode set; each replicate uses an independent consecutive episode-seed range beginning at <code>replicate_seed × 10000</code>.</p>
+</section>
+<section id="models-and-training-protocol" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Models and training protocol</h1>
+<section id="stage-1-local-predictive-world-model" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="stage-1-local-predictive-world-model"><span class="header-section-number">5.1</span> Stage 1: local predictive world model</h2>
+<p>The observation projection, GRU, object-state projection, and shared forecast head are trained jointly using only each observer’s local observation history. The objective is mean squared position error over agents, object slots, coordinates, and the three forecast horizons. Hidden-object targets receive weight 2 and currently visible targets receive weight 1. This weighting is fixed for the local model and every communication method.</p>
+<p>Model selection uses the validation partition. Once selected, all Stage-1 parameters are frozen. This prevents a communication method from improving its score by silently changing the local world model or forecast head.</p>
+</section>
+<section id="stage-2-communication-and-residual-fusion" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="stage-2-communication-and-residual-fusion"><span class="header-section-number">5.2</span> Stage 2: communication and residual fusion</h2>
+<p>Each communication baseline trains only its permitted encoder, selector, and residual fusion parameters. All methods predict through the same frozen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">F_\theta</annotation></semantics></math>. B0 and B4 use the same receiver-fusion input width, but B4 also has a sender encoder; only fusion capacity is matched, not total trainable parameter count.</p>
+<p>B5 and B6 consume a 16-float receiver-context vector: B5 uses it for explicit discrepancy selection and B6 uses it for learned sender conditioning. That context is not free. The principal accounting reports the forward message, the context-delivery packet, and their sum. For cost comparison, the artifact includes a counterfactual 110-byte B4 context charge. This is accounting only: no second B4 prediction with a delivered context packet was executed, so it is not a matched-information control and cannot isolate the effect of conditioning.</p>
+<p>The 16-float receiver context contains receiver ego state (4), the receiver’s first-horizon predictions for three objects (6), current receiver visibility flags (3), and receiver track ages (3). It contains no simulator ground truth.</p>
+</section>
+</section>
+<section id="communication-baselines" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Communication baselines</h1>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 23%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Method</th>
+<th>Sender information</th>
+<th style="text-align: right;">Forward payload</th>
+<th style="text-align: right;">Forward packet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B0</td>
+<td>No communication, same-width receiver fusion</td>
+<td>Receiver state only</td>
+<td style="text-align: right;">0 B</td>
+<td style="text-align: right;">0 B</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td>Raw observation</td>
+<td>Sender observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>o</mi><mrow><mi>B</mi><mo>,</mo><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">o_{B,t}</annotation></semantics></math></td>
+<td style="text-align: right;">16 float32 = 64 B</td>
+<td style="text-align: right;">71 B</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td>Causal timestamped tracks</td>
+<td>Three sender-maintained tracks; no ground-truth velocity</td>
+<td style="text-align: right;">18 float32 = 72 B</td>
+<td style="text-align: right;">79 B</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td>Full object predictive state</td>
+<td>Three sender object states <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><msubsup><mi>u</mi><mrow><mi>B</mi><mo>,</mo><mi>t</mi></mrow><mn>1</mn></msubsup><mo>,</mo><msubsup><mi>u</mi><mrow><mi>B</mi><mo>,</mo><mi>t</mi></mrow><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>u</mi><mrow><mi>B</mi><mo>,</mo><mi>t</mi></mrow><mn>3</mn></msubsup><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[u^1_{B,t},u^2_{B,t},u^3_{B,t}]</annotation></semantics></math></td>
+<td style="text-align: right;">48 float32 = 192 B</td>
+<td style="text-align: right;">199 B</td>
+</tr>
+<tr class="odd">
+<td>B4</td>
+<td>Unconditioned learned bottleneck</td>
+<td>Sender predictive state</td>
+<td style="text-align: right;">8 float32 = 32 B</td>
+<td style="text-align: right;">39 B</td>
+</tr>
+<tr class="even">
+<td>B5</td>
+<td>Selected aligned innovation/reference</td>
+<td>One selected causal first-horizon innovation</td>
+<td style="text-align: right;">6 float32 = 24 B</td>
+<td style="text-align: right;">31 B forward; 102 B with context</td>
+</tr>
+<tr class="odd">
+<td>B6</td>
+<td>Receiver-conditioned selected-object message</td>
+<td>Sender state, receiver context, selected object</td>
+<td style="text-align: right;">8 float32 = 32 B</td>
+<td style="text-align: right;">39 B</td>
+</tr>
+</tbody>
+</table>
+<p>The packet header uses little-endian fields: sender <code>uint8</code>, receiver <code>uint8</code>, tick <code>uint32</code>, and object selector <code>uint8</code>, for seven bytes total. B6 additionally requires a 16-float receiver-context packet: 64 bytes of values plus the seven-byte header, or 71 bytes. Its full accounted cost is therefore 39 + 71 = 110 bytes per communication opportunity. The artifact also records a 110-byte counterfactual B4 charge for cost comparison, while the executed B4 prediction remains the ordinary 39-byte forward-only method.</p>
+<p>The selector field identifies one of the three persistent object slots. B2 sends three six-float records; each record contains estimated position, finite-difference velocity, age, and validity. B5 selects a track using receiver discrepancy. Its six values are:</p>
+<pre class="text"><code>delta_future_x, delta_future_z
+normalized_velocity_x, normalized_velocity_z
+age, valid</code></pre>
+<p>The delta aligns the sender track extrapolation with the receiver’s first-horizon prediction. B5 also requires the 71-byte receiver-context packet, for 102 bytes fully accounted. The accounting measures serialized field widths; it does not model link-layer framing, encryption, retransmission, contention, latency, or energy.</p>
+</section>
+<section id="evaluation" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Evaluation</h1>
+<section id="metrics" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="metrics"><span class="header-section-number">7.1</span> Metrics</h2>
+<p>For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> valid object-time examples and horizon set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℋ</mi><annotation encoding="application/x-tex">\mathcal H</annotation></semantics></math>, average displacement error is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo stretchy="false" form="prefix">|</mo><mi mathvariant="script">ℋ</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munder><mo>∑</mo><mrow><mi>h</mi><mo>∈</mo><mi mathvariant="script">ℋ</mi></mrow></munder><msub><mrow><mo stretchy="true" form="prefix">∥</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>n</mi><mo>,</mo><mi>h</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>n</mi><mo>,</mo><mi>h</mi></mrow></msub><mo stretchy="true" form="postfix">∥</mo></mrow><mn>2</mn></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathrm{ADE}=\frac{1}{N|\mathcal H|}
+\sum_{n=1}^{N}\sum_{h\in\mathcal H}
+\left\|\hat y_{n,h}-y_{n,h}\right\|_2,
+</annotation></semantics></math></p>
+<p>in meters. Final displacement error uses only the 2.0 s horizon:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">F</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mrow><mo stretchy="true" form="prefix">∥</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>n</mi><mo>,</mo><mn>8</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>n</mi><mo>,</mo><mn>8</mn></mrow></msub><mo stretchy="true" form="postfix">∥</mo></mrow><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathrm{FDE}=\frac{1}{N}\sum_{n=1}^{N}
+\left\|\hat y_{n,8}-y_{n,8}\right\|_2.
+</annotation></semantics></math></p>
+<p>Coordinate MAE is retained as a secondary metric for comparison with earlier repository milestones. It averages absolute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> errors and must not be mislabeled as Euclidean distance.</p>
+</section>
+<section id="fixed-test-subsets" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="fixed-test-subsets"><span class="header-section-number">7.2</span> Fixed test subsets</h2>
+<p>Every method is evaluated on the same held-out examples and reported for:</p>
+<ul>
+<li><strong>all:</strong> every valid object-time example;</li>
+<li><strong>receiver hidden:</strong> the receiver does not currently see the object;</li>
+<li><strong>sender sees / receiver blind:</strong> the sender sees the object while the receiver does not;</li>
+<li><strong>receiver sees:</strong> the receiver currently observes the object.</li>
+</ul>
+<p>The sender-sees/receiver-blind subset is the primary diagnostic subset because it isolates a current information asymmetry. The other subsets test whether communication is redundant or harmful when the receiver already has a measurement.</p>
+</section>
+<section id="interventions" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="interventions"><span class="header-section-number">7.3</span> Interventions</h2>
+<p>Learned-message methods are evaluated with:</p>
+<ol type="1">
+<li>the learned message;</li>
+<li>a zero message;</li>
+<li>a message shuffled across test examples; and</li>
+<li>shuffled sender-side receiver context for B6.</li>
+</ol>
+<p>A result is not interpreted as message content being useful merely because the full network outperforms B0. The effect should degrade under interventions that destroy example-level information while retaining tensor shape and decoder execution.</p>
+</section>
+<section id="repetition-and-reporting" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="repetition-and-reporting"><span class="header-section-number">7.4</span> Repetition and reporting</h2>
+<p>Initial training and evaluation use seeds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{0,1,2\}</annotation></semantics></math>. We report every seed, the arithmetic mean, standard deviation as a descriptive statistic, subset counts, and bytes per communication opportunity. Three seeds are not sufficient for broad distributional or significance claims. Negative results are retained: if B6 does not beat a simpler causal baseline at its fully accounted cost, that is the result.</p>
+</section>
+</section>
+<section id="results" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Results</h1>
+<section id="recorded-preliminary-result" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="recorded-preliminary-result"><span class="header-section-number">8.1</span> Recorded preliminary result</h2>
+<p>These measurements come from three independently trained synthetic particle-world runs in <code>experiments/vehicle_predictive/results.json</code> (the tracked copy of the recorded replication artifact). Values are arithmetic mean ± sample standard deviation across seeds 0, 1, and 2. Lower is better. With only three in-distribution runs, these are descriptive measurements, not significance or generalization claims.</p>
+<section id="main-comparison" class="level3" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="main-comparison"><span class="header-section-number">8.1.1</span> Main comparison</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Bytes/tick</th>
+<th style="text-align: right;">All ADE</th>
+<th style="text-align: right;">Hidden ADE</th>
+<th style="text-align: right;">Complementary ADE</th>
+<th style="text-align: right;">Visible ADE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.455 ± 0.156</td>
+<td style="text-align: right;">1.204 ± 0.015</td>
+<td style="text-align: right;">1.411 ± 0.013</td>
+<td style="text-align: right;">1.584 ± 0.239</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">0.970 ± 0.021</td>
+<td style="text-align: right;">0.979 ± 0.075</td>
+<td style="text-align: right;">1.042 ± 0.075</td>
+<td style="text-align: right;">0.964 ± 0.023</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">0.917 ± 0.068</td>
+<td style="text-align: right;">0.868 ± 0.128</td>
+<td style="text-align: right;">0.864 ± 0.135</td>
+<td style="text-align: right;">0.941 ± 0.059</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">1.267 ± 0.207</td>
+<td style="text-align: right;">1.204 ± 0.088</td>
+<td style="text-align: right;">1.375 ± 0.107</td>
+<td style="text-align: right;">1.299 ± 0.269</td>
+</tr>
+<tr class="odd">
+<td>B4</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">1.118 ± 0.144</td>
+<td style="text-align: right;">1.184 ± 0.070</td>
+<td style="text-align: right;">1.361 ± 0.080</td>
+<td style="text-align: right;">1.086 ± 0.183</td>
+</tr>
+<tr class="even">
+<td>B5</td>
+<td style="text-align: right;">102</td>
+<td style="text-align: right;">0.989 ± 0.059</td>
+<td style="text-align: right;">0.765 ± 0.058</td>
+<td style="text-align: right;">0.723 ± 0.069</td>
+<td style="text-align: right;">1.103 ± 0.063</td>
+</tr>
+<tr class="odd">
+<td>B6</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">1.180 ± 0.141</td>
+<td style="text-align: right;">1.211 ± 0.057</td>
+<td style="text-align: right;">1.391 ± 0.067</td>
+<td style="text-align: right;">1.164 ± 0.183</td>
+</tr>
+</tbody>
+</table>
+<p><em>ADE in meters; mean ± sample standard deviation over three seeds.</em></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">All FDE</th>
+<th style="text-align: right;">Complementary FDE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B0</td>
+<td style="text-align: right;">1.534 ± 0.151</td>
+<td style="text-align: right;">1.622 ± 0.034</td>
+</tr>
+<tr class="even">
+<td>B1</td>
+<td style="text-align: right;">1.061 ± 0.028</td>
+<td style="text-align: right;">1.233 ± 0.127</td>
+</tr>
+<tr class="odd">
+<td>B2</td>
+<td style="text-align: right;">1.009 ± 0.084</td>
+<td style="text-align: right;">1.015 ± 0.174</td>
+</tr>
+<tr class="even">
+<td>B3</td>
+<td style="text-align: right;">1.352 ± 0.190</td>
+<td style="text-align: right;">1.600 ± 0.095</td>
+</tr>
+<tr class="odd">
+<td>B4</td>
+<td style="text-align: right;">1.217 ± 0.143</td>
+<td style="text-align: right;">1.577 ± 0.113</td>
+</tr>
+<tr class="even">
+<td>B5</td>
+<td style="text-align: right;">1.085 ± 0.090</td>
+<td style="text-align: right;">0.886 ± 0.119</td>
+</tr>
+<tr class="odd">
+<td>B6</td>
+<td style="text-align: right;">1.274 ± 0.130</td>
+<td style="text-align: right;">1.606 ± 0.086</td>
+</tr>
+</tbody>
+</table>
+<p><em>FDE at 2.0 s in meters; mean ± sample standard deviation over three seeds.</em></p>
+<p>On the complementary sender-sees/receiver-blind subset, B0 measured 1.411 m ADE. B2 causal tracks reduced this to 0.864 m and B5 aligned innovation to 0.723 m. B4 measured 1.361 m, while B6 measured 1.391 m. B6 therefore did not beat B4 or the strongest structured references in this experiment. Over all test examples, B4 measured 1.118 m and B6 measured 1.180 m ADE.</p>
+<p>The B6–B4 ADE difference was positive (worse for B6) for all three seeds on the all-example and complementary subsets. This result does not establish that receiver conditioning is ineffective in general: B4 and B6 have different encoders and selection behavior, and the current comparison does not isolate conditioning as a single factor.</p>
+</section>
+<section id="per-seed-ade" class="level3" data-number="8.1.2">
+<h3 data-number="8.1.2" class="anchored" data-anchor-id="per-seed-ade"><span class="header-section-number">8.1.2</span> Per-seed ADE</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Seed</th>
+<th style="text-align: right;">B0</th>
+<th style="text-align: right;">B1</th>
+<th style="text-align: right;">B2</th>
+<th style="text-align: right;">B3</th>
+<th style="text-align: right;">B4</th>
+<th style="text-align: right;">B5</th>
+<th style="text-align: right;">B6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.340</td>
+<td style="text-align: right;">0.973</td>
+<td style="text-align: right;">0.952</td>
+<td style="text-align: right;">1.186</td>
+<td style="text-align: right;">1.042</td>
+<td style="text-align: right;">1.044</td>
+<td style="text-align: right;">1.057</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.633</td>
+<td style="text-align: right;">0.989</td>
+<td style="text-align: right;">0.960</td>
+<td style="text-align: right;">1.502</td>
+<td style="text-align: right;">1.284</td>
+<td style="text-align: right;">0.997</td>
+<td style="text-align: right;">1.334</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.391</td>
+<td style="text-align: right;">0.946</td>
+<td style="text-align: right;">0.838</td>
+<td style="text-align: right;">1.112</td>
+<td style="text-align: right;">1.028</td>
+<td style="text-align: right;">0.926</td>
+<td style="text-align: right;">1.148</td>
+</tr>
+</tbody>
+</table>
+<p><em>All-example ADE in meters.</em></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Seed</th>
+<th style="text-align: right;">B0</th>
+<th style="text-align: right;">B1</th>
+<th style="text-align: right;">B2</th>
+<th style="text-align: right;">B3</th>
+<th style="text-align: right;">B4</th>
+<th style="text-align: right;">B5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.425</td>
+<td style="text-align: right;">0.981</td>
+<td style="text-align: right;">0.830</td>
+<td style="text-align: right;">1.282</td>
+<td style="text-align: right;">1.278</td>
+<td style="text-align: right;">0.720</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.398</td>
+<td style="text-align: right;">1.125</td>
+<td style="text-align: right;">1.014</td>
+<td style="text-align: right;">1.492</td>
+<td style="text-align: right;">1.437</td>
+<td style="text-align: right;">0.793</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.412</td>
+<td style="text-align: right;">1.019</td>
+<td style="text-align: right;">0.750</td>
+<td style="text-align: right;">1.349</td>
+<td style="text-align: right;">1.369</td>
+<td style="text-align: right;">0.655</td>
+</tr>
+</tbody>
+</table>
+<p><em>Complementary sender-sees/receiver-blind ADE in meters.</em></p>
+</section>
+<section id="fixed-subset-counts" class="level3" data-number="8.1.3">
+<h3 data-number="8.1.3" class="anchored" data-anchor-id="fixed-subset-counts"><span class="header-section-number">8.1.3</span> Fixed-subset counts</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Seed</th>
+<th style="text-align: right;">All object-ticks</th>
+<th style="text-align: right;">Receiver hidden</th>
+<th style="text-align: right;">Sender sees / receiver blind</th>
+<th style="text-align: right;">Receiver visible</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1440</td>
+<td style="text-align: right;">474</td>
+<td style="text-align: right;">308</td>
+<td style="text-align: right;">966</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1440</td>
+<td style="text-align: right;">493</td>
+<td style="text-align: right;">328</td>
+<td style="text-align: right;">947</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1440</td>
+<td style="text-align: right;">491</td>
+<td style="text-align: right;">316</td>
+<td style="text-align: right;">949</td>
+</tr>
+</tbody>
+</table>
+<p>Subset membership is derived once from the recorded visibility tensor and reused for every method. The counts differ by seed because scripted initial conditions and motion jitter change visibility.</p>
+</section>
+<section id="message-and-context-interventions" class="level3" data-number="8.1.4">
+<h3 data-number="8.1.4" class="anchored" data-anchor-id="message-and-context-interventions"><span class="header-section-number">8.1.4</span> Message and context interventions</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 28%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Intervention</th>
+<th style="text-align: right;">All ADE (m)</th>
+<th style="text-align: right;">Complementary ADE (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B4 bottleneck</td>
+<td>normal</td>
+<td style="text-align: right;">1.118 ± 0.144</td>
+<td style="text-align: right;">1.361 ± 0.080</td>
+</tr>
+<tr class="even">
+<td>B4 bottleneck</td>
+<td>zero message</td>
+<td style="text-align: right;">2.058 ± 0.439</td>
+<td style="text-align: right;">2.547 ± 0.908</td>
+</tr>
+<tr class="odd">
+<td>B4 bottleneck</td>
+<td>shuffled message</td>
+<td style="text-align: right;">1.852 ± 0.066</td>
+<td style="text-align: right;">2.480 ± 0.111</td>
+</tr>
+<tr class="even">
+<td>B6 conditioned message</td>
+<td>normal</td>
+<td style="text-align: right;">1.180 ± 0.141</td>
+<td style="text-align: right;">1.391 ± 0.067</td>
+</tr>
+<tr class="odd">
+<td>B6 conditioned message</td>
+<td>zero message</td>
+<td style="text-align: right;">1.768 ± 0.094</td>
+<td style="text-align: right;">1.581 ± 0.086</td>
+</tr>
+<tr class="even">
+<td>B6 conditioned message</td>
+<td>shuffled message</td>
+<td style="text-align: right;">1.901 ± 0.124</td>
+<td style="text-align: right;">2.299 ± 0.065</td>
+</tr>
+<tr class="odd">
+<td>B6 conditioned message</td>
+<td>shuffled sender-side receiver context</td>
+<td style="text-align: right;">1.552 ± 0.288</td>
+<td style="text-align: right;">1.759 ± 0.270</td>
+</tr>
+</tbody>
+</table>
+<p>Within B6, the normal message outperformed its zero-message and shuffled-message interventions on both displayed subsets. Shuffling the receiver-context copy supplied to the B6 sender encoder/selector also degraded B6 relative to normal; the receiver fusion still received its aligned local context. These interventions show that the fitted B6 computation used example-aligned message and sender-conditioning context, but they do not independently establish a benefit from receiver conditioning over another encoder or selector.</p>
+</section>
+<section id="selector-behavior" class="level3" data-number="8.1.5">
+<h3 data-number="8.1.5" class="anchored" data-anchor-id="selector-behavior"><span class="header-section-number">8.1.5</span> Selector behavior</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Seed</th>
+<th style="text-align: right;">Object 0 selections</th>
+<th style="text-align: right;">Object 1 selections</th>
+<th style="text-align: right;">Object 2 selections</th>
+<th style="text-align: right;">Test ticks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">480</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">480</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">480</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">480</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">480</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">480</td>
+</tr>
+</tbody>
+</table>
+<p>B6 collapsed to one fixed object slot within each run: object 0 for seeds 0 and 1, and object 1 for seed 2. No within-run dynamic receiver-adaptive selection was established. The learned residual fusion is genuine, but this selector behavior prevents interpreting the run as evidence that B6 learned to choose a different needed object over time.</p>
+</section>
+<section id="run-configuration-and-model-size" class="level3" data-number="8.1.6">
+<h3 data-number="8.1.6" class="anchored" data-anchor-id="run-configuration-and-model-size"><span class="header-section-number">8.1.6</span> Run configuration and model size</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Recorded value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Independent seeds</td>
+<td>0, 1, 2</td>
+</tr>
+<tr class="even">
+<td>Episodes per seed</td>
+<td>96</td>
+</tr>
+<tr class="odd">
+<td>Episode length</td>
+<td>24 ticks</td>
+</tr>
+<tr class="even">
+<td>Split</td>
+<td>train 0:57; validation 57:76; test 76:96</td>
+</tr>
+<tr class="odd">
+<td>Simulator step</td>
+<td>0.25 s</td>
+</tr>
+<tr class="even">
+<td>Forecast offsets</td>
+<td>2, 4, 8 ticks (0.5, 1.0, 2.0 s)</td>
+</tr>
+<tr class="odd">
+<td>Sensor range</td>
+<td>18 m</td>
+</tr>
+<tr class="even">
+<td>Local-world-model epochs</td>
+<td>40 maximum, validation checkpoint selected</td>
+</tr>
+<tr class="odd">
+<td>Communication epochs</td>
+<td>80 maximum, validation checkpoint selected</td>
+</tr>
+<tr class="even">
+<td>Learning rate</td>
+<td>0.003</td>
+</tr>
+<tr class="odd">
+<td>Local world-model parameters</td>
+<td>13,806</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Trainable communication/fusion parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B0 no communication</td>
+<td style="text-align: right;">3,040</td>
+</tr>
+<tr class="even">
+<td>B1 raw observation</td>
+<td style="text-align: right;">3,424</td>
+</tr>
+<tr class="odd">
+<td>B2 causal tracks</td>
+<td style="text-align: right;">3,520</td>
+</tr>
+<tr class="even">
+<td>B3 full object states</td>
+<td style="text-align: right;">4,960</td>
+</tr>
+<tr class="odd">
+<td>B4 bottleneck</td>
+<td style="text-align: right;">5,784</td>
+</tr>
+<tr class="even">
+<td>B5 aligned innovation</td>
+<td style="text-align: right;">2,944</td>
+</tr>
+<tr class="odd">
+<td>B6 conditioned message</td>
+<td style="text-align: right;">6,105</td>
+</tr>
+</tbody>
+</table>
+<p>B0 and B4 use the same receiver-fusion input width, but B4 has an additional sender encoder; their total parameter counts are not matched. B4’s 110-byte <code>counterfactual_context_charge_bytes_per_tick</code> field is accounting only: no second B4 prediction with a delivered context packet was executed, and it is not a matched-information control.</p>
+</section>
+<section id="evidence-boundary" class="level3" data-number="8.1.7">
+<h3 data-number="8.1.7" class="anchored" data-anchor-id="evidence-boundary"><span class="header-section-number">8.1.7</span> Evidence boundary</h3>
+<p>The measurements support a narrow result: communication can improve future-position prediction in this synthetic fixture, and the explicit causal B2/B5 messages were stronger than the tested learned B6 design on the complementary subset. They do not support driving-safety, real-network, external-dataset, selector-generalization, or state-of-the-art claims. The fused object state is used for the current tick’s forecast and is not fed into the next GRU update.</p>
+</section>
+</section>
+</section>
+<section id="planned-analyses-marked-to-be-filled" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Planned analyses marked TO BE FILLED</h1>
+<section id="external-datasets" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="external-datasets"><span class="header-section-number">9.1</span> External datasets</h2>
+<p>Evaluation with OPV2V or another external cooperative-perception dataset is <strong>TO BE FILLED</strong>. This will require a separately documented adapter, sensor representation, identity/data-association policy, and license review. No external dataset result is implied by the particle fixture.</p>
+</section>
+<section id="full-scale-robustness" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="full-scale-robustness"><span class="header-section-number">9.2</span> Full-scale robustness</h2>
+<p>Robustness to observation noise, missed detections, identity switches, pose error, packet loss, latency, asynchronous clocks, larger agent sets, changing object counts, and out-of-distribution motion is <strong>TO BE FILLED</strong>.</p>
+</section>
+<section id="calibration" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="calibration"><span class="header-section-number">9.3</span> Calibration</h2>
+<p>Predictive uncertainty and calibration are <strong>TO BE FILLED</strong>. ADE/FDE alone do not establish that confidence estimates are meaningful, because the current head is deterministic and does not expose a calibrated predictive distribution.</p>
+</section>
+<section id="preregistered-sweep" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="preregistered-sweep"><span class="header-section-number">9.4</span> Preregistered sweep</h2>
+<p>A preregistered sweep over seeds, message widths, context widths, horizon weighting, and communication frequency is <strong>TO BE FILLED</strong>. The sweep definition must be frozen before its held-out test results are inspected.</p>
+</section>
+</section>
+<section id="limitations-and-responsible-interpretation" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Limitations and responsible interpretation</h1>
+<p>The controlled design removes several coupled problems so the communication intervention can be inspected. Its main limitations are correspondingly explicit:</p>
+<ul>
+<li>particle observers are not dynamically realistic vehicles;</li>
+<li>object identities and slot count are fixed;</li>
+<li>observations are structured vectors, not raw sensors;</li>
+<li>ground-truth future positions supervise training and evaluation;</li>
+<li>the channel has byte accounting but no delay, loss, scheduling, or security model;</li>
+<li>receiver context is assumed available when charged, not estimated through a real protocol;</li>
+<li>per-tick fusion does not update the next recurrent state;</li>
+<li>three initial seeds support only descriptive summaries; and</li>
+<li>the interface can inspect recorded learned outputs, but the underlying artifacts—not their visualization—are the evidence; its separate concept mode is explanatory only.</li>
+</ul>
+<p>This work must not be used to claim safe driving, collision avoidance, deployable V2X behavior, regulatory compliance, or superiority to real cooperative-perception systems.</p>
+</section>
+<section id="reproducibility" class="level1" data-number="11">
+<h1 data-number="11"><span class="header-section-number">11</span> Reproducibility</h1>
+<p>The recorded study used the repository entry point with the checked-in vehicle configuration:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/evaluate_vehicle_communication.py <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--config</span> configs/communication/vehicle_predictive.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The command completed for seeds 0, 1, and 2. Each seed used 96 episodes with the same split:</p>
+<pre class="text"><code>train       0:57
+validation 57:76
+test       76:96</code></pre>
+<p>The aggregate record is tracked at:</p>
+<pre class="text"><code>experiments/vehicle_predictive/results.json</code></pre>
+<p>Per-seed files are stored under:</p>
+<pre class="text"><code>experiments/artifacts/vehicle_predictive/</code></pre>
+<p>with these basename patterns:</p>
+<pre class="text"><code>seed-{0,1,2}-trajectories.npz
+seed-{0,1,2}-models.pt
+seed-{0,1,2}-predictions.npz</code></pre>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Recorded value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Git revision</td>
+<td><code>4150702</code></td>
+</tr>
+<tr class="even">
+<td>Working tree</td>
+<td>Dirty at run time; preliminary result</td>
+</tr>
+<tr class="odd">
+<td>Seeds</td>
+<td>0, 1, 2</td>
+</tr>
+<tr class="even">
+<td>Runtime</td>
+<td>PyTorch 2.13.0; macOS arm64</td>
+</tr>
+</tbody>
+</table>
+<p>The aggregate JSON contains the full Git revision, configuration digest, run timestamp, platform string, dirty-tree flag, and a <code>source_sha256</code> manifest for the environment, data contract, models, evaluator, and entry point. Each seed also records hashes for its trajectories, checkpoint, and predictions. Keeping the full digests in the machine-readable record avoids copying long identifiers into the typeset table. A clean-tree rerun remains desirable for archival publication; the dirty-tree flag is retained rather than hidden.</p>
+</section>
+<section id="conclusion" class="level1" data-number="12">
+<h1 data-number="12"><span class="header-section-number">12</span> Conclusion</h1>
+<p>This controlled study establishes a working path from distributed predictive state to measured communication. Across three preliminary synthetic runs, the explicit causal track and aligned-innovation references were stronger than the learned receiver-conditioned message on the complementary sender-sees/receiver-blind subset. B6 used aligned message and context information according to zero/shuffle interventions, but it did not beat B4 and its selector collapsed to one object slot per run. The result is therefore negative for the tested dynamic-selection hypothesis, not for predictive communication as a whole. Packet accounting, fixed visibility subsets, and interventions keep that distinction visible. External-data, robustness, calibration, and larger preregistered evaluations remain open before any broader claim.</p>
+</section>
+<section id="references" class="level1 unnumbered">
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bardes2024vjepa" class="csl-entry" role="listitem">
+Bardes, Adrien, Quentin Garrido, Jean Ponce, et al. 2024. <em>Revisiting Feature Prediction for Learning Visual Representations from Video</em>. <a href="https://arxiv.org/abs/2404.08471">https://arxiv.org/abs/2404.08471</a>.
+</div>
+<div id="ref-mpe2_110" class="csl-entry" role="listitem">
+Farama Foundation. n.d. <em><span>MPE2</span>: Multi Particle Environments 2, Version 1.1.0</em>. <a href="https://github.com/Farama-Foundation/MPE2/tree/7590d9d52791e321974d4fda6090fb18f34dbf49">https://github.com/Farama-Foundation/MPE2/tree/7590d9d52791e321974d4fda6090fb18f34dbf49</a>.
+</div>
+<div id="ref-hu2022where2comm" class="csl-entry" role="listitem">
+Hu, Yue, Shaoheng Fang, Zixing Lei, Yiqi Zhong, and Siheng Chen. 2022. <span>“<span>Where2comm</span>: Communication-Efficient Collaborative Perception via Spatial Confidence Maps.”</span> <em>Advances in Neural Information Processing Systems</em> 35. <a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/1f5c5cd01b864d53cc5fa0a3472e152e-Abstract-Conference.html">https://proceedings.neurips.cc/paper_files/paper/2022/hash/1f5c5cd01b864d53cc5fa0a3472e152e-Abstract-Conference.html</a>.
+</div>
+<div id="ref-lecun2022path" class="csl-entry" role="listitem">
+LeCun, Yann. 2022. <em>A Path Towards Autonomous Machine Intelligence</em>. <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">https://openreview.net/forum?id=BZ5a1r-kVsf</a>.
+</div>
+<div id="ref-liu2020when2com" class="csl-entry" role="listitem">
+Liu, Yen-Cheng, Junjiao Tian, Nathaniel Glaser, and Zsolt Kira. 2020. <span>“<span>When2com</span>: Multi-Agent Perception via Communication Graph Grouping.”</span> <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>, 4106–15. <a href="https://openaccess.thecvf.com/content_CVPR_2020/html/Liu_When2com_Multi-Agent_Perception_via_Communication_Graph_Grouping_CVPR_2020_paper.html">https://openaccess.thecvf.com/content_CVPR_2020/html/Liu_When2com_Multi-Agent_Perception_via_Communication_Graph_Grouping_CVPR_2020_paper.html</a>.
+</div>
+<div id="ref-liu2020who2com" class="csl-entry" role="listitem">
+Liu, Yen-Cheng, Junjiao Tian, Chih-Yao Ma, Nathan Glaser, Chia-Wen Kuo, and Zsolt Kira. 2020. <span>“<span>Who2com</span>: Collaborative Perception via Learnable Handshake Communication.”</span> <em>IEEE International Conference on Robotics and Automation (ICRA)</em>. <a href="https://arxiv.org/abs/2003.09575">https://arxiv.org/abs/2003.09575</a>.
+</div>
+<div id="ref-wang2020v2vnet" class="csl-entry" role="listitem">
+Wang, Tsun-Hsuan, Sivabalan Manivasagam, Ming Liang, Bin Yang, Wenyuan Zeng, and Raquel Urtasun. 2020. <span>“<span>V2VNet</span>: Vehicle-to-Vehicle Communication for Joint Perception and Prediction.”</span> <em>European Conference on Computer Vision (ECCV)</em>. <a href="https://doi.org/10.1007/978-3-030-58536-5_36">https://doi.org/10.1007/978-3-030-58536-5_36</a>.
+</div>
+<div id="ref-xu2022v2xvit" class="csl-entry" role="listitem">
+Xu, Runsheng, Hao Xiang, Zhengzhong Tu, Xin Xia, Ming-Hsuan Yang, and Jiaqi Ma. 2022. <span>“<span>V2X-ViT</span>: Vehicle-to-Everything Cooperative Perception with Vision Transformer.”</span> <em>European Conference on Computer Vision (ECCV)</em>. <a href="https://doi.org/10.1007/978-3-031-19842-7_7">https://doi.org/10.1007/978-3-031-19842-7_7</a>.
+</div>
+<div id="ref-xu2022opv2v" class="csl-entry" role="listitem">
+Xu, Runsheng, Hao Xiang, Xin Xia, Xu Han, Jinlong Li, and Jiaqi Ma. 2022. <span>“<span>OPV2V</span>: An Open Benchmark Dataset and Fusion Pipeline for Perception with Vehicle-to-Vehicle Communication.”</span> <em>IEEE International Conference on Robotics and Automation (ICRA)</em>. <a href="https://arxiv.org/abs/2109.07644">https://arxiv.org/abs/2109.07644</a>.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined;
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              }
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            }
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

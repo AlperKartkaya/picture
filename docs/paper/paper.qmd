@@ -1,0 +1,287 @@
+---
+title: "Predictive Communication Between Distributed World Models: A Controlled Vehicle-Oriented Study"
+author:
+  - name: Alper Kartkaya
+date: last-modified
+abstract: |
+  Distributed autonomous systems observe different parts of a shared world, yet unrestricted sharing is rarely the right experimental assumption. This paper asks what one agent should communicate when the goal is to improve another agent's future-state prediction. We define a controlled two-observer, three-object particle-world study in which a sender and receiver maintain local recurrent predictive states under partial observability. The local world model is trained first and then frozen; communication modules are evaluated through a common frozen forecast head. Across three independent synthetic runs, on sender-sees/receiver-blind examples the no-communication baseline measured 1.411 m average displacement error (ADE), causal tracks measured 0.864 m, and an aligned causal innovation measured 0.723 m. The receiver-conditioned message measured 1.391 m versus 1.361 m for the unconditioned bottleneck. Message and context interventions degraded the conditioned model, but its selector collapsed to one fixed object slot within each run. Thus the study demonstrates a working predictive-communication evaluation path but not successful dynamic receiver-adaptive selection. The vehicle interpretation is motivational: the environment uses scripted particles and does not model vehicle steering, cameras, networks, or safety-critical driving. External-data, robustness, calibration, and preregistered-sweep sections remain **TO BE FILLED**.
+keywords:
+  - predictive communication
+  - distributed world models
+  - cooperative perception
+  - partial observability
+  - multi-agent systems
+status: draft
+---
+
+> **DRAFT MANUSCRIPT — NOT PEER REVIEWED.** Preliminary synthetic results are recorded below. External-dataset evaluation, full-scale robustness, calibration analysis, and a preregistered hyperparameter sweep are **TO BE FILLED**. This document makes no autonomous-driving, safety, novelty, or deployment claim.
+
+# Introduction
+
+Networked agents often hold complementary observations of the same evolving world. A receiver may lose sight of a pedestrian while another vehicle retains a clear view; sending everything would reduce the information asymmetry, but it would not answer the scientific question of which information was useful or what resource it consumed. This work studies communication as an intervention on prediction rather than as an unqualified feature-sharing mechanism.
+
+Let agent $i$ receive local observation $o_{i,t}$ and maintain recurrent predictive state $z_{i,t}$. A sender $s$ constructs a message $m_{s\rightarrow r,t}$ for receiver $r$. The receiver uses the message to modify an object-specific predictive state before forecasting future object positions. The central comparison is
+
+$$
+\mathcal{E}\!\left(\hat y_{r,t+\mathcal H}^{\mathrm{message}},y_{t+\mathcal H}\right)
+\quad\text{versus}\quad
+\mathcal{E}\!\left(\hat y_{r,t+\mathcal H}^{\mathrm{local}},y_{t+\mathcal H}\right),
+$$
+
+with an explicit accounting of transmitted bytes. Lower error is not automatically preferable if it depends on substantially greater communication, privileged simulator state, or a receiver context whose delivery is left uncharged.
+
+The interface depicts autonomous road vehicles, occlusions, and pedestrians. Its default inspection path reads recorded predictions, object states, messages, and selections from the experiment artifacts; a separate concept toggle retains the deterministic explanatory story. The controlled experiment uses MPE2 particle dynamics [@mpe2_110], scripted observer motion, vector observations, and known object identities. This separation preserves a legible vehicle-oriented research question without presenting the Three.js scene or particle system as evidence of trained driving.
+
+The paper contributes an experimental protocol rather than a novelty claim:
+
+1. a two-stage local-world-model and communication-training design with a frozen common forecast head;
+2. a baseline ladder spanning explicit causal state, learned fixed-rate messages, and receiver-conditioned selection;
+3. packet-level accounting that separately charges forward messages and receiver context;
+4. visibility-conditioned evaluation and message interventions intended to distinguish useful information from decoder shortcuts; and
+5. a reproducible manuscript structure in which unmeasured results remain visibly incomplete rather than being inferred from the demonstration.
+
+# Related work
+
+## Cooperative perception and prediction
+
+V2VNet jointly addresses cooperative perception and motion forecasting with vehicle-to-vehicle feature exchange [@wang2020v2vnet]. Where2comm uses spatial confidence to select where communication is valuable [@hu2022where2comm]. Who2com and When2com study partner selection and communication graph construction [@liu2020who2com; @liu2020when2com]. V2X-ViT develops transformer-based cooperative perception under pose and delay considerations [@xu2022v2xvit], while OPV2V provides a simulation-derived cooperative-perception dataset and fusion pipeline [@xu2022opv2v].
+
+These systems motivate receiver-aware, selective communication, but they do not make the present controlled study redundant. Our immediate target is not 3-D detection performance or end-to-end vehicle forecasting. It is the effect of a message on a frozen receiver-side predictive state under a transparent vector observation and packet budget. Conversely, the present fixture is not evidence that the same behavior will hold for cameras, LiDAR, realistic traffic, or a lossy vehicle network.
+
+## Predictive representations and world models
+
+LeCun's position paper describes predictive world models and joint-embedding objectives as components of autonomous machine intelligence [@lecun2022path]. V-JEPA studies visual representation learning by predicting representations rather than reconstructing pixels [@bardes2024vjepa]. The current model is more modest: a supervised recurrent predictor over structured observations. It is called a world model only in the operational sense that its hidden state is trained to predict future physical-object positions. It is not a JEPA, and no pretrained visual backbone is used.
+
+## Scope of the comparison
+
+The literature above establishes that learned, selective, and receiver-aware communication are active design choices. Our study asks a controlled diagnostic question within that broader space: when sender and receiver already possess separately updated recurrent predictive states, does a receiver-conditioned message improve the receiver's future-position forecast at a matched forward payload, and does any gain survive causal and shuffle controls?
+
+# Problem formulation
+
+We consider two scripted observers: receiver $A$ and sender $B$. Three persistent pedestrian slots have known identities. The identity assumption removes data association from the first experiment; it must be relaxed before conclusions about realistic perception are attempted.
+
+At simulator tick $t$, observer $i$ receives a 16-value vector
+
+$$
+o_{i,t} = [p^i_t,\; g^i_t,\; h^i_t,\; q^1_{i,t},\; q^2_{i,t},\; q^3_{i,t}],
+$$
+
+where $p^i_t\in\mathbb R^4$ is the observer's ego-state block, $g^i_t\in\mathbb R$ is a binary traffic-light feature, $h^i_t\in\mathbb R^2$ is a heading encoding, and each object block $q^j_{i,t}\in\mathbb R^3$ contains relative $(x,y)$ only when object $j$ is visible plus one visibility bit. Hidden relative positions are zeroed. Neither ground-truth pedestrian velocity nor future simulator state enters the observation.
+
+The local recurrent update is
+
+$$
+e_{i,t}=E_\theta(o_{i,t})\in\mathbb R^{24},\qquad
+z_{i,t}=G_\theta(e_{i,t},a_{i,t-1},z_{i,t-1})\in\mathbb R^{48}.
+$$
+
+A learned projection produces three object-specific predictive states,
+
+$$
+[u^1_{i,t},u^2_{i,t},u^3_{i,t}]=R_\theta(z_{i,t}),
+\qquad u^j_{i,t}\in\mathbb R^{16}.
+$$
+
+One forecast head $F_\theta:\mathbb R^{16}\rightarrow\mathbb R^6$ is shared across object slots and predicts two-dimensional positions at three horizons:
+
+$$
+\hat y^j_{i,t+\mathcal H}=F_\theta(u^j_{i,t}),
+\qquad \mathcal H=\{2,4,8\}.
+$$
+
+With simulator step $\Delta t=0.25$ s, the horizons correspond to 0.5, 1.0, and 2.0 s. Targets are global pedestrian positions read from the actual recorded simulator states at those offsets. Positions are normalized by a 20 m coordinate scale for training, and evaluation converts errors back to meters.
+
+Communication acts through a residual fusion function before the same frozen forecast head:
+
+$$
+\tilde u^j_{A,t}=u^j_{A,t}+U_\phi(u^j_{A,t},m_{B\rightarrow A,t}),
+\qquad
+\hat y^j_{A,t+\mathcal H}=F_\theta(\tilde u^j_{A,t}).
+$$
+
+The first implementation applies this fusion per tick for prediction only. The fused state is not fed back into the next GRU update. This is a deliberate experimental boundary, not a claim that one-shot fusion is the best recurrent design.
+
+# Controlled vehicle-oriented environment
+
+The environment integrates with MPE2's maintained multi-particle infrastructure [@mpe2_110]. Observer particles are interpreted as vehicle-mounted sensing agents and object particles as pedestrians. Their motion is scripted so that training data can be produced without reinforcement learning and repeated under fixed seeds.
+
+The environment does **not** implement a vehicle bicycle model, tire forces, steering constraints, collision avoidance, cameras, learned control, map semantics, wireless propagation, or packet delay. Traffic-light and heading fields exist to support the observation contract; they do not establish compliant autonomous-driving behavior. The Three.js neighborhood is an inspection surface, not the scientific simulator. Its default learned-output view visualizes saved arrays from the recorded run; the concept view uses separate deterministic explanatory state.
+
+Each seed records 96 episodes of 24 prediction ticks. Episodes 0–56 train the model, 57–75 form the validation split, and 76–95 form the held-out test split. Windows from the same episode never cross partitions. Four scripted scenarios cycle evenly across the full 96-episode set; each replicate uses an independent consecutive episode-seed range beginning at `replicate_seed × 10000`.
+
+# Models and training protocol
+
+## Stage 1: local predictive world model
+
+The observation projection, GRU, object-state projection, and shared forecast head are trained jointly using only each observer's local observation history. The objective is mean squared position error over agents, object slots, coordinates, and the three forecast horizons. Hidden-object targets receive weight 2 and currently visible targets receive weight 1. This weighting is fixed for the local model and every communication method.
+
+Model selection uses the validation partition. Once selected, all Stage-1 parameters are frozen. This prevents a communication method from improving its score by silently changing the local world model or forecast head.
+
+## Stage 2: communication and residual fusion
+
+Each communication baseline trains only its permitted encoder, selector, and residual fusion parameters. All methods predict through the same frozen $F_\theta$. B0 and B4 use the same receiver-fusion input width, but B4 also has a sender encoder; only fusion capacity is matched, not total trainable parameter count.
+
+B5 and B6 consume a 16-float receiver-context vector: B5 uses it for explicit discrepancy selection and B6 uses it for learned sender conditioning. That context is not free. The principal accounting reports the forward message, the context-delivery packet, and their sum. For cost comparison, the artifact includes a counterfactual 110-byte B4 context charge. This is accounting only: no second B4 prediction with a delivered context packet was executed, so it is not a matched-information control and cannot isolate the effect of conditioning.
+
+The 16-float receiver context contains receiver ego state (4), the receiver's first-horizon predictions for three objects (6), current receiver visibility flags (3), and receiver track ages (3). It contains no simulator ground truth.
+
+# Communication baselines
+
+| ID | Method | Sender information | Forward payload | Forward packet |
+|---|---|---|---:|---:|
+| B0 | No communication, same-width receiver fusion | Receiver state only | 0 B | 0 B |
+| B1 | Raw observation | Sender observation $o_{B,t}$ | 16 float32 = 64 B | 71 B |
+| B2 | Causal timestamped tracks | Three sender-maintained tracks; no ground-truth velocity | 18 float32 = 72 B | 79 B |
+| B3 | Full object predictive state | Three sender object states $[u^1_{B,t},u^2_{B,t},u^3_{B,t}]$ | 48 float32 = 192 B | 199 B |
+| B4 | Unconditioned learned bottleneck | Sender predictive state | 8 float32 = 32 B | 39 B |
+| B5 | Selected aligned innovation/reference | One selected causal first-horizon innovation | 6 float32 = 24 B | 31 B forward; 102 B with context |
+| B6 | Receiver-conditioned selected-object message | Sender state, receiver context, selected object | 8 float32 = 32 B | 39 B |
+
+The packet header uses little-endian fields: sender `uint8`, receiver `uint8`, tick `uint32`, and object selector `uint8`, for seven bytes total. B6 additionally requires a 16-float receiver-context packet: 64 bytes of values plus the seven-byte header, or 71 bytes. Its full accounted cost is therefore 39 + 71 = 110 bytes per communication opportunity. The artifact also records a 110-byte counterfactual B4 charge for cost comparison, while the executed B4 prediction remains the ordinary 39-byte forward-only method.
+
+The selector field identifies one of the three persistent object slots. B2 sends three six-float records; each record contains estimated position, finite-difference velocity, age, and validity. B5 selects a track using receiver discrepancy. Its six values are:
+
+```text
+delta_future_x, delta_future_z
+normalized_velocity_x, normalized_velocity_z
+age, valid
+```
+
+The delta aligns the sender track extrapolation with the receiver's first-horizon prediction. B5 also requires the 71-byte receiver-context packet, for 102 bytes fully accounted. The accounting measures serialized field widths; it does not model link-layer framing, encryption, retransmission, contention, latency, or energy.
+
+# Evaluation
+
+## Metrics
+
+For $N$ valid object-time examples and horizon set $\mathcal H$, average displacement error is
+
+$$
+\mathrm{ADE}=\frac{1}{N|\mathcal H|}
+\sum_{n=1}^{N}\sum_{h\in\mathcal H}
+\left\|\hat y_{n,h}-y_{n,h}\right\|_2,
+$$
+
+in meters. Final displacement error uses only the 2.0 s horizon:
+
+$$
+\mathrm{FDE}=\frac{1}{N}\sum_{n=1}^{N}
+\left\|\hat y_{n,8}-y_{n,8}\right\|_2.
+$$
+
+Coordinate MAE is retained as a secondary metric for comparison with earlier repository milestones. It averages absolute $x$ and $y$ errors and must not be mislabeled as Euclidean distance.
+
+## Fixed test subsets
+
+Every method is evaluated on the same held-out examples and reported for:
+
+- **all:** every valid object-time example;
+- **receiver hidden:** the receiver does not currently see the object;
+- **sender sees / receiver blind:** the sender sees the object while the receiver does not;
+- **receiver sees:** the receiver currently observes the object.
+
+The sender-sees/receiver-blind subset is the primary diagnostic subset because it isolates a current information asymmetry. The other subsets test whether communication is redundant or harmful when the receiver already has a measurement.
+
+## Interventions
+
+Learned-message methods are evaluated with:
+
+1. the learned message;
+2. a zero message;
+3. a message shuffled across test examples; and
+4. shuffled sender-side receiver context for B6.
+
+A result is not interpreted as message content being useful merely because the full network outperforms B0. The effect should degrade under interventions that destroy example-level information while retaining tensor shape and decoder execution.
+
+## Repetition and reporting
+
+Initial training and evaluation use seeds $\{0,1,2\}$. We report every seed, the arithmetic mean, standard deviation as a descriptive statistic, subset counts, and bytes per communication opportunity. Three seeds are not sufficient for broad distributional or significance claims. Negative results are retained: if B6 does not beat a simpler causal baseline at its fully accounted cost, that is the result.
+
+# Results
+
+{{< include results.qmd >}}
+
+# Planned analyses marked TO BE FILLED
+
+## External datasets
+
+Evaluation with OPV2V or another external cooperative-perception dataset is **TO BE FILLED**. This will require a separately documented adapter, sensor representation, identity/data-association policy, and license review. No external dataset result is implied by the particle fixture.
+
+## Full-scale robustness
+
+Robustness to observation noise, missed detections, identity switches, pose error, packet loss, latency, asynchronous clocks, larger agent sets, changing object counts, and out-of-distribution motion is **TO BE FILLED**.
+
+## Calibration
+
+Predictive uncertainty and calibration are **TO BE FILLED**. ADE/FDE alone do not establish that confidence estimates are meaningful, because the current head is deterministic and does not expose a calibrated predictive distribution.
+
+## Preregistered sweep
+
+A preregistered sweep over seeds, message widths, context widths, horizon weighting, and communication frequency is **TO BE FILLED**. The sweep definition must be frozen before its held-out test results are inspected.
+
+# Limitations and responsible interpretation
+
+The controlled design removes several coupled problems so the communication intervention can be inspected. Its main limitations are correspondingly explicit:
+
+- particle observers are not dynamically realistic vehicles;
+- object identities and slot count are fixed;
+- observations are structured vectors, not raw sensors;
+- ground-truth future positions supervise training and evaluation;
+- the channel has byte accounting but no delay, loss, scheduling, or security model;
+- receiver context is assumed available when charged, not estimated through a real protocol;
+- per-tick fusion does not update the next recurrent state;
+- three initial seeds support only descriptive summaries; and
+- the interface can inspect recorded learned outputs, but the underlying artifacts—not their visualization—are the evidence; its separate concept mode is explanatory only.
+
+This work must not be used to claim safe driving, collision avoidance, deployable V2X behavior, regulatory compliance, or superiority to real cooperative-perception systems.
+
+# Reproducibility
+
+The recorded study used the repository entry point with the checked-in vehicle configuration:
+
+```bash
+uv run python scripts/evaluate_vehicle_communication.py \
+  --config configs/communication/vehicle_predictive.yaml
+```
+
+The command completed for seeds 0, 1, and 2. Each seed used 96 episodes with the same split:
+
+```text
+train       0:57
+validation 57:76
+test       76:96
+```
+
+The aggregate record is tracked at:
+
+```text
+experiments/vehicle_predictive/results.json
+```
+
+Per-seed files are stored under:
+
+```text
+experiments/artifacts/vehicle_predictive/
+```
+
+with these basename patterns:
+
+```text
+seed-{0,1,2}-trajectories.npz
+seed-{0,1,2}-models.pt
+seed-{0,1,2}-predictions.npz
+```
+
+| Item | Recorded value |
+|---|---|
+| Git revision | `4150702` |
+| Working tree | Dirty at run time; preliminary result |
+| Seeds | 0, 1, 2 |
+| Runtime | PyTorch 2.13.0; macOS arm64 |
+
+The aggregate JSON contains the full Git revision, configuration digest, run timestamp, platform string, dirty-tree flag, and a `source_sha256` manifest for the environment, data contract, models, evaluator, and entry point. Each seed also records hashes for its trajectories, checkpoint, and predictions. Keeping the full digests in the machine-readable record avoids copying long identifiers into the typeset table. A clean-tree rerun remains desirable for archival publication; the dirty-tree flag is retained rather than hidden.
+
+# Conclusion
+
+This controlled study establishes a working path from distributed predictive state to measured communication. Across three preliminary synthetic runs, the explicit causal track and aligned-innovation references were stronger than the learned receiver-conditioned message on the complementary sender-sees/receiver-blind subset. B6 used aligned message and context information according to zero/shuffle interventions, but it did not beat B4 and its selector collapsed to one object slot per run. The result is therefore negative for the tested dynamic-selection hypothesis, not for predictive communication as a whole. Packet accounting, fixed visibility subsets, and interventions keep that distinction visible. External-data, robustness, calibration, and larger preregistered evaluations remain open before any broader claim.
+
+# References {.unnumbered}

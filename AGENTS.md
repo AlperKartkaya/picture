@@ -48,8 +48,14 @@ M4 includes an explicit innovation baseline and a learned receiver-conditioned
 message with equal-cost and zero/shuffle evidence on the small vector fixture.
 M5 now audits the receiver-context resource over the recorded M4 metrics
 without retraining, then repeats the unchanged protocol over five seeds with
-descriptive paired summaries. This remains controlled software evidence, not
-evidence about physical vehicles, live wireless links, or broad generalization.
+descriptive paired summaries. The default browser demo now uses autonomous road
+vehicles to explain the motivating use case, while the recorded evidence remains
+the smaller cooperative-tracking fixture. The default vehicle viewer now consumes learned held-out outputs from a separate
+vehicle-oriented MPE2 particle fixture. Concept mode retains fixed browser-side
+rules. Neither mode establishes trained driving, physical vehicles, live wireless
+links, or broad generalization. The vehicle study trains local predictive states
+and receiver fusion; its initial three-seed B6 result is negative versus B4 on the
+complementary subset and its selector collapses per run.
 
 Do not reduce this project to "compressing latents." Compression is only one possible mechanism and must be justified by measurements.
 
@@ -526,21 +532,22 @@ Start differentiable if it helps isolate the learning question, then test more r
 
 # 6. The initial experimental story
 
-The first public demo should be easy to understand visually.
+The first public story should be easy to understand visually. Its motivating
+use case is **predictive communication between autonomous road vehicles** in an
+ordinary neighborhood:
 
-A recommended initial task is **cooperative dynamic tracking / distributed situational awareness**.
+- vehicles have partial, occluded local views;
+- traffic lights, roads, homes, trees, other vehicles, and pedestrians make the
+  information boundary spatially legible;
+- one vehicle predicts which part of its local world representation another
+  vehicle needs;
+- the selected message updates the receiver's prediction of a hidden pedestrian;
+- the identical scene can be inspected without the message.
 
-Example:
-
-- 2–4 autonomous aircraft-like agents;
-- partial fields of view;
-- one or more moving entities;
-- each agent sees different parts of the scene;
-- local predictive models estimate future world state;
-- communication can improve predictions;
-- channel conditions can later be varied.
-
-This is defense-relevant without tying the project to weapon behavior.
+This story explains the direction; it does not replace the controlled
+**cooperative dynamic tracking / distributed situational awareness** fixture
+used by the current scientific pipeline. Do not claim the browser vehicle scene
+is trained, evaluated autonomous-driving behavior.
 
 The same infrastructure should also make sense for:
 
@@ -940,17 +947,37 @@ These are stages, not promises.
 
 This project must be demonstrable.
 
-## 12.1 Interactive experiment replay
+## 12.1 Interactive explanatory surfaces
 
-The primary explanatory surface is a world-first interactive replay launched by
-`uv run predictive-comm-ui`. It must consume exported experiment episodes,
-preserve the same world state across counterfactual methods, and teach through
-spatial visualization, playback, selection, and comparison rather than prose or
-dashboard conventions. Its detailed contract lives in `docs/demo/UX_SPEC.md`.
+`uv run predictive-comm-ui` opens a world-first Three.js story about predictive
+communication between autonomous road vehicles. It begins with ordinary
+neighborhood traffic, then moves through six cinematic chapters: Vehicle A's
+local representation, Vehicle B's complementary view, prediction of what A
+needs, a selected B → A message, and a final receiver-fusion/wider-prediction
+view. Playback, chapter navigation, timeline scrubbing, pause, and a same-world
+no-message comparison must remain available. The exact interaction contract
+lives in `docs/demo/UX_SPEC.md`.
 
-The replay is not a training surface. It must never invent uncertainty,
-semantic probes, channel behavior, or physical capabilities absent from the
-recorded artifacts.
+Recorded-model mode (default) loads `demo/data/vehicle-evidence.json`, exported
+from the locked held-out vehicle study. It displays learned embeddings, predictive
+object states, selected eight-value messages and forecasts. The zero-message
+comparison uses the same B6 weights, not separately trained B0. Concept mode
+retains deterministic geometry, fixed feature projection and rule selection;
+those concept values are illustrative. Recorded fusion is per-tick state fusion,
+not recurrent feedback, and neither mode is autonomous-driving/radio evidence.
+
+Reproduce the vehicle lane with `scripts/evaluate_vehicle_communication.py`
+and `configs/communication/vehicle_predictive.yaml`; export via
+`scripts/export_vehicle_replay.py`. Keep the tracked measured summary under
+`experiments/vehicle_predictive/results.json` and the draft paper under
+`docs/paper/`, with rendered HTML/PDF at `docs/paper/_output/paper.html` and
+`docs/paper/_output/paper.pdf`. Do not conceal negative results or selector collapse.
+
+The recorded experiment replay remains available at `demo/replay.html`. It
+continues to consume exported experiment episodes, preserve the same world state
+across counterfactual methods, and expose artifact provenance. Neither surface
+is a training UI. Never let the conceptual vehicle story overwrite or masquerade
+as the recorded cooperative-tracking evidence.
 
 ## 12.2 Local developer workbench
 

@@ -66,7 +66,9 @@ def main() -> None:
         message_dim=communication_config.get("message_dim"),
         observation_dim=int(model_config.get("observation_dim", 7)),
         action_dim=int(model_config.get("action_dim", 2)),
-        encoder_dim=int(model_config.get("encoder_dim", 32)),
+        embedding_dim=int(
+            model_config.get("embedding_dim", model_config.get("encoder_dim", 32))
+        ),
         latent_dim=int(model_config.get("latent_dim", 64)),
         world_model_epochs=int(training_config.get("world_model_epochs", 20)),
         world_model_learning_rate=float(

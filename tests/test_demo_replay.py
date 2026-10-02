@@ -1,9 +1,15 @@
+import errno
 import json
+import re
+import xml.etree.ElementTree as ET
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 
+from predictive_comm.demo import launcher
 from predictive_comm.demo.launcher import demo_directory
 from predictive_comm.demo.replay import write_replay
 
@@ -122,7 +128,7 @@ def test_local_artifacts_reproduce_static_frontend_data(tmp_path: Path) -> None:
 
 
 def test_demo_shell_is_world_first_and_not_a_dashboard() -> None:
-    index = (ROOT / "demo/index.html").read_text()
+    index = (ROOT / "demo/replay.html").read_text()
     script = (ROOT / "demo/app.js").read_text()
 
     assert 'id="world"' in index
@@ -147,3 +153,92 @@ def test_demo_launcher_resolves_static_experience() -> None:
     assert directory == ROOT / "demo"
     assert (directory / "data/hidden-motion.json").is_file()
     assert (directory / "data/receiver-already-sees.json").is_file()
+
+
+def test_vehicle_story_shell_keeps_concept_and_evidence_separate() -> None:
+    index = (ROOT / "demo/index.html").read_text()
+    script = (ROOT / "demo/story.js").read_text()
+    assert 'href="replay.html"' in index
+    assert "CONCEPT SCENE · NOT TRAINED DRIVING" in index
+    assert 'type="importmap"' in index
+    assert "./vendor/three/three.module.js" in index
+    for control in (
+        "world",
+        "timeline",
+        "play",
+        "restart",
+        "next",
+        "chapters",
+        "communication",
+        "explore",
+        "fullscreen",
+        "error",
+    ):
+        assert f'id="{control}"' in index
+    assert 'aria-live="polite"' in index
+    assert "prefers-reduced-motion" in script
+    assert "webglcontextlost" in script
+    assert "app.js" not in index
+    assert (ROOT / "demo/vendor/three/LICENSE").is_file()
+    assert (ROOT / "demo/vendor/three/three.core.js").is_file()
+
+
+def test_story_dark_controls_resolve_local_icons_and_preserve_labels() -> None:
+    index = (ROOT / "demo/index.html").read_text()
+    script = (ROOT / "demo/story.js").read_text()
+    css = (ROOT / "demo/story.css").read_text()
+    sprite = ET.parse(ROOT / "demo/vendor/lucide/sprite.svg")
+    symbols = {symbol.attrib["id"] for symbol in sprite.getroot()}
+    assert set(re.findall(r"sprite\.svg#([a-z0-9-]+)", index)) <= symbols
+    assert {"play", "pause", "minimize", "maximize", "scan-eye"} <= symbols
+    assert "color-scheme: dark" in css
+    assert "min-height: 44px" in css
+    assert ":focus-visible" in css
+    assert "prefers-reduced-motion" in css
+    assert "firstChild.textContent" not in script
+    assert "$('play').textContent" not in script
+    assert "requestFullscreen" in script and "fullscreenchange" in script
+    assert "RoomEnvironment" in script and "pmrem.dispose()" in script
+    license_text = (ROOT / "demo/vendor/lucide/LICENSE").read_text()
+    assert "ISC License" in license_text and "Cole Bemis" in license_text
+
+
+@pytest.mark.parametrize("busy", [False, True])
+def test_demo_launcher_uses_bound_port_and_does_not_kill_other_servers(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], busy: bool
+) -> None:
+    servers = []
+    attempts = []
+    timer = Mock()
+    monkeypatch.setattr(launcher.threading, "Timer", timer)
+    with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as occupied:
+
+        def bind(address, handler):
+            attempts.append(address)
+            if busy and len(attempts) == 1:
+                return ThreadingHTTPServer(occupied.server_address, handler)
+            server = ThreadingHTTPServer((address[0], 0), handler)
+            server.serve_forever = Mock(side_effect=KeyboardInterrupt)
+            servers.append(server)
+            return server
+
+        monkeypatch.setattr(launcher, "ThreadingHTTPServer", bind)
+        launcher.main()
+        assert occupied.socket.fileno() >= 0
+
+    assert attempts == [("127.0.0.1", 8765)] + ([("127.0.0.1", 0)] if busy else [])
+    url = f"http://127.0.0.1:{servers[0].server_port}"
+    assert url in capsys.readouterr().out
+    assert timer.call_args.kwargs["args"] == (url,)
+    assert servers[0].socket.fileno() == -1
+
+
+def test_demo_launcher_does_not_hide_other_bind_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bind = Mock(side_effect=OSError(errno.EACCES, "Permission denied"))
+    monkeypatch.setattr(launcher, "ThreadingHTTPServer", bind)
+    with pytest.raises(OSError) as error:
+        launcher.main()
+    assert error.value.errno == errno.EACCES
+    assert bind.call_count == 1

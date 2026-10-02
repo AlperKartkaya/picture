@@ -51,6 +51,7 @@ The chapters follow conceptual prerequisites rather than repository history:
 ```text
 simulated scene
     -> local observations
+    -> observation embedding
     -> prediction over time
     -> memory and a world model
     -> a communication need

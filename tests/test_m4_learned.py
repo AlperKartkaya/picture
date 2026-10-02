@@ -29,7 +29,7 @@ def test_m4_adds_equal_cost_message_and_ablation_evidence() -> None:
     )
     evaluation = evaluate_m4_learned_communication(
         trajectories,
-        encoder_dim=8,
+        embedding_dim=8,
         latent_dim=8,
         world_model_epochs=2,
         fusion_epochs=10,
@@ -57,7 +57,7 @@ def test_m4_evaluation_is_deterministic() -> None:
     )
     kwargs = dict(
         trajectories=trajectories,
-        encoder_dim=8,
+        embedding_dim=8,
         latent_dim=8,
         world_model_epochs=2,
         fusion_epochs=6,

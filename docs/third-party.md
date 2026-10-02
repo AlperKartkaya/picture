@@ -21,3 +21,22 @@ This list is intentionally short while the project is bootstrapped. Versions are
 
 M1 generates a small project-owned checkpoint locally; no pretrained checkpoint,
 large dataset, or external research repository is used.
+
+## Research-code and dataset review boundary
+
+The vehicle-oriented study reuses MPE2 under its MIT license for particle
+dynamics and episode lifecycle. MPE2 is not an autonomous-driving simulator;
+the project owns the scenario semantics, observation contract, predictive
+model, message construction, and evaluation.
+
+The following projects inform related-work review but are not dependencies:
+
+| Project | Status in this repository | License / permission note |
+| --- | --- | --- |
+| [OpenCOOD](https://github.com/DerrickXuNu/OpenCOOD) | No code, model, or dataset copied | Repository terms are more restrictive than this project's reuse boundary; review again before any future adoption |
+| [Where2comm](https://github.com/MediaBrain-SJTU/Where2comm) | No source copied | Reuse permission is unresolved; citation of the published paper does not grant permission to copy its implementation |
+| [OPV2V](https://mobility-lab.seas.ucla.edu/opv2v/) | Candidate future external evaluation only | No dataset is currently downloaded or evaluated; complete a license and data-governance review before use |
+
+Published descriptions may be cited and independently reimplemented, but code
+reuse requires a separate license check. The current vehicle particle fixture
+does not depend on any of these repositories.

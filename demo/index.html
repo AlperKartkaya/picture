@@ -3,110 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore how one agent's message changes another agent's prediction in the same recorded world.">
-  <title>What does Agent B know?</title>
-  <link rel="stylesheet" href="styles.css?v=clarity-2">
-  <script type="module" src="app.js"></script>
+  <meta name="description" content="A three-dimensional story of autonomous vehicles sharing what another vehicle needs to predict.">
+  <title>Beyond your line of sight — predictive communication</title>
+  <link rel="stylesheet" href="story.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}</script>
 </head>
 <body>
-  <main class="experience" aria-label="Predictive communication experiment replay">
+  <main>
+    <div id="world" role="img" aria-label="Illustrative 3D neighborhood with two vehicles, different local views, and an optional B to A communication path."></div>
     <header class="topbar">
-      <div class="identity">
-        <span class="eyebrow">RECORDED EXPERIMENT</span>
-        <h1>What does Agent B know?</h1>
-        <p class="purpose">Predict the target’s next position. Replay the same world with different messages.</p>
-      </div>
-      <div class="selectors" aria-label="Replay choices">
-        <label>Scenario
-          <select id="scenario" aria-label="Scenario">
-            <option value="hidden-motion">Hidden motion</option>
-            <option value="receiver-already-sees">Receiver already sees</option>
-          </select>
-        </label>
-        <label>Message
-          <select id="method" aria-label="Communication method"></select>
-        </label>
-        <label>Compare against
-          <select id="reference" aria-label="Reference communication method"></select>
-        </label>
-        <button id="compare" class="quiet-button" type="button" aria-pressed="true">Compare on</button>
-        <button id="guide" class="quiet-button" type="button">Show me</button>
+      <a class="brand" href="./" aria-label="Predictive communication home">
+        <span class="brand-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#route"></use></svg></span>
+        <span class="wordmark">predictive<br>communication</span>
+      </a>
+      <div class="top-right">
+        <span class="concept">CONCEPT SCENE · NOT TRAINED DRIVING</span>
+        <a class="evidence-link" href="replay.html"><span>Recorded evidence</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#external-link"></use></svg></a>
       </div>
     </header>
-
-    <section id="status-strip" class="status-strip" aria-live="polite"></section>
-
-    <details class="evaluation-note">
-      <summary>What is evaluated, and where do these data come from?</summary>
-      <p>B predicts the target’s position one simulation step (0.1 s) ahead.
-        Both panels use the same recorded world and next-position ground truth.
-        Coordinates are simulator units, with no conversion to metres.</p>
-      <p><strong>Spatial miss</strong> is the straight-line distance from the prediction
-        to the true next position: √(x error² + y error²).
-        <strong>Coordinate MAE</strong> is (|x error| + |y error|) / 2.
-        The timeline’s helped/hurt labels compare coordinate MAE against no message;
-        changes within 0.0005 count as no clear change. The two measures can rank
-        predictions differently.</p>
-      <p id="replay-source"></p>
-      <p>These selected moments explain behavior; they are not a full validation-set
-        average. Payload counts message values only. Receiver context, packet
-        headers, radio latency and energy are not included in that number.</p>
-    </details>
-
-    <section id="world" class="world" aria-label="Synchronized recorded world">
-      <div id="world-grid" class="world-grid"></div>
-      <div id="guide-callout" class="guide-callout" hidden>
-        <span id="guide-count"></span>
-        <strong id="guide-title"></strong>
-        <span id="guide-copy"></span>
-        <button id="guide-next" type="button">Next</button>
-      </div>
+    <section class="narrative" aria-label="Current story chapter">
+      <div class="kicker"><span class="live-dot"></span> AUTONOMOUS VEHICLES / PARTIAL OBSERVABILITY</div>
+      <p id="chapter-number" class="chapter-number">01 / 06 — A shared world</p>
+      <h1 id="title">One street.<br>Two different worlds.</h1>
+      <p id="copy">Traffic flows. Each vehicle builds a representation from its own view.</p>
     </section>
-
-    <nav id="causal-trace" class="causal-trace" aria-label="Live information path">
-      <button type="button" data-stage="world">World</button><span>→</span>
-      <button type="button" data-stage="observation">Local views</button><span>→</span>
-      <button type="button" data-stage="belief">Learned states</button><span>→</span>
-      <button type="button" data-stage="prediction">Predictions</button><span>→</span>
-      <button type="button" data-stage="message">Message</button><span>→</span>
-      <button type="button" data-stage="fusion">Receiver fusion</button><span>→</span>
-      <button type="button" data-stage="updated">Updated prediction</button>
-    </nav>
-
-    <section class="transport" aria-label="Playback controls">
-      <div class="transport-buttons">
-        <button id="restart" type="button" aria-label="Restart">↺</button>
-        <button id="previous" type="button" aria-label="Previous tick">←</button>
-        <button id="play" class="play" type="button" aria-label="Pause">Ⅱ</button>
-        <button id="next" type="button" aria-label="Next tick">→</button>
+    <div id="labels" aria-hidden="true">
+      <span id="label-a" class="world-label vehicle-a">A <span>receiver</span></span>
+      <span id="label-b" class="world-label vehicle-b">B <span>sender</span></span>
+      <span id="label-pedestrian" class="world-label pedestrian-label">Pedestrian <span id="pedestrian-state">hidden from A</span></span>
+      <span id="label-message" class="world-label packet-label" hidden>B → A · selected track</span>
+    </div>
+    <aside id="representation" class="representation" aria-label="Vehicle world representation" hidden>
+      <div class="panel-top"><span id="agent-tag" class="agent-tag">A</span><div><span class="overline">LOCAL WORLD REPRESENTATION</span><h2 id="representation-title">What A knows</h2></div></div>
+      <div id="components" class="components"></div>
+      <div class="embedding-top"><span>Illustrative embedding</span><span>12 features → 16 values</span></div>
+      <div id="embedding" class="embedding" aria-label="Fixed projection embedding values"></div>
+      <div class="pipeline"><span>observe</span><i>→</i><span>encode</span><i>→</i><span id="pipeline-end">predict</span></div>
+      <p id="representation-note" class="panel-note">Fixed projection, not a trained latent. Colors show values, not semantic dimensions.</p>
+      <details><summary>Inspect the actual demo values</summary><pre id="raw-values"></pre></details>
+    </aside>
+    <div class="scene-tools">
+      <button id="recorded" type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#scan-eye"></use></svg><span class="button-label">Recorded model</span></button>
+      <button id="explore" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#move-3d"></use></svg><span class="button-label">Explore scene</span></button>
+      <button id="communication" type="button" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#radio"></use></svg><span class="button-label">Message on</span><span class="toggle-dot" aria-hidden="true"></span></button>
+      <button id="fullscreen" type="button" aria-label="Enter fullscreen" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#maximize"></use></svg><span class="button-label">Fullscreen</span></button>
+    </div>
+    <div class="legend"><span><i class="a-dot"></i>A · local view</span><span><i class="b-dot"></i>B · complementary view</span><span><i class="prediction-line"></i>illustrative prediction</span></div>
+    <section class="transport" aria-label="Story playback">
+      <nav id="chapters" class="chapters" aria-label="Story chapters"></nav>
+      <div class="playback">
+        <button id="restart" type="button" aria-label="Restart story"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#rotate-ccw"></use></svg><span class="button-label">Restart</span></button>
+        <button id="play" type="button" aria-label="Pause story"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#pause"></use></svg><span class="button-label">Pause</span></button>
+        <span id="time">00:00</span>
+        <input id="timeline" aria-label="Story timeline in seconds" type="range" min="0" max="64" value="0" step="0.1">
+        <span class="duration">01:04</span>
+        <button id="next" type="button" aria-label="Next chapter"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#skip-forward"></use></svg><span class="button-label">Next chapter</span></button>
       </div>
-      <div class="timeline-block">
-        <label class="timeline-label" for="timeline"><span id="time">t = 0.0 s</span>
-          <input id="timeline" type="range" min="0" max="31" value="0" step="1">
-        </label>
-        <div class="outcome-line">
-          <span class="outcome-key">effect: <b>+</b> helped <b>−</b> hurt <b>·</b> same</span>
-          <div id="outcome-track" class="outcome-track" aria-label="Message effect at each recorded tick"></div>
-        </div>
-      </div>
-      <span id="tick-state" class="tick-state"></span>
+      <div class="footer-note"><span>One shared scene. Different observations. Only the missing information.</span><span>Space: pause · arrow keys: seek</span></div>
     </section>
-
-    <section id="inspector" class="inspector" aria-live="polite">
-      <div class="inspector-heading">
-        <span class="eyebrow">SELECTED</span>
-        <h2 id="inspector-title">Message A → B</h2>
-      </div>
-      <div id="inspector-content" class="inspector-content"></div>
-      <details id="advanced">
-        <summary>Actual values and provenance</summary>
-        <div id="advanced-content"></div>
-      </details>
-      <button id="close-inspector" class="close-inspector" type="button" aria-label="Close inspector">×</button>
-    </section>
-
-    <div id="loading" class="loading" role="status">Loading recorded episode…</div>
-    <div id="error" class="error" role="alert" hidden></div>
+    <p id="announcement" class="sr-only" aria-live="polite"></p>
+    <div id="loading" class="loading" role="status"><span class="brand-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#route"></use></svg></span>Building the neighborhood…</div>
+    <div id="error" class="error" role="alert" hidden><h2>The 3D scene could not start.</h2><p id="error-copy"></p><a class="evidence-link" href="replay.html"><span>Open the recorded 2D evidence instead</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#external-link"></use></svg></a></div>
   </main>
+  <script type="module">
+    import('./story.js').catch(error => {
+      document.getElementById('loading').hidden = true;
+      document.getElementById('error').hidden = false;
+      document.querySelectorAll('button, input').forEach(control => { control.disabled = true; });
+      document.getElementById('labels').hidden = true;
+      document.getElementById('error-copy').textContent = `WebGL2 and local JavaScript modules are required. ${error.message}`;
+    });
+  </script>
 </body>
 </html>

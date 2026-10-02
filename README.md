@@ -1,130 +1,89 @@
-# Predictive Communication Between Distributed World Models
+<div align="center">
 
-> Two partially observing agents test whether a message improves the receiver's
-> next-target-position prediction enough to justify its communication cost.
+# predictive communication
 
-## Start here
+**What should an autonomous vehicle say when another vehicle cannot see?**
+
+<a href="https://github.com/AlperKartkaya/picture/tree/main/demo"><img src="https://img.shields.io/badge/explore_the_story-17211f?style=for-the-badge" alt="Explore the autonomous vehicle story"></a>
+<a href="./docs/book/_book/index.html"><img src="https://img.shields.io/badge/read_the_book-236a85?style=for-the-badge" alt="Read the book"></a>
+<a href="./docs/recordly-demo-tutorial.md"><img src="https://img.shields.io/badge/make_a_trailer-a9552a?style=for-the-badge" alt="Make a trailer"></a>
+
+<br>
+
+[![CI](https://github.com/AlperKartkaya/picture/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlperKartkaya/picture/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)
+![Status](https://img.shields.io/badge/status-research%20prototype-236a85?labelColor=17211f)
+
+</div>
+
+Two autonomous vehicles move through the same neighborhood but see different
+parts of it. Vehicle B can warn Vehicle A about a pedestrian hidden from A's
+local view. The Three.js viewer now inspects real learned outputs from a held-out synthetic
+vehicle-oriented experiment. The original cooperative-tracking experiment
+remains reproducible and separate.
+
+```text
+  B sees hidden motion ── selected message ──▶ A updates its prediction
+          ╲                                      ╱
+           └──────────── same world ────────────┘
+```
+
+## Try it
 
 ```bash
 uv sync
 uv run predictive-comm-ui
 ```
 
-The application opens directly into a real recorded world. Play, pause, step,
-or scrub while Agent A sees a target that Agent B cannot. Switch message
-strategies and compare the same world against no communication. Click an agent,
-prediction, or message to inspect the concrete data behind it.
-The comparison reference is selectable, so a learned message can also be
-replayed directly against structured state or another implemented baseline.
+The default Three.js scene loads `demo/data/vehicle-evidence.json`: recorded
+observations, learned embeddings, object predictive states, selected messages,
+and forecasts from a held-out test episode. Playback, six chapters, scrubbing,
+fullscreen, and a same-world zero-message intervention remain available.
+**Recorded model** toggles to the original illustrative story.
 
-The second scenario is an honest counterexample: Agent B gains direct sight
-while Agent A remains blind, yet the current protocol still sends. It opens on
-a recorded tick where the learned message makes B's prediction worse.
-
-For trajectory generation, training, and documentation rendering, launch the
-separate developer workbench:
+## Run the actual study
 
 ```bash
-uv run predictive-comm-workbench
+uv run python scripts/evaluate_vehicle_communication.py \
+  --config configs/communication/vehicle_predictive.yaml
+uv run python scripts/export_vehicle_replay.py \
+  --run-dir experiments/artifacts/vehicle_predictive \
+  --output demo/data/vehicle-evidence.json
 ```
 
-Start with **Understand one step** in the workbench. If its teaching data is
-missing, **Generate the missing teaching example** creates the small M2 fixture.
-**Run the basics** separately generates M1 data and trains the local predictor.
-The [workbench guide](docs/developer-workbench.md) explains which path to use.
+Two independently observed histories share model parameters, not observations:
+`observation16 → embedding24 → GRU48 → three object states16 → future positions`.
+B's receiver-conditioned network selects one object and encodes eight values;
+A's trained fusion changes its predictive state before the frozen forecast head.
+Fusion is per tick, not feedback into the next GRU update. The viewer compares
+**the same B6 weights with zeroed payload/selector** against the normal message;
+the separately trained no-communication B0 is a distinct experimental baseline.
 
-The replay JSON and rendered book are included in Git. Raw trajectories,
-checkpoints, and metrics under `experiments/artifacts/` are generated locally
-and are Git-ignored. You can explore the recorded replay before training anything;
-the workbench reports which local evidence files are present.
+The three-seed study includes B0–B6, episode-level train/validation/test splits,
+zero/shuffled messages and shuffled context, serialized packet costs, and
+artifact/source hashes. [Recorded results](experiments/vehicle_predictive/results.json)
+are preliminary and include a negative result: complementary-subset forecast
+ADE is **1.391 m for B6**, **1.361 m for B4**, and **0.723 m for B5 innovation**.
+B6's selector collapsed to a fixed object slot in each run; dynamic adaptive
+selection is not established.
 
-## Minimal experiment
+This is learned predictive communication on **scripted MPE2 particle motion**,
+with known object identities, exact visible positions, geometric occlusion and
+ideal synchronous transport. It is not trained driving, camera/LiDAR perception,
+measured radio behavior, safety, or external-data generalization evidence.
+The concept mode uses fixed browser-side rules; `demo/replay.html` preserves
+the historical tracking replay.
 
-```text
-moving target
-      │
-      ├── local observation [7] ──> sender
-      │
-      └── local observation [7] ──> receiver ──> predict target[t+1] [2]
-                                           ▲
-                                           │ optional message
-```
+## Keep going
 
-The first scientific check is deliberately simple:
+- [Autonomous-vehicle story](./demo/index.html)
+- [Recorded experiment replay](./demo/replay.html)
+- [Recorded replay GIF preview](./docs/media/replay.gif)
+- [Observation → embedding → prediction](./docs/book/04-embedding-pipeline.qmd)
+- [Record a polished project trailer](./docs/recordly-demo-tutorial.md)
+- [Developer workbench](./docs/developer-workbench.md)
+- [Research paper HTML](./docs/paper/_output/paper.html) · [PDF](./docs/paper/_output/paper.pdf) · [editable draft](./docs/paper/paper.qmd)
+- [Living technical book](./docs/book/_book/index.html)
+- [Architecture decisions](./docs/adr/)
 
-- **B0 — no communication:** the receiver carries forward its last locally seen
-  target position.
-- **B2 — ideal structured state:** four `float32` values
-  `[target_x, target_y, velocity_x, velocity_y]` provide an oracle upper bound.
-
-B2 reads simulator diagnostic state. It is not a deployable sensor and not a
-learned communicator. Its job is only to verify that the fixture contains useful
-information which one agent has and the other lacks.
-
-## What exists beyond the teaching trace
-
-The repository also contains recorded experiments for:
-
-- a small GRU that predicts the next local observation;
-- no communication versus an ideal structured upper bound;
-- raw, structured, full-state, and fixed-projection message comparisons;
-- explicit innovation and a learned receiver-conditioned message;
-- expected receiver-context byte accounting and a five-seed repetition.
-
-An exported snapshot of these experiments powers the interactive replay. Local
-result files, when present, are inspectable independently in the developer
-workbench. A missing M5 file does not hide an available M4 result.
-The context audit is expected-byte
-accounting, not a packet trace or radio simulation. The five-seed result is
-descriptive, not a general superiority or significance claim.
-
-## Reproduce from the terminal
-
-Run these from the repository root. Choose the experiment you need rather than
-running the entire list to open the UI. M4 generates its own data and trains its
-models; it does not require an earlier M1/M3 output. The M5 cost audit requires
-the M4 metrics file. Seed repetition reruns the configured protocol independently
-and takes more work than reading an existing result. Commands can replace their
-configured local output files; preserve a run separately if you need to keep it.
-
-```bash
-uv run pytest
-uv run python scripts/smoke_test.py
-uv run python scripts/generate_data.py --config configs/tracking.yaml
-uv run python scripts/train_world_model.py --config configs/world_model/gru.yaml
-uv run python scripts/evaluate_communication.py --config configs/communication/m2_structured.yaml
-uv run python scripts/evaluate_communication_baselines.py --config configs/communication/m3_baselines.yaml
-uv run python scripts/evaluate_learned_communication.py --config configs/communication/m4_receiver_conditioned.yaml
-uv run python scripts/evaluate_m5_cost.py --config configs/communication/m5_cost_audit.yaml
-uv run python scripts/evaluate_m5_seed_replication.py --config configs/communication/m5_seed_replication.yaml
-uv run python scripts/export_demo_replay.py
-uvx --from quarto-cli==1.10.18 quarto render docs/book
-```
-
-## Code map
-
-- `src/predictive_comm/envs/tracking.py` — deterministic two-agent fixture and
-  seven-value observation contract.
-- `src/predictive_comm/data.py` — trajectory tensors collected with a scripted,
-  non-learning policy.
-- `src/predictive_comm/world_models/gru.py` — the encoder, GRU, and prediction
-  head.
-- `src/predictive_comm/evaluation/communication.py` — transparent B0/B2 check.
-- `src/predictive_comm/evaluation/m3_baselines.py` — causal message comparisons.
-- `src/predictive_comm/evaluation/m4_learned.py` — learned-message experiment.
-- `src/predictive_comm/evaluation/m5_cost.py` — receiver-context accounting.
-- `src/predictive_comm/demo/replay.py` — artifact-to-replay data contract.
-- `demo/` — static world-first interactive experiment replay.
-- `src/predictive_comm/ui/app.py` — separate Streamlit developer workbench.
-- `experiments/artifacts/` — recorded metrics, checkpoints, figures, and
-  trajectories.
-- `docs/book/` — the living technical book.
-
-## Rendered book
-
-- [HTML](docs/book/_book/index.html)
-- [PDF](docs/book/_book/Predictive-Communication-Between-Distributed-World-Models.pdf)
-
-This is controlled software evidence. It does not establish physical-vehicle,
-hardware-in-the-loop, live-network, deployment, or broad-generalization
-acceptance.
+<p align="center"><sub>Small models. Visible evidence. Honest failure cases.</sub></p>

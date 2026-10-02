@@ -1,0 +1,24 @@
+project:
+  type: default
+  output-dir: _output
+  render:
+    - paper.qmd
+
+format:
+  html:
+    html-math-method: mathml
+    toc: true
+    number-sections: true
+    code-fold: true
+  pdf:
+    documentclass: article
+    papersize: a4
+    geometry: margin=25mm
+    pdf-engine: tectonic
+    keep-tex: false
+
+bibliography: references.bib
+
+execute:
+  echo: false
+  warning: false

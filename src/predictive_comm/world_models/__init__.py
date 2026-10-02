@@ -1,5 +1,15 @@
 """Project-owned predictive world-model implementations."""
 
-from .gru import LocalPredictiveGRU, WorldModelOutput, prediction_loss
+from .gru import (
+    LocalPredictiveGRU,
+    ObservationEmbedding,
+    WorldModelOutput,
+    prediction_loss,
+)
 
-__all__ = ["LocalPredictiveGRU", "WorldModelOutput", "prediction_loss"]
+__all__ = [
+    "LocalPredictiveGRU",
+    "ObservationEmbedding",
+    "WorldModelOutput",
+    "prediction_loss",
+]

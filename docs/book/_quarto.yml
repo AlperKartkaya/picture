@@ -11,6 +11,7 @@ book:
     - 01-project-question.qmd
     - 02-multi-agent-setting.qmd
     - 03-world-models.qmd
+    - 04-embedding-pipeline.qmd
     - 05-communication.qmd
     - 06-representations.qmd
     - 08-implementation.qmd

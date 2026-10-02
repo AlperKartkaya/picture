@@ -1,0 +1,117 @@
+## Recorded preliminary result
+
+These measurements come from three independently trained synthetic particle-world runs in `experiments/vehicle_predictive/results.json` (the tracked copy of the recorded replication artifact). Values are arithmetic mean ± sample standard deviation across seeds 0, 1, and 2. Lower is better. With only three in-distribution runs, these are descriptive measurements, not significance or generalization claims.
+
+### Main comparison
+
+| Method | Bytes/tick | All ADE | Hidden ADE | Complementary ADE | Visible ADE |
+|---|---:|---:|---:|---:|---:|
+| B0 | 0 | 1.455 ± 0.156 | 1.204 ± 0.015 | 1.411 ± 0.013 | 1.584 ± 0.239 |
+| B1 | 71 | 0.970 ± 0.021 | 0.979 ± 0.075 | 1.042 ± 0.075 | 0.964 ± 0.023 |
+| B2 | 79 | 0.917 ± 0.068 | 0.868 ± 0.128 | 0.864 ± 0.135 | 0.941 ± 0.059 |
+| B3 | 199 | 1.267 ± 0.207 | 1.204 ± 0.088 | 1.375 ± 0.107 | 1.299 ± 0.269 |
+| B4 | 39 | 1.118 ± 0.144 | 1.184 ± 0.070 | 1.361 ± 0.080 | 1.086 ± 0.183 |
+| B5 | 102 | 0.989 ± 0.059 | 0.765 ± 0.058 | 0.723 ± 0.069 | 1.103 ± 0.063 |
+| B6 | 110 | 1.180 ± 0.141 | 1.211 ± 0.057 | 1.391 ± 0.067 | 1.164 ± 0.183 |
+
+*ADE in meters; mean ± sample standard deviation over three seeds.*
+
+| Method | All FDE | Complementary FDE |
+|---|---:|---:|
+| B0 | 1.534 ± 0.151 | 1.622 ± 0.034 |
+| B1 | 1.061 ± 0.028 | 1.233 ± 0.127 |
+| B2 | 1.009 ± 0.084 | 1.015 ± 0.174 |
+| B3 | 1.352 ± 0.190 | 1.600 ± 0.095 |
+| B4 | 1.217 ± 0.143 | 1.577 ± 0.113 |
+| B5 | 1.085 ± 0.090 | 0.886 ± 0.119 |
+| B6 | 1.274 ± 0.130 | 1.606 ± 0.086 |
+
+*FDE at 2.0 s in meters; mean ± sample standard deviation over three seeds.*
+
+On the complementary sender-sees/receiver-blind subset, B0 measured 1.411 m ADE. B2 causal tracks reduced this to 0.864 m and B5 aligned innovation to 0.723 m. B4 measured 1.361 m, while B6 measured 1.391 m. B6 therefore did not beat B4 or the strongest structured references in this experiment. Over all test examples, B4 measured 1.118 m and B6 measured 1.180 m ADE.
+
+The B6–B4 ADE difference was positive (worse for B6) for all three seeds on the all-example and complementary subsets. This result does not establish that receiver conditioning is ineffective in general: B4 and B6 have different encoders and selection behavior, and the current comparison does not isolate conditioning as a single factor.
+
+### Per-seed ADE
+
+| Seed | B0 | B1 | B2 | B3 | B4 | B5 | B6 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 1.340 | 0.973 | 0.952 | 1.186 | 1.042 | 1.044 | 1.057 |
+| 1 | 1.633 | 0.989 | 0.960 | 1.502 | 1.284 | 0.997 | 1.334 |
+| 2 | 1.391 | 0.946 | 0.838 | 1.112 | 1.028 | 0.926 | 1.148 |
+
+*All-example ADE in meters.*
+
+| Seed | B0 | B1 | B2 | B3 | B4 | B5 | B6 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 1.425 | 0.981 | 0.830 | 1.282 | 1.278 | 0.720 | 1.317 |
+| 1 | 1.398 | 1.125 | 1.014 | 1.492 | 1.437 | 0.793 | 1.448 |
+| 2 | 1.412 | 1.019 | 0.750 | 1.349 | 1.369 | 0.655 | 1.408 |
+
+*Complementary sender-sees/receiver-blind ADE in meters.*
+
+### Fixed-subset counts
+
+| Seed | All object-ticks | Receiver hidden | Sender sees / receiver blind | Receiver visible |
+|---:|---:|---:|---:|---:|
+| 0 | 1440 | 474 | 308 | 966 |
+| 1 | 1440 | 493 | 328 | 947 |
+| 2 | 1440 | 491 | 316 | 949 |
+
+Subset membership is derived once from the recorded visibility tensor and reused for every method. The counts differ by seed because scripted initial conditions and motion jitter change visibility.
+
+### Message and context interventions
+
+| Method | Intervention | All ADE (m) | Complementary ADE (m) |
+|---|---|---:|---:|
+| B4 bottleneck | normal | 1.118 ± 0.144 | 1.361 ± 0.080 |
+| B4 bottleneck | zero message | 2.058 ± 0.439 | 2.547 ± 0.908 |
+| B4 bottleneck | shuffled message | 1.852 ± 0.066 | 2.480 ± 0.111 |
+| B6 conditioned message | normal | 1.180 ± 0.141 | 1.391 ± 0.067 |
+| B6 conditioned message | zero message | 1.768 ± 0.094 | 1.581 ± 0.086 |
+| B6 conditioned message | shuffled message | 1.901 ± 0.124 | 2.299 ± 0.065 |
+| B6 conditioned message | shuffled sender-side receiver context | 1.552 ± 0.288 | 1.759 ± 0.270 |
+
+Within B6, the normal message outperformed its zero-message and shuffled-message interventions on both displayed subsets. Shuffling the receiver-context copy supplied to the B6 sender encoder/selector also degraded B6 relative to normal; the receiver fusion still received its aligned local context. These interventions show that the fitted B6 computation used example-aligned message and sender-conditioning context, but they do not independently establish a benefit from receiver conditioning over another encoder or selector.
+
+### Selector behavior
+
+| Seed | Object 0 selections | Object 1 selections | Object 2 selections | Test ticks |
+|---:|---:|---:|---:|---:|
+| 0 | 480 | 0 | 0 | 480 |
+| 1 | 480 | 0 | 0 | 480 |
+| 2 | 0 | 480 | 0 | 480 |
+
+B6 collapsed to one fixed object slot within each run: object 0 for seeds 0 and 1, and object 1 for seed 2. No within-run dynamic receiver-adaptive selection was established. The learned residual fusion is genuine, but this selector behavior prevents interpreting the run as evidence that B6 learned to choose a different needed object over time.
+
+### Run configuration and model size
+
+| Setting | Recorded value |
+|---|---|
+| Independent seeds | 0, 1, 2 |
+| Episodes per seed | 96 |
+| Episode length | 24 ticks |
+| Split | train 0:57; validation 57:76; test 76:96 |
+| Simulator step | 0.25 s |
+| Forecast offsets | 2, 4, 8 ticks (0.5, 1.0, 2.0 s) |
+| Sensor range | 18 m |
+| Local-world-model epochs | 40 maximum, validation checkpoint selected |
+| Communication epochs | 80 maximum, validation checkpoint selected |
+| Learning rate | 0.003 |
+| Local world-model parameters | 13,806 |
+
+| Method | Trainable communication/fusion parameters |
+|---|---:|
+| B0 no communication | 3,040 |
+| B1 raw observation | 3,424 |
+| B2 causal tracks | 3,520 |
+| B3 full object states | 4,960 |
+| B4 bottleneck | 5,784 |
+| B5 aligned innovation | 2,944 |
+| B6 conditioned message | 6,105 |
+
+B0 and B4 use the same receiver-fusion input width, but B4 has an additional sender encoder; their total parameter counts are not matched. B4's 110-byte `counterfactual_context_charge_bytes_per_tick` field is accounting only: no second B4 prediction with a delivered context packet was executed, and it is not a matched-information control.
+
+### Evidence boundary
+
+The measurements support a narrow result: communication can improve future-position prediction in this synthetic fixture, and the explicit causal B2/B5 messages were stronger than the tested learned B6 design on the complementary subset. They do not support driving-safety, real-network, external-dataset, selector-generalization, or state-of-the-art claims. The fused object state is used for the current tick's forecast and is not fed into the next GRU update.

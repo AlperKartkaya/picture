@@ -54,20 +54,44 @@ visibility:            [B, T, A]
 `B` is episodes, `T` time, and `A` agents. Ground truth and visibility are
 diagnostics; they are not silently appended to the model input.
 
-## 4. Update predictive memory
+## 4. Make the model stages inspectable
 
-`LocalPredictiveGRU.forward` reshapes the agent axis so the same network processes
-each agent independently:
+`LocalPredictiveGRU.forward` is an orchestration method rather than a hidden
+monolith. It calls four project-owned stages:
 
 ```text
-observations [B,T,A,7]
-actions      [B,T,A,2]
-    -> encode observations
-    -> concatenate actions
-    -> recurrent update
-latent       [B,T,A,64]
-prediction   [B,T,A,7]
+embed_observations(observations)
+    -> observation_embeddings [B,T,A,32]
+
+build_recurrent_inputs(embeddings, actions)
+    -> recurrent_inputs [B,T,A,34]
+
+update_predictive_state(recurrent_inputs)
+    -> latent [B,T,A,64]
+
+predict_next_observations(latent)
+    -> predictions [B,T,A,7]
 ```
+
+The first stage applies `Linear(7, 32)` followed by `ReLU`. It does not inspect
+ground truth, visibility diagnostics, or another agent's tensor. The second
+stage appends the two-value action. The third stage reorders the data to
+`[B*A,T,34]` so one shared GRU processes each agent's time sequence while
+keeping hidden state separate. The final stage maps predictive state back to
+the seven-value observation space.
+
+The forward result exposes the intermediate tensors rather than hiding them:
+
+```python
+output.embedding_pre_activations  # [B,T,A,32]
+output.observation_embeddings  # [B,T,A,32]
+output.recurrent_inputs         # [B,T,A,34]
+output.latent                   # [B,T,A,64]
+output.predictions              # [B,T,A,7]
+```
+
+Use `uv run python scripts/inspect_world_model.py` for one concrete trace,
+including the values before and after the embedding's ReLU.
 
 The training loop performs a deterministic episode split. The first portion is
 used for gradient updates; the held-out portion is used for validation and an
@@ -174,7 +198,66 @@ to different contents. Read the provenance on each result and reproduce the
 dependent audit when you intend to compare it with a new run. The UI does not
 certify that separately saved files belong to one experiment.
 
-## 8. Verify boundaries
+## 8. Separate the vehicle story from scientific evidence
+
+The default browser route now explains the motivating use case with autonomous
+road vehicles. It does not replace the cooperative-tracking environment or add
+a vehicle dataset, controller, perception model, or training run.
+
+```text
+demo/index.html
+    -> story.css
+    -> story.js
+        -> story-state.mjs
+        -> vendor/three/three.module.js
+        -> vendor/three/three.core.js
+        -> vendor/three/RoomEnvironment.js
+    -> vendor/lucide/sprite.svg
+```
+
+`story-state.mjs` is the inspectable source of **concept-mode** explanatory state. One
+deterministic clock drives neighborhood motion and the six chapters. The module
+uses geometric visibility, projects hand-authored scene features through a
+fixed matrix, and applies an explicit future-intersection rule that selects the
+pedestrian's current position and velocity for the B → A message. The
+projection values are therefore illustrative embeddings, not outputs learned by
+the GRU, a communication network, or a semantic probe.
+
+`story.js` renders concept state or validated recorded-model state with locally vendored Three.js 0.186.1. The
+neighborhood, vehicles, villas, trees, signals, and pedestrians are project-owned
+procedural geometry; the browser does not download external models. Cars reuse
+beveled body/cabin geometry and physically based paint and glass materials. A
+local `RoomEnvironment` is filtered once by Three.js's PMREM generator to supply
+fixed studio reflections. This is a rendering input, not a live reflection,
+camera feed, perception output, or measured property of the scene.
+
+`story.css` owns the grounded dusk presentation and responsive controls.
+Playback, scrubbing, chapter jumps, and the no-message comparison all read the
+same derived state rather than maintaining separate simulations. The fullscreen
+button uses the browser's native Fullscreen API and changes no scientific or
+story state. Control icons come from a locally vendored Lucide subset; the full
+ISC and inherited Feather MIT notices remain in `demo/vendor/lucide/LICENSE`.
+
+The story keeps the roles stable: Vehicle A is the receiver and Vehicle B is the
+sender. It first shows ordinary traffic, then A's incomplete local
+representation, B's complementary view, the predicted information need, the
+selected B → A message, and a final view that combines A's fusion with its wider
+prediction. The message animation explains information flow; it does not
+measure latency, airtime, packet reliability, or vehicle safety.
+
+The earlier artifact-backed replay remains at `demo/replay.html` with
+`demo/app.js`, `demo/styles.css`, and `demo/data/*.json`. That route still
+consumes `predictive-comm-replay/v1`, exposes provenance, and compares recorded
+predictions in the same tracking world. In short:
+
+| Surface | What it establishes | What it does not establish |
+|---|---|---|
+| Three.js concept mode | A concrete explanation of predictive communication | Learned embeddings or scientific performance |
+| Three.js recorded-model mode | Inspection of saved learned states, messages and forecasts from the vehicle fixture | Trained driving, radio behavior or broad generalization |
+| Recorded tracking replay | Behavior of exported repository artifacts for selected tracking episodes and methods | Physical vehicles, live networks, or broad generalization |
+| Python experiment pipeline | Reproducible vehicle-oriented and historical cooperative-tracking studies | A production autonomy stack |
+
+## 9. Verify boundaries
 
 - `tests/test_tracking_env.py`: environment contract and determinism
 - `tests/test_data.py`: trajectory shapes and serialization
@@ -182,7 +265,60 @@ certify that separately saved files belong to one experiment.
 - `tests/test_communication.py`: masks, cost accounting, and baselines
 - `tests/test_ui_services.py`: artifact persistence and teaching trace
 - `tests/test_ui.py`: reader-facing workbench structure
+- `tests/test_vehicle_story.mjs`: pure story state, occlusion, selection, and
+  same-world no-message behavior
+- `tests/test_demo_replay.py`: replay schema, static shell semantics, and launch
+  behavior for both browser routes
 
 Frameworks own tensor operations, optimization, plotting, and browser widgets.
 Project code owns the scientific target, information boundary, message
 definitions, and evidence claims.
+
+
+## 10. Learned vehicle-oriented research lane
+
+The new lane preserves tracking M0–M5 and reuses MPE2 particle integration
+rather than introducing a vehicle simulator. It is a controlled vector fixture:
+two observer particles, three known-identity pedestrians, seeded piecewise
+motion, range sensing and line-segment/AABB occlusion. Signals are exogenous;
+vehicles do not perform driving control. Future labels are sampled at actual
+`t+2`, `t+4`, `t+8` simulator steps (0.5, 1 and 2 s), not constant-velocity labels.
+
+```text
+envs/neighborhood.py → vehicle_data.py
+  observations[E,T,2,16], current desired velocities[E,T,2,2]
+  future global position targets[E,T,3,3,2]
+world_models/vehicle.py
+  shared observation encoder16→24
+  independent local GRU histories → state48 → three object states16
+  shared forecast head16→three future positions
+  frozen local predictor → B0–B6 message/fusion heads
+  B6: sender object state + delivered receiver context16
+      → one selected object + learned message8
+      → receiver object-state residual → frozen forecast head
+evaluation/vehicles.py
+  train/validation/test episodes; validation checkpoint selection
+  held-out ADE/FDE metres; fixed visibility subsets; zero/shuffle/context tests
+  exact application packet serialization: 7-byte header + float32 values
+```
+
+The local GRUs do not access the other observer's history. Ground-truth future
+positions supervise training and scoring, never messaging inputs. Visible
+pedestrian velocity is estimated from past visible positions for causal tracks;
+true velocity is not supplied to the observation. Fusion is per tick, not fed
+back into the next GRU state. Learned dimensions are not human-labeled semantics.
+
+Reproduce with `scripts/evaluate_vehicle_communication.py` and
+`configs/communication/vehicle_predictive.yaml`; export the fixed first held-out
+occluded-crossing episode with `scripts/export_vehicle_replay.py`.
+`demo/vehicle-recording.mjs` validates and adapts that recording without running
+a model in the browser. The recorded before comparison is **same B6 weights with
+zeroed payload and selector**, not a separately trained no-message baseline.
+Paths and SHA-256 hashes connect the recording to trajectories, predictions and
+checkpoint. `experiments/vehicle_predictive/results.json` also captures config,
+source hashes, split, seeds and a truthful dirty-tree flag.
+
+The initial selector collapses to one fixed slot per run. This is a working
+learned information path, not evidence that dynamic object selection succeeds.
+See the [paper draft](../paper/paper.qmd) for the complete protocol and explicitly
+unfinished external-data, calibration and robustness work.

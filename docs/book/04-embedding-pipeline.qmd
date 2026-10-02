@@ -1,0 +1,238 @@
+# From observation to embedding
+
+An embedding is not a magical “understanding vector.” In this repository it is
+one small, learned transformation with a precise input, output, parameter set,
+and objective.
+
+> **Project decision:** start with seven-value vector observations so every
+> number can be inspected before introducing images or a pretrained encoder.
+
+## The input is a typed vector
+
+At one time step, each agent receives a `float32` vector with seven values:
+
+| Index | Name | Meaning |
+| ---: | --- | --- |
+| `0:2` | agent position | the agent's `(x, y)` position |
+| `2:4` | agent velocity | the previous action applied as `(v_x, v_y)` |
+| `4:6` | relative target | target position minus agent position, or zero when hidden |
+| `6` | visibility | `1` when the target is in range, otherwise `0` |
+
+The environment defines this contract in
+`src/predictive_comm/envs/tracking.py`. The data collector stacks it into:
+
+```text
+one observation:       [7]
+all agents, one step:   [A, 7]       A = 2
+one episode:            [T, A, 7]
+training batch:         [B, T, A, 7]
+```
+
+The model receives `observations` and `actions`. It does **not** receive
+`ground_truth_state` or `visibility` as extra features. Those arrays are saved
+for evaluation and explanation only.
+
+## What “embedding” means here
+
+For one observation $o \in \mathbb{R}^7$, the project computes:
+
+$$
+h = W o + b,
+\qquad
+e = \operatorname{ReLU}(h).
+$$
+
+With the default configuration:
+
+```text
+o: observation       [7]
+W: learned matrix     [32, 7]
+b: learned bias       [32]
+h: linear output      [32]
+e: embedding          [32]
+```
+
+The embedding is therefore a 32-value learned vector. The linear layer has
+`7 × 32 + 32 = 256` trainable parameters. ReLU has no trainable parameters.
+
+This is an ordinary neural-network layer:
+
+```python
+projected = projection(observation)
+embedding = ReLU(projected)
+```
+
+The project does not assign a human meaning to individual embedding positions.
+The network may distribute position, velocity, and visibility information over
+many values. We can test what the whole vector makes recoverable, but we should
+not call “dimension 7” velocity without an intervention or probe.
+
+## The exact project-owned code
+
+The embedding implementation is `ObservationEmbedding`. The class lives in
+`src/predictive_comm/world_models/gru.py`:
+
+```python
+stage = model.observation_embedding
+projected, embedding = stage.forward_with_projection(observation)
+```
+
+For a full batch, `embed_observations` temporarily flattens the leading
+dimensions so one shared projection handles every agent at every time step:
+
+```text
+observations       [B, T, A, 7]
+        reshape    [B*T*A, 7]
+        Linear     [B*T*A, 32]
+        ReLU       [B*T*A, 32]
+        reshape    [B, T, A, 32]
+```
+
+The reshape does not mix examples. It only makes the final feature dimension
+visible to `nn.Linear`, then restores the original batch/time/agent structure.
+All agents use the same projection weights.
+
+The public helper is useful when learning or debugging the model:
+
+```python
+embeddings = model.embed_observations(observations)
+assert embeddings.shape == (B, T, A, 32)
+```
+
+Run a concrete trace without training a large experiment:
+
+```bash
+uv run python scripts/inspect_world_model.py
+```
+
+The script prints one real observation, the values before ReLU, the resulting
+embedding, every intermediate tensor shape, and the parameter count. Values
+depend on the configured seed; the shape contract does not.
+
+## Embedding is not yet memory
+
+The embedding describes the current observation. It does not remember earlier
+observations. The world-model pipeline adds actions and temporal memory:
+
+```text
+observation [B,T,A,7]
+        |
+        v
+observation embedding [B,T,A,32]
+        +-- concatenate action [B,T,A,2]
+        v
+GRU input [B,T,A,34]
+        +-- reorder to [B*A,T,34]
+        v
+GRU output / predictive state [B,T,A,64]
+        |
+        v
+next-observation prediction [B,T,A,7]
+```
+
+The action is concatenated after embedding because the model should predict
+what happens given both what the agent observed and what it did. The GRU is
+then run as `B*A` independent sequences:
+
+- parameters are shared between agents;
+- hidden state is separate for Agent A and Agent B;
+- no communication enters this M1 local predictor;
+- the time dimension remains ordered inside each agent stream.
+
+`WorldModelOutput` returns the intermediate values explicitly:
+
+```python
+output = model(observations, actions)
+output.embedding_pre_activations  # [B,T,A,32]
+output.observation_embeddings  # [B,T,A,32]
+output.recurrent_inputs         # [B,T,A,34]
+output.latent                   # [B,T,A,64]
+output.predictions              # [B,T,A,7]
+```
+
+This is deliberate observability, not a second model. The returned tensors are
+the tensors already used by the forward pass.
+
+## What is learned, and what is not?
+
+| Component | Learned? | Role |
+| --- | --- | --- |
+| Observation projection `7 → 32` | yes | creates the current-step embedding |
+| ReLU | no | clips negative projected values to zero |
+| GRU `34 → 64` | yes | updates temporal predictive memory |
+| Prediction head `64 → 7` | yes | predicts the next local observation |
+| Data collection policy | no | deterministic scripted pursuit |
+| Environment dynamics | no | fixed simulator rules |
+| Ground-truth state | no | diagnostic/evaluation-only signal |
+
+The default model has:
+
+```text
+observation projection:  256 parameters
+GRU memory:            19,200 parameters
+prediction head:          455 parameters
+total:                 19,911 parameters
+```
+
+No pretrained visual encoder is downloaded. No image encoder is frozen. Every
+trainable parameter listed above is optimized by the project-owned training
+loop.
+
+## What objective trains the embedding?
+
+The model is trained to predict the recorded next observation. For target
+$o_{t+1}$ and prediction $\hat{o}_{t+1}$, the loss is:
+
+$$
+\mathcal{L}_{\text{obs}}
+= \operatorname{mean}\left((\hat{o}_{t+1} - o_{t+1})^2\right).
+$$
+
+The gradient flows backwards through the prediction head, GRU, action
+concatenation, ReLU, and linear projection. Therefore the embedding is not
+trained by a separate “embedding loss”; it changes because it helps the full
+pipeline predict the next observation.
+
+During training, the model receives recorded observations at every time step
+(teacher forcing). During rollout, the model receives its own previous
+prediction instead. The latter tests whether the learned state remains useful
+when small errors accumulate.
+
+## Embedding, latent, and message are different objects
+
+The repository uses three names intentionally:
+
+```text
+observation embedding  = current observation after Linear + ReLU
+predictive latent       = recurrent state after history + action
+communication message   = values selected/transformed for another agent
+```
+
+The current M3/M4 communication experiments send or transform the **predictive
+latent**, not the raw 32-value observation embedding. A future experiment may
+communicate an embedding, latent, residual, structured track, or another
+representation; the payload must be identified explicitly each time.
+
+## What this milestone does not claim
+
+This M1 model is intentionally not:
+
+- a JEPA, because it predicts observations rather than target embeddings;
+- a visual world model, because the input is a small state-like vector;
+- a complete physical simulator or aircraft model;
+- a Kalman-filter comparison;
+- a communication protocol;
+- proof that a neural embedding is better than an explicit state estimator.
+
+The point of this milestone is narrower: make the input, embedding operation,
+temporal state, prediction target, and gradient path inspectable before adding
+perception or communication complexity.
+
+## Code map
+
+- `src/predictive_comm/envs/tracking.py` — seven-value observation contract.
+- `src/predictive_comm/data.py` — trajectory collection and NumPy shapes.
+- `src/predictive_comm/world_models/gru.py` — embedding, GRU, and prediction head.
+- `src/predictive_comm/training.py` — teacher-forced loss and episode split.
+- `scripts/inspect_world_model.py` — one-command tensor trace.
+- `tests/test_world_model.py` — shape and projection/ReLU behavior checks.

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>5&nbsp; The blind spot creates a communication problem – Predictive Communication Between Distributed World Models</title>
+<title>6&nbsp; The blind spot creates a communication problem – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -23,7 +23,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 </style>
@@ -37,7 +37,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
 <link href="./06-representations.html" rel="next">
-<link href="./03-world-models.html" rel="prev">
+<link href="./04-embedding-pipeline.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -117,8 +117,8 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-communication.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-communication.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -132,7 +132,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Predictive Communication Between Distributed World Models</a> 
+      <a href="./">Predictive Communication Between Distributed World Models</a>
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -140,90 +140,96 @@ window.Quarto = {
         <div id="quarto-search" class="" title="Search"></div>
         </div>
         </div>
-    <div class="sidebar-menu-container"> 
+    <div class="sidebar-menu-container">
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./02-multi-agent-setting.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">What each agent can observe</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./03-world-models.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
+  <a href="./04-embedding-pipeline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">From observation to embedding</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="./05-communication.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./06-representations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./08-implementation.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Follow one transition through the code</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./07-experimental-design.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to make the comparison fair</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./09-interpretability.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">How to ask what a learned message contains</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./04-jepa.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Why predict representations instead of observations?</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./10-results.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Worked evidence from the repository</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./11-failures-and-lessons.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Failure modes and lessons</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./12-related-work.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">How to read related work</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
+  <div class="sidebar-item-container">
   <a href="./glossary.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
   </div>
 </li>
     </ul>
@@ -234,17 +240,17 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
-   
+
   <ul>
-  <li><a href="#begin-with-two-transparent-cases" id="toc-begin-with-two-transparent-cases" class="nav-link active" data-scroll-target="#begin-with-two-transparent-cases"><span class="header-section-number">5.1</span> Begin with two transparent cases</a>
+  <li><a href="#begin-with-two-transparent-cases" id="toc-begin-with-two-transparent-cases" class="nav-link active" data-scroll-target="#begin-with-two-transparent-cases"><span class="header-section-number">6.1</span> Begin with two transparent cases</a>
   <ul class="collapse">
-  <li><a href="#no-communication" id="toc-no-communication" class="nav-link" data-scroll-target="#no-communication"><span class="header-section-number">5.1.1</span> No communication</a></li>
-  <li><a href="#ideal-structured-message" id="toc-ideal-structured-message" class="nav-link" data-scroll-target="#ideal-structured-message"><span class="header-section-number">5.1.2</span> Ideal structured message</a></li>
+  <li><a href="#no-communication" id="toc-no-communication" class="nav-link" data-scroll-target="#no-communication"><span class="header-section-number">6.1.1</span> No communication</a></li>
+  <li><a href="#ideal-structured-message" id="toc-ideal-structured-message" class="nav-link" data-scroll-target="#ideal-structured-message"><span class="header-section-number">6.1.2</span> Ideal structured message</a></li>
   </ul></li>
-  <li><a href="#from-an-upper-bound-to-causal-messages" id="toc-from-an-upper-bound-to-causal-messages" class="nav-link" data-scroll-target="#from-an-upper-bound-to-causal-messages"><span class="header-section-number">5.2</span> From an upper bound to causal messages</a></li>
-  <li><a href="#receiver-conditioning" id="toc-receiver-conditioning" class="nav-link" data-scroll-target="#receiver-conditioning"><span class="header-section-number">5.3</span> Receiver conditioning</a></li>
-  <li><a href="#the-hidden-assumption-in-receiver-context" id="toc-the-hidden-assumption-in-receiver-context" class="nav-link" data-scroll-target="#the-hidden-assumption-in-receiver-context"><span class="header-section-number">5.4</span> The hidden assumption in receiver context</a></li>
-  <li><a href="#repository-mapping" id="toc-repository-mapping" class="nav-link" data-scroll-target="#repository-mapping"><span class="header-section-number">5.5</span> Repository mapping</a></li>
+  <li><a href="#from-an-upper-bound-to-causal-messages" id="toc-from-an-upper-bound-to-causal-messages" class="nav-link" data-scroll-target="#from-an-upper-bound-to-causal-messages"><span class="header-section-number">6.2</span> From an upper bound to causal messages</a></li>
+  <li><a href="#receiver-conditioning" id="toc-receiver-conditioning" class="nav-link" data-scroll-target="#receiver-conditioning"><span class="header-section-number">6.3</span> Receiver conditioning</a></li>
+  <li><a href="#the-hidden-assumption-in-receiver-context" id="toc-the-hidden-assumption-in-receiver-context" class="nav-link" data-scroll-target="#the-hidden-assumption-in-receiver-context"><span class="header-section-number">6.4</span> The hidden assumption in receiver context</a></li>
+  <li><a href="#repository-mapping" id="toc-repository-mapping" class="nav-link" data-scroll-target="#repository-mapping"><span class="header-section-number">6.5</span> Repository mapping</a></li>
   </ul>
 </nav>
     </div>
@@ -253,29 +259,29 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></h1>
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">The blind spot creates a communication problem</span></h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
-    
-  
-    
+
+
+
   </div>
-  
+
 
 
 </header>
 
 
 <p>Memory helps an agent use its own past. It cannot reveal a target that only the other agent currently sees. At that point communication is not an architectural decoration; it is a possible source of missing evidence.</p>
-<section id="begin-with-two-transparent-cases" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="begin-with-two-transparent-cases"><span class="header-section-number">5.1</span> Begin with two transparent cases</h2>
+<section id="begin-with-two-transparent-cases" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="begin-with-two-transparent-cases"><span class="header-section-number">6.1</span> Begin with two transparent cases</h2>
 <p>Before learning a message, compare two cases whose behavior can be checked by hand.</p>
-<section id="no-communication" class="level3" data-number="5.1.1">
-<h3 data-number="5.1.1" class="anchored" data-anchor-id="no-communication"><span class="header-section-number">5.1.1</span> No communication</h3>
+<section id="no-communication" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="no-communication"><span class="header-section-number">6.1.1</span> No communication</h3>
 <p>The receiver carries forward its last locally observed target position.</p>
 <pre class="text"><code>last receiver sighting: [0.10, 0.20]
 message:                none
@@ -283,8 +289,8 @@ next prediction:        [0.10, 0.20]
 payload:                0 bytes</code></pre>
 <p>This is causal and cheap, but it ignores motion after the last sighting.</p>
 </section>
-<section id="ideal-structured-message" class="level3" data-number="5.1.2">
-<h3 data-number="5.1.2" class="anchored" data-anchor-id="ideal-structured-message"><span class="header-section-number">5.1.2</span> Ideal structured message</h3>
+<section id="ideal-structured-message" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="ideal-structured-message"><span class="header-section-number">6.1.2</span> Ideal structured message</h3>
 <p>The sender supplies current target position and velocity:</p>
 <pre class="text"><code>message = [target_x, target_y, velocity_x, velocity_y]
 shape   = [4]
@@ -297,8 +303,8 @@ cost    = 4 values * 4 bytes = 16 bytes</code></pre>
 <p>In the deterministic fixture this prediction is exact. That does <strong>not</strong> make the message realistic: the evaluator reads diagnostic simulator state. It is an oracle upper bound whose only purpose is to answer “could information from the other side help at all?”</p>
 </section>
 </section>
-<section id="from-an-upper-bound-to-causal-messages" class="level2" data-number="5.2">
-<h2 data-number="5.2" class="anchored" data-anchor-id="from-an-upper-bound-to-causal-messages"><span class="header-section-number">5.2</span> From an upper bound to causal messages</h2>
+<section id="from-an-upper-bound-to-causal-messages" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="from-an-upper-bound-to-causal-messages"><span class="header-section-number">6.2</span> From an upper bound to causal messages</h2>
 <p>A deployable sender should construct a message from information it actually possesses. Several progressively less explicit choices are useful comparisons:</p>
 <ol type="1">
 <li><strong>Raw local observation:</strong> send the sender’s seven observed values.</li>
@@ -311,8 +317,8 @@ cost    = 4 values * 4 bytes = 16 bytes</code></pre>
 <p>This list is introduced after the transparent cases because each choice answers a concrete question: send measurements, state estimates, internal features, differences, or receiver-specific information?</p>
 <p>The current structured-track evaluator computes the prediction directly from the local track and charges the four fields that would be transmitted. Its 16-byte value is payload accounting, not evidence of packet serialization or delivery through a channel.</p>
 </section>
-<section id="receiver-conditioning" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="receiver-conditioning"><span class="header-section-number">5.3</span> Receiver conditioning</h2>
+<section id="receiver-conditioning" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="receiver-conditioning"><span class="header-section-number">6.3</span> Receiver conditioning</h2>
 <p>The same fact is not equally useful to every receiver. If B already knows the target position but lacks velocity, repeating position wastes payload. A receiver-conditioned communicator has the form</p>
 <p><span class="math display">\[
 m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
@@ -324,8 +330,8 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
 \]</span></p>
 <p>In the current experiment, the communicator and prediction head are learned while the local GRU is frozen. Gradients update the message projection and receiver head, not the world model. This isolates the message representation question.</p>
 </section>
-<section id="the-hidden-assumption-in-receiver-context" class="level2" data-number="5.4">
-<h2 data-number="5.4" class="anchored" data-anchor-id="the-hidden-assumption-in-receiver-context"><span class="header-section-number">5.4</span> The hidden assumption in receiver context</h2>
+<section id="the-hidden-assumption-in-receiver-context" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="the-hidden-assumption-in-receiver-context"><span class="header-section-number">6.4</span> The hidden assumption in receiver context</h2>
 <p>Receiver conditioning requires the sender to obtain <span class="math inline">\(c_B\)</span>. The current software experiment supplies this context from simulator-side state. Treating it as free would make the learned message look cheaper than the complete information exchange.</p>
 <p>The repository therefore records two costs:</p>
 <pre class="text"><code>measured message payload
@@ -333,8 +339,8 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
 = effective bytes per evaluated step</code></pre>
 <p>This remains accounting, not a network simulation. There are no packets, headers, delays, losses, queues, radios, or energy model.</p>
 </section>
-<section id="repository-mapping" class="level2" data-number="5.5">
-<h2 data-number="5.5" class="anchored" data-anchor-id="repository-mapping"><span class="header-section-number">5.5</span> Repository mapping</h2>
+<section id="repository-mapping" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="repository-mapping"><span class="header-section-number">6.5</span> Repository mapping</h2>
 <ul>
 <li>Transparent comparison: <code>evaluation/communication.py</code></li>
 <li>Causal message baselines: <code>evaluation/m3_baselines.py</code></li>
@@ -359,7 +365,7 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
     anchorJS.add('.anchored');
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -379,11 +385,11 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {
@@ -460,7 +466,7 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
       if (onUntriggerFn) {
         config.onUntrigger = onUntriggerFn;
       }
-      window.tippy(el, config); 
+      window.tippy(el, config);
     }
     const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
     for (var i=0; i<noterefs.length; i++) {
@@ -535,7 +541,7 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
       tippyHover(xref, undefined, function(instance) {
         instance.disable();
         let url = xref.getAttribute('href');
-        let hash = undefined; 
+        let hash = undefined;
         if (url.startsWith('#')) {
           hash = url;
         } else {
@@ -563,7 +569,7 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
               if (note !== null) {
                 const html = processXRef(id, note);
                 instance.setContent(html);
-              } 
+              }
             }).finally(() => {
               instance.enable();
               instance.show();
@@ -587,7 +593,7 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
               }
               const html = processXRef(null, note);
               instance.setContent(html);
-            } 
+            }
           }).finally(() => {
             instance.enable();
             instance.show();
@@ -627,7 +633,7 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
               height = bottom - top;
             }
             if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
+              // cook up a div (if necessary) and position it
               let div = window.document.getElementById("code-annotation-line-highlight");
               if (div === null) {
                 div = window.document.createElement("div");
@@ -750,13 +756,13 @@ m_{A\rightarrow B,t} = C(z_{A,t}, c_{B,t}),
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./03-world-models.html" class="pagination-link" aria-label="Prediction needs memory">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Prediction needs memory</span></span>
-      </a>          
+      <a href="./04-embedding-pipeline.html" class="pagination-link" aria-label="From observation to embedding">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">From observation to embedding</span></span>
+      </a>
   </div>
   <div class="nav-page nav-page-next">
       <a href="./06-representations.html" class="pagination-link" aria-label="What should a message contain?">
-        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">What should a message contain?</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

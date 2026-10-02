@@ -1,111 +1,266 @@
-# Interactive experiment replay: UX specification
+# Autonomous-vehicle story and recorded replay: UX specification
 
-## Primary user story
+## Surface contract
 
-A technically curious newcomer opens the demo and watches a recorded world. They see that two agents have different access to the target, watch the receiver maintain an estimate, observe a real message move from sender to receiver, and see the receiver prediction change. With one control they replay the identical world without communication. A second scenario then shows that sending is not automatically useful when the receiver already has the fresher observation.
+The demo has two routes; the vehicle route has two explicitly labeled modes:
 
-The interface succeeds when the viewer can answer: what A saw, what B missed, what B believed, what A sent, how B changed, whether it helped, and what would have happened without the message.
+| Route | Purpose | Evidence status |
+|---|---|---|
+| `demo/index.html`, Recorded model (default) | Inspect learned outputs in a cinematic vehicle scene | Held-out synthetic vehicle experiment; not trained driving |
+| `demo/index.html`, Concept story | Explain the motivating use case | Fixed projection/rule; illustrative, not learned |
+| `demo/replay.html` | Inspect the existing cooperative-tracking experiment | Recorded artifact evidence with synchronized methods and provenance |
+
+Both routes are served by `uv run predictive-comm-ui`. The default route must
+link clearly to the recorded replay. Only the artifact-backed mode may carry the recorded-model label. Concept mode
+must remain explicitly illustrative.
+
+## Recorded-model contract
+
+`vehicle-recording.mjs` validates the local `vehicle-predictive-replay/v1` artifact,
+including tensor shapes, finite values, source paths/hashes and sensor range.
+The default mode displays actual observation16, embedding24 and object-state16
+values. B6 sends eight learned values with a selected object identifier (39
+forward bytes), using a delivered 16-value receiver context (71 reverse bytes).
+Its selector collapsed in this study; the scene must not assert adaptive
+selection succeeded or attach human semantics to learned dimensions.
+
+The before/after comparison is normal B6 versus the same weights with zeroed
+payload and selector, not separately trained B0. Forecast lines use predictions,
+not ground truth. Ground truth is available for scoring only. A narrower-error
+example does not supersede the negative aggregate result. Fusion changes a
+per-tick object state, not the next GRU state. Signals are exogenous and observers
+are scripted particles, not controlled cars. Communication animation is not
+measured latency. Failed artifact validation falls back to labeled concept mode.
+
+## Primary user story (concept mode)
+
+A technically curious newcomer opens a grounded neighborhood at dusk. Vehicles,
+pedestrians, traffic lights, roads, villas, and trees move or sit naturally. The
+camera then follows Vehicle A, the receiver, and shows the incomplete local
+world representation formed by what A can see. Vehicle B has a complementary
+view of a pedestrian hidden from A. B selects only the pedestrian information
+that its explicit rule predicts A will need and sends it to A. A fuses the
+message and expands its future-intersection prediction. The viewer can pause,
+scrub, jump between chapters, and compare the identical scene without the
+message.
+
+The interface succeeds when the viewer can answer: what A could see, what B saw
+that A could not, what B selected, why the message traveled B → A, how A's
+representation changed, and why this scene is explanatory rather than trained
+autonomous-driving evidence.
 
 ## First 20 seconds
 
-1. Load directly into a playing recorded episode; no landing page.
-2. The world consumes most of the viewport.
-3. Agent A's and Agent B's sensor boundaries are visible and labeled.
-4. The target crosses a period where A sees it and B does not.
-5. B's no-message prediction and communicated prediction separate.
-6. A packet travels A → B.
-7. B's updated prediction moves relative to the next ground-truth target.
-8. One prompt offers “Compare without communication.”
+1. Load directly into ordinary neighborhood traffic; no landing page.
+2. Keep the Three.js world as the dominant visual surface.
+3. Identify Vehicle A as receiver and Vehicle B as sender without stopping the
+   scene.
+4. Move the camera to A and reveal A's local visibility and representation.
+5. Move to B and reveal its complementary pedestrian view.
+6. Show the selected B → A message and A's fused prediction.
+7. Keep pause and timeline controls visible throughout.
+8. Offer “Compare without message” and “Recorded experiment” as distinct actions.
+
+## Six-stage story
+
+### 1. Ordinary traffic
+
+Establish the world before introducing abstractions. Vehicles follow their
+deterministic paths; pedestrians move; signals and neighborhood structures make
+occlusion and future intersections spatially understandable.
+
+### 2. Vehicle A: local representation
+
+Zoom to Vehicle A. Show the scene features inside its illustrative geometric
+visibility region and a compact fixed projection of those features. A cannot
+see the selected pedestrian. Do not label projection dimensions with human
+semantics.
+
+### 3. Vehicle B: complementary view
+
+Zoom out and then frame Vehicle B. Show that B can see the pedestrian's current
+position and motion. Keep A's missing information legible so the complementary
+view is causal, not just decorative.
+
+### 4. Predict a need
+
+Project the pedestrian's future motion into A's route. B's explicit rule
+identifies the overlap and selects the missing pedestrian track rather than its
+entire local representation.
+
+### 5. Selected B → A message
+
+Zoom out enough to show both vehicles. Send current pedestrian position and
+velocity toward A. The animation represents information flow, not measured
+radio delay, packet behavior, or bandwidth.
+
+### 6. A updates: fusion and wider prediction
+
+Return to A. Add the received pedestrian information to A's local
+representation and show the updated future-intersection prediction in the same
+view. Distinguish local features from received features by label and shape as
+well as color. The no-message comparison holds scene time and geometry fixed
+and removes only the message/fusion contribution.
+
+## Interaction model
+
+- Play/pause the cinematic timeline.
+- Scrub to an exact story time without changing deterministic world state.
+- Jump directly to any of the six chapters.
+- Restart from ordinary traffic.
+- Toggle the same-world no-message comparison.
+- Enter or exit browser-native fullscreen when the Fullscreen API is available;
+  fullscreen keeps the same timeline and scene state.
+- Follow the recorded-evidence link to `replay.html`.
+- Treat the labels over Vehicle A and Vehicle B as passive spatial annotations;
+  use the keyboard-reachable chapter buttons to select their story stages.
+- Keyboard: Space plays/pauses; Left/Right move along the timeline; Home
+  restarts. Chapter controls must be keyboard reachable even if number-key
+  shortcuts are also provided.
+
+Scrubbing, chapter jumps, and normal playback all derive from the same pure
+story state. The UI does not maintain separate hidden versions of the world.
 
 ## Information hierarchy
 
 ### Observe
 
-Ground-truth target and path; agent locations and fields of view; visibility state; receiver belief; before/after next-step predictions; message send/receive animation.
+Neighborhood, entity motion, occlusion, local visibility, vehicle roles,
+selected message direction, and before/after future-intersection prediction.
 
 ### Understand
 
-Selecting an agent, message, or prediction opens one contextual inspector answering only the selected question.
+One short chapter annotation states the causal change at the current moment.
+Representation components and selected message fields appear only when the
+story needs them.
 
-### Inspect
+### Verify the boundary
 
-An advanced disclosure exposes raw observation/message vectors, tensor widths, payload bytes, model labels, seed, source artifacts, and evidence caveats. No latent dimension receives a semantic label.
-
-The disclosure immediately above the world explains the next-position target,
-simulator units, Euclidean spatial miss versus coordinate MAE, selected episode
-and source ticks, and incomplete payload accounting. These definitions are
-available without selecting a particular object. Panel titles and legends occupy
-separate rows. The inspector stacks its title, facts, and raw-data disclosure.
-
-## Interaction model
-
-- Play/pause, exact one-tick step, restart, and synchronized timeline scrub.
-- A clickable effect strip directly under the scrubber marks each recorded tick as helped (+), hurt (−), or no clear change (·) for the selected method.
-- Communication method: no communication, raw observation, structured state, full predictive state, fixed learned bottleneck, explicit innovation, or receiver-conditioned learned message.
-- Scenario: switch between a useful-information case and an honest redundant-message failure case without leaving the world view.
-- Compare: same world and tick, any implemented reference method versus the selected method. The default remains no communication; structured state versus learned communication requires only one selector change.
-- Select: click A, B, target, either prediction, or message.
-- Guide: seven anchored highlights over the live interface.
-- Keyboard: Space plays/pauses; Left/Right steps; Home restarts; C toggles compare; Escape closes guide/inspector.
+A persistent concise label states that the scene uses illustrative deterministic
+geometry, a fixed feature projection, and an explicit selection rule. A direct
+link opens the recorded tracking replay for actual exported experiment values.
 
 ## Visual semantics
 
-| Meaning | Rendering |
+| Meaning | Rendering requirement |
 |---|---|
-| Ground truth | solid dark target and continuous history trail |
-| Agent A / sender | blue triangle plus label |
-| Agent B / receiver | orange diamond plus label |
-| Field of view | labeled translucent circle with distinct dash pattern |
-| Agent belief | hollow target marker |
-| No-message prediction | amber dotted path and cross marker |
-| Updated prediction | blue solid path and ring marker |
-| Future ground truth | dark bullseye marker |
-| Message | directional moving packet with method/payload label |
-| Error | spatial line from prediction to future ground truth |
+| Vehicle A | receiver label plus stable color/shape cue |
+| Vehicle B | sender label plus a different stable color/shape cue |
+| Local visibility | geometric boundary and explicit “local view” label |
+| Hidden pedestrian | absent from A's local features; visible in the world where spatially appropriate |
+| Fixed projection | compact unlabeled numeric/vector treatment marked “illustrative” |
+| Selected information | pedestrian position and velocity, selected by the future-intersection rule |
+| Message | directional B → A signal; no fake latency or packet statistics |
+| Local feature | one visual treatment and “local” label |
+| Received feature | distinct treatment and “from B” label |
+| No-message prediction | same scene and time, message path omitted |
+| Fused prediction | A's updated future-intersection overlay |
+| Vehicle materials | beveled procedural geometry with PBR paint/glass and grounded shadows |
+| Reflections | fixed PMREM-filtered studio environment; never labeled live or measured |
 
-Ground truth, observation, belief, and prediction are never merged. Labels and line styles duplicate color meaning.
+Color never carries meaning alone.
 
-## Concrete wireframe
+## Explanatory state boundary
 
-```text
-┌ Hidden motion ─ Receiver-conditioned message ─ [Compare] ─ [Guide] ┐
-│                                                                    │
-│                         RECORDED WORLD                             │
-│                                                                    │
-│    . . . A sensor . . .                - - B sensor - -            │
-│   .       △ A          .              -       ◇ B      -           │
-│   .         ╲           .            -         ◌ belief -          │
-│   .          ● target ──◎ future     -          ···× before        │
-│   .           ══ 28 B ═══════════════════════════► ○ after         │
-│                                                                    │
-│  A sees target       B target hidden       message changed B       │
-├ live trace: see ● → remember ● → predict ● → send ● → update ● ──┤
-│  |◀  ◀  ▶  ▶|  t=1.8 s    ├────────●──────────────┤               │
-└──────────────── selected: MESSAGE A→B ─────────────────────────────┘
-   Learned vector, 7 floats / 28 bytes
-   Before error: spatial line 0.31       After error: spatial line 0.02
-   [Advanced: raw values and artifact provenance]
-```
+`demo/story-state.mjs` derives the story from one deterministic clock. Its
+visibility test is geometric, its feature projection is fixed, and its message
+selection rule chooses the pedestrian state because the pedestrian's projected
+motion intersects A's future path while the pedestrian is hidden from A and
+visible to B.
 
-This passes the no-paragraph test: visibility, predictions, message direction, payload, and spatial error are visible in the world.
+These are intentionally inspectable explanatory rules. They are not:
 
-## Scenario system
+- a learned embedding;
+- a semantic probe over a trained representation;
+- a trained sender policy;
+- an autonomous-driving perception or planning stack;
+- a vehicle or radio simulator;
+- evidence of safety, physical performance, or generalization.
 
-### Implemented: Hidden motion
+## Accessibility and responsive behavior
 
-Select a real validation episode containing sender-visible/receiver-blind transitions. The target uses constant-velocity dynamics. The scenario must not claim acceleration, packet delay, uncertainty, or autonomy beyond the scripted controller.
+- Playback, scrubber, chapters, comparison, restart, and replay link are
+  keyboard operable with visible focus.
+- Native fullscreen reports its state in the button label and `aria-pressed`;
+  the control is hidden when unsupported.
+- Current chapter, vehicle roles, selected message, and comparison state exist
+  as DOM text, not only WebGL pixels.
+- The canvas has a concise accessible label/description.
+- `prefers-reduced-motion` pauses automatic playback or removes nonessential
+  interpolation while retaining chapter changes.
+- On narrow screens, controls and annotations stack below the canvas; touch
+  targets remain usable and no interaction depends on hover.
+- If WebGL initialization fails, keep the textual explanation and recorded
+  replay link available. Do not substitute invented output.
 
-### Implemented: Receiver already sees
+## Implementation files
 
-Replay source ticks 12–31 from validation episode 123. Agent A remains blind; Agent B gains direct target visibility at source tick 16. The receiver-conditioned method is worse than no communication on 10 of the 16 receiver-visible ticks, so the UI opens this scenario at the first measured regression. The case demonstrates that the current every-step protocol can transmit redundant or harmful information; it does not prove a general failure of learned communication.
+| File | Responsibility |
+|---|---|
+| `demo/index.html` | default story structure, accessible controls, boundary labels |
+| `demo/story-state.mjs` | deterministic world/chapter state, visibility, fixed projection, selection rule |
+| `demo/story.js` | Three.js scene, camera, animation, overlays, control wiring |
+| `demo/story.css` | responsive visual presentation and focus/reduced-motion behavior |
+| `demo/vendor/three/three.module.js` and `three.core.js` | local Three.js 0.186.1 runtime |
+| `demo/vendor/three/OrbitControls.js` | local camera controls |
+| `demo/vendor/three/RoomEnvironment.js` | fixed studio environment used once to generate PMREM reflections |
+| `demo/vendor/three/LICENSE` | Three.js MIT license |
+| `demo/vendor/lucide/sprite.svg` | locally vendored subset of line icons used by controls |
+| `demo/vendor/lucide/LICENSE` | complete Lucide ISC and inherited Feather MIT notices |
+| `demo/vendor/README.md` | dependency versions, selected files, licenses, and offline boundary |
+| `demo/replay.html` | preserved recorded replay document |
+| `demo/app.js`, `demo/styles.css`, `demo/data/*.json` | unchanged recorded replay implementation and artifacts |
 
-### Deferred
+All neighborhood and vehicle models are original procedural geometry. The cars
+use shared beveled meshes and physically based paint/glass materials. Their
+studio reflection is fixed and generated locally, not live. No external model,
+texture, environment-map, icon, or other runtime asset download is required.
 
-- Limited communication: payload sizes may be compared, but there is no learned budget response.
-- Different receiver knowledge: requires a third receiver and trained evidence.
-- Communication unavailable: requires an explicit channel or schedule.
+---
 
-## Artifact schema
+## Preserved recorded experiment replay
+
+The recorded replay remains the evidence surface described below. Its roles are
+the original Agent A sender and Agent B receiver; those labels belong to the
+tracking experiment and must not be silently rewritten to match the conceptual
+vehicle story.
+
+### Recorded primary story
+
+A viewer watches a recorded world, sees that two agents have different target
+visibility, observes the receiver prediction change after a real exported
+message, and replays the identical world without communication. The
+“receiver already sees” scenario preserves the measured case in which the
+message can be redundant or harmful.
+
+### Recorded controls
+
+- Play/pause, exact one-tick step, restart, and synchronized timeline scrub.
+- Effect strip marking each recorded tick as helped (+), hurt (−), or no clear
+  change (·) for the selected method.
+- Methods: no communication, raw observation, structured state, full predictive
+  state, fixed learned bottleneck, explicit innovation, and receiver-conditioned
+  learned message.
+- Scenarios: hidden motion and receiver already sees.
+- Same-world comparison against any implemented method; default no communication.
+- Selection of sender, receiver, target, predictions, or message.
+- Seven-step anchored guide and contextual advanced provenance.
+- Keyboard: Space play/pause; Left/Right step; Home restart; C comparison;
+  Escape guide/inspector.
+
+### Recorded measurement semantics
+
+B predicts the target position one simulation step (0.1 s) ahead. Coordinates
+are simulator units. Spatial miss is Euclidean distance to the true next
+position. Coordinate MAE is the mean absolute x/y error and drives the per-tick
+helped/hurt label; changes within 0.0005 are “no clear change.” Selected moments
+do not replace aggregate validation evidence. Payload counts message values and
+does not include receiver context, headers, latency, airtime, or energy.
+
+Both comparison lanes reference the same recorded frame and world coordinates.
+Methods change message and prediction overlays, not motion or visibility.
+
+### Recorded artifact schema
 
 Canonical schema: `predictive-comm-replay/v1`.
 
@@ -131,39 +286,14 @@ Canonical schema: `predictive-comm-replay/v1`.
 }
 ```
 
-Coordinates and predictions come from existing artifacts or deterministic project functions. Animation phase within a tick is explanatory, not measured radio latency.
+Coordinates and predictions come from repository artifacts or deterministic
+project functions. Animation phase within a tick is explanatory, not measured
+network latency. Artifact/schema failure is shown as an error; the replay never
+substitutes conceptual vehicle-story values.
 
-## Comparison behavior
+### Recorded intentionally omitted claims
 
-Both lanes reference the same frame and world coordinates. No communication is the default reference, but any implemented method can become the left-hand reference. Methods change only message/prediction overlays, not world motion or visibility. The status states which method has the lower spatial miss at the selected tick. Aggregate MAE remains advanced evidence.
-
-## Agent inspector
-
-Sender selection shows sensor status, observed target when visible, local belief, and learned-state width. Receiver selection shows sensor status, last-known target, no-message prediction, and updated prediction. Raw vectors are advanced-only.
-
-## Message inspector
-
-Show sender, receiver, method, tick, payload, before/after spatial error, and recorded values. Learned channels remain unnamed. Receiver-conditioned messages disclose the optimistic receiver-context assumption.
-
-## Timeline
-
-One scrubber owns world, comparison, trace, message, and inspector state. A compact, keyboard-accessible effect strip uses the replay's per-frame error change to jump directly among helpful and harmful moments; symbols duplicate color. Changes within ±0.0005 coordinate MAE are shown as “no clear change.” Send/receive/update phases explain causality but are not measured network latency.
-
-## Guided mode
-
-Seven anchored steps adapt to the selected evidence. Hidden motion shows B losing sight and benefiting from fresher sender information. Receiver already sees pauses on a measured regression, shows that A is blind while B has direct sight, and explains that the current protocol still sends every step. It is not a tutorial modal.
-
-## Intentionally omitted
-
-Training controls; long prose; milestone IDs; paper navigation; semantic latent bars without probes; uncertainty without a probabilistic model; acceleration; packet loss; latency; gating; variable-rate allocation; multi-recipient behavior; human meanings for arbitrary learned dimensions.
-
-## Implementation sequence
-
-1. Export one real versioned replay window.
-2. Validate schema, synchronized methods, provenance, and errors.
-3. Render world/FOV/entities/predictions in accessible SVG.
-4. Add playback, stepping, scrubber, and method selection.
-5. Add synchronized counterfactual comparison.
-6. Add live causal trace, contextual inspector, and guide.
-7. Add responsive, reduced-motion, and keyboard behavior.
-8. Run unit, lint, static-server, browser, accessibility, and visual checks.
+Training controls; semantic latent bars without probes; uncertainty without a
+probabilistic model; acceleration; packet loss; latency; gating; variable-rate
+allocation; multi-recipient behavior; and human meanings for arbitrary learned
+dimensions.
