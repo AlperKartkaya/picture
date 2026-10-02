@@ -1,4 +1,6 @@
-import { DURATION, clamp, storyAt } from './story-state.mjs';
+import { CHAPTERS, DURATION, RECORDED_END, MESSAGE_TIME, clamp, crossingEnding, storyAt } from './story-state.mjs';
+
+import { isDecelerating, locallyVisible } from './vehicle-view.mjs';
 
 const SCHEMA = 'vehicle-predictive-replay/v1';
 const HORIZONS = [.5, 1, 2];
@@ -96,20 +98,40 @@ function meanDistance(prediction, truth) {
 }
 
 function tickAt(time, focusTick, lastTick) {
-  if (time < 8) return Math.round(time / 8 * focusTick);
-  if (time < 49) return focusTick;
-  return Math.round(focusTick + (time - 49) / 15 * (lastTick - focusTick));
+  if (time < CHAPTERS[1].start) return time / CHAPTERS[1].start * focusTick;
+  if (time < CHAPTERS[5].start) return focusTick;
+  return focusTick + clamp((time - CHAPTERS[5].start) / (RECORDED_END - CHAPTERS[5].start), 0, 1) * (lastTick - focusTick);
 }
 
 export function recordedAt(recording, seconds, communication = true) {
-  // The load boundary validates once; animation calls only select a recorded frame.
+  // Only display poses interpolate. Tensors, forecasts and scores stay at the source tick.
   const base = storyAt(seconds, communication);
   const time = clamp(base.time, 0, DURATION);
-  const tick = tickAt(time, recording.metadata.focus_tick, recording.frames.length - 1);
+  const playhead = tickAt(time, recording.metadata.focus_tick, recording.frames.length - 1);
+  const tick = Math.floor(playhead);
+  const fraction = playhead - tick;
   const recordedFrame = recording.frames[tick];
   const focusObjectId = recording.metadata.focus_object_id;
-  const pedestrian = recordedFrame.objects[focusObjectId];
-  const received = Boolean(communication && time >= 47);
+  const nextFrame = recording.frames[Math.min(tick + 1, recording.frames.length - 1)];
+  const interpolate = (from, to) => {
+    const pose = { ...from };
+    for (const key of ['x', 'z', 'vx', 'vz']) pose[key] += (to[key] - from[key]) * fraction;
+    return pose;
+  };
+  let a = interpolate(recordedFrame.a, nextFrame.a), b = interpolate(recordedFrame.b, nextFrame.b);
+  const objects = recordedFrame.objects.map((object, index) => interpolate(object, nextFrame.objects[index]));
+  let pedestrian = objects[focusObjectId];
+  const illustratedEnding = time > RECORDED_END;
+  let brakingA = isDecelerating(recording.frames[tick - 1]?.a, a);
+  let brakingB = isDecelerating(recording.frames[tick - 1]?.b, b);
+  if (illustratedEnding) {
+    const rate = (recording.frames.length - 1 - recording.metadata.focus_tick) * recording.metadata.dt / (RECORDED_END - CHAPTERS[5].start);
+    const ending = crossingEnding(a, b, pedestrian, time - RECORDED_END, DURATION - RECORDED_END, rate);
+    ({ a, b, pedestrian, brakingA, brakingB } = ending);
+    objects[focusObjectId] = pedestrian;
+  }
+  const displayWorld = { a, b, blocker: recording.blocker };
+  const received = Boolean(communication && time >= MESSAGE_TIME);
   const truthFuture = recordedFrame.truthFuture;
   const predictionsBefore = recordedFrame.predictionsBefore;
   const predictionsAfter = recordedFrame.predictionsAfter;
@@ -120,21 +142,22 @@ export function recordedAt(recording, seconds, communication = true) {
   return {
     ...base,
     recorded: true,
+    brakingA, brakingB, illustratedEnding,
     recording,
     recordedFrame,
     tick,
-    simulationTime: tick * recording.metadata.dt,
+    simulationTime: playhead * recording.metadata.dt,
     blocker: recording.blocker,
-    objects: recordedFrame.objects,
+    objects,
     focusObjectId,
     selectedObjectId: recordedFrame.message.object_id,
-    ego: { a: recordedFrame.a, b: recordedFrame.b },
-    a: recordedFrame.a,
-    b: recordedFrame.b,
+    ego: { a, b },
+    a,
+    b,
     pedestrian,
     future: { x: futurePoint[0], z: futurePoint[1] },
-    visibleA: pedestrian.visibleA,
-    visibleB: pedestrian.visibleB,
+    visibleA: locallyVisible(displayWorld, 'a', pedestrian, recording.metadata.sensor_range),
+    visibleB: locallyVisible(displayWorld, 'b', pedestrian, recording.metadata.sensor_range),
     needsTrack: true,
     packet: recordedFrame.message.values,
     received,

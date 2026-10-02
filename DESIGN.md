@@ -224,3 +224,30 @@ sample scope, seed, and source.
 - [ ] Add semantic probe overlays only after probe artifacts exist. Owner:
   research pipeline.
 - [ ] Decide public hosting after both local routes are accepted. Owner: author.
+
+
+## October 2 interaction refinement
+
+The story is eighteen seconds, with six unequal beats rather than faster global
+playback. Introductory text explains views, a heads-up and an updated forecast;
+technical model schemas and costs are retained in expandable details. The
+sixteen-value grid is a combined internal summary, not sixteen named features.
+
+Clicking a car or its accessible label enters a paused, lightly zoomed local-view
+inspection. Range/van occlusion masks fog unknown regions and suppress hidden
+actors/labels. After B→A delivery, A also shows a mint pedestrian belief overlay
+through the occlusion, distinctly labeled as a shared track or +0.5 s forecast.
+Unknown surroundings stay fogged; B’s whole view is not copied. A second
+click, Escape or Back to story restores the original moment and playback mode.
+Path surfaces are depth-separated. Brake materials are per car with rear,
+wraparound and high-mounted lamps. Recorded poses interpolate smoothly without
+changing source model tensors or scores. Only the 15–18 s labeled ending adds a
+scripted crossing and stop; it hides learned forecast/summary overlays and is not
+recorded or learned driving. Concept braking is scripted; in the evidence segment,
+recorded lamps follow recorded deceleration only. Inspection remains available in
+the illustrated ending, showing geometric sight rather than frozen model values.
+
+Traffic heads now face their approaching lanes: A's lamp normal is −x and B's
+is −z, matching the +x/+z vehicle motion. Shared estimates use delivered tracks
+or recorded fused forecasts, never hidden simulator coordinates. No-message,
+pre-delivery, B-inspection and illustrated-ending views omit this overlay.

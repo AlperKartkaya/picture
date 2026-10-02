@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
-import { BLOCKER, CHAPTERS, DURATION, clamp, formatTime, narrativeFor, storyAt } from './story-state.mjs';
+import { BLOCKER, CHAPTERS, DURATION, MESSAGE_TIME, clamp, formatTime, narrativeFor, storyAt } from './story-state.mjs';
 import { recordedAt, validateRecording } from './vehicle-recording.mjs';
+import { VILLA_SURFACES, TRAFFIC_SIGNAL_YAW, sharedPedestrianEstimate, inspectionTransition, locallyVisible, applyInspectionFog } from './vehicle-view.mjs';
 
 const $ = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,7 +36,7 @@ scene.environmentIntensity = .45;
 room.dispose(); pmrem.dispose();
 const camera = new THREE.PerspectiveCamera(38, 1, .1, 160);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = !reducedMotion;
+controls.enableDamping = false;
 controls.enablePan = false;
 controls.minDistance = 10;
 controls.maxDistance = 75;
@@ -53,13 +54,20 @@ sun.shadow.normalBias = .035;
 scene.add(sun);
 const rimLight = new THREE.DirectionalLight(0x92bde0, 1.1);
 rimLight.position.set(15, 14, -22); scene.add(rimLight);
+const inspectionUniforms = {
+  inspectionEnabled: { value: 0 }, inspectionEgo: { value: new THREE.Vector2() },
+  inspectionBounds: { value: new THREE.Vector4() }, inspectionRange: { value: 18 },
+  inspectionColor: { value: new THREE.Color(0x101820) },
+};
 const materials = new Map();
 function material(color, options = {}) {
   const key = `${color}:${JSON.stringify(options)}`;
   if (!materials.has(key)) {
     const { physical, ...properties } = options;
     const Material = physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
-    materials.set(key, new Material({ color, roughness: .8, ...properties }));
+    const surface = new Material({ color, roughness: .8, ...properties });
+    applyInspectionFog(surface, inspectionUniforms);
+    materials.set(key, surface);
   }
   return materials.get(key);
 }
@@ -94,6 +102,7 @@ function cylinder(x, y, z, radius, height, color, parent = scene) {
 function line(points, color, dashed = false, parent = scene) {
   const geo = new THREE.BufferGeometry().setFromPoints(points.map(p => new THREE.Vector3(...p)));
   const mat = dashed ? new THREE.LineDashedMaterial({ color, dashSize: .38, gapSize: .25 }) : new THREE.LineBasicMaterial({ color });
+  applyInspectionFog(mat, inspectionUniforms);
   const item = new THREE.Line(geo, mat);
   if (dashed) item.computeLineDistances();
   parent.add(item);
@@ -114,7 +123,7 @@ function villa(x, z, color, rotate = 0) {
   group.position.set(x, 0, z);
   group.rotation.y = rotate;
   scene.add(group);
-  box(0, .07, 0, 9, .14, 10, 0x39443a, group);
+  box(0, VILLA_SURFACES.lawnY, 0, 9, VILLA_SURFACES.lawnHeight, 10, 0x39443a, group);
   box(0, 1.6, -.5, 5.5, 3.1, 4.5, color, group);
   const roofShape = new THREE.Shape();
   roofShape.moveTo(-3.1, 0); roofShape.lineTo(0, 1.5); roofShape.lineTo(3.1, 0); roofShape.closePath();
@@ -132,7 +141,7 @@ function villa(x, z, color, rotate = 0) {
     box(side, 1.85, 1.81, .04, 1.1, .05, 0xb9b8aa, group);
   }
   box(0, .9, 1.8, .8, 1.8, .08, 0x4a514b, group);
-  box(0, .08, 3.2, 1.35, .12, 2.6, 0x858c87, group);
+  box(0, VILLA_SURFACES.pathY, 3.2, 1.35, VILLA_SURFACES.pathHeight, 2.6, 0x858c87, group);
   for (const side of [-4.3, 4.3]) {
     box(side, .35, 0, .28, .7, 9.5, 0x304731, group);
   }
@@ -180,7 +189,7 @@ function signal(x, z, yaw) {
   }
   return bulbs;
 }
-const signals = [signal(-4.4, 4.4, Math.PI / 2), signal(4.4, -4.4, 0)];
+const signals = [signal(-4.4, 4.4, TRAFFIC_SIGNAL_YAW.a), signal(4.4, -4.4, TRAFFIC_SIGNAL_YAW.b)];
 for (const [x, z] of [[-13, 4.2], [13, -4.2], [4.2, 18], [-4.2, -18]]) {
   cylinder(x, 2.2, z, .045, 4.4, 0x4d595e);
   box(x + .3, 4.35, z, .75, .12, .25, 0x9eaaa8);
@@ -245,15 +254,33 @@ function car(color, van = false) {
       rim.rotation.z = angle;
     }
   }
+  // One material per car, reused by its rear, wraparound and high-mounted lamps.
+  const brakeMaterial = new THREE.MeshStandardMaterial({ color: 0x681f20,
+    emissive: 0xe63428, emissiveIntensity: .08, roughness: .45, toneMapped: false });
+  applyInspectionFog(brakeMaterial, inspectionUniforms);
+  group.userData.brakeLamps = [];
   for (const z of [-.62, .62]) {
     box(2.19, .78, z, .035, .08, .44, 0xe2f2ff, group, { emissive: 0xd1eaff, emissiveIntensity: 2.5 });
-    box(-2.19, .78, z, .035, .075, .43, 0xa52825, group, { emissive: 0xe63428, emissiveIntensity: 1.5 });
+    const lamp = box(-2.19, .78, z, .07, .14, .48, 0xa52825, group);
+    const wrap = box(-2.04, .78, Math.sign(z) * .87, .3, .14, .05, 0xa52825, group);
+    for (const bulb of [lamp, wrap]) {
+      bulb.material = brakeMaterial; group.userData.brakeLamps.push(bulb);
+    }
+  }
+  if (!van) {
+    const highLamp = box(-.87, 1.69, 0, .08, .06, .65, 0xa52825, group);
+    highLamp.material = brakeMaterial; group.userData.brakeLamps.push(highLamp);
   }
   box(2.2, .59, 0, .035, .18, .8, 0x141c22, group);
   box(-2.2, .56, 0, .035, .13, .47, 0xd1d4ca, group);
   return group;
 }
 const vehicleA = car(0xb86b3f), vehicleB = car(0x327f87);
+for (const vehicle of [vehicleA, vehicleB]) {
+  const glow = new THREE.PointLight(0xff2010, 0, 3, 2);
+  glow.position.set(-2.35, .55, 0); vehicle.add(glow);
+  vehicle.userData.brakeGlow = glow;
+}
 const van = car(0xc4c6bd, true);
 van.position.set(BLOCKER.x, 0, BLOCKER.z);
 van.scale.set(1.09, 1, 1.24);
@@ -269,6 +296,15 @@ function person(color) {
   return group;
 }
 const pedestrian = person(0xbf835d);
+const sharedPedestrian = person(0x65cebc);
+// A labeled belief overlay, not another sensed pedestrian. It remains legible
+// through fog and occluders without exposing hidden scene geometry.
+const sharedMaterial = new THREE.MeshBasicMaterial({ color: 0x65cebc, transparent: true,
+  opacity: .72, depthTest: false, depthWrite: false, fog: false });
+sharedPedestrian.traverse(part => {
+  if (part.isMesh) { part.material = sharedMaterial; part.renderOrder = 20; part.castShadow = false; }
+});
+sharedPedestrian.visible = false;
 const walkers = [person(0x6c8a96), person(0x99906c), person(0x7c9472)];
 function sensor(color) {
   const geometry = new THREE.CircleGeometry(12, 60);
@@ -284,6 +320,9 @@ const futureTrack = line([[0, .2, 0], [1, .2, 1]], 0x438d81, true);
 const plannedPath = line([[0, .18, 0], [1, .18, 1]], 0xca7852, true);
 const remoteRing = mesh(new THREE.RingGeometry(.5, .57, 40), 0x438d81, scene, { side: THREE.DoubleSide });
 remoteRing.rotation.x = -Math.PI / 2;
+remoteRing.material = new THREE.MeshBasicMaterial({ color: 0x65cebc, transparent: true,
+  opacity: .8, side: THREE.DoubleSide, depthTest: false, depthWrite: false, fog: false });
+remoteRing.renderOrder = 20;
 const packetCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
 const packetPath = line([[0, 0, 0], [1, 1, 1]], 0x438d81, true);
 const packet = ball(0, 0, 0, .16, .16, .16, 0x3a8d7c);
@@ -312,7 +351,7 @@ function updateLine(item, points) {
 
 let panelKey = '';
 let contentKey = '';
-const state = { useRecording: Boolean(recording), time: 0, playing: !reducedMotion, communication: true, explore: false, chapter: -1, last: performance.now(), dirty: true };
+const state = { useRecording: Boolean(recording), time: 0, playing: !reducedMotion, inspection: null, inspectionRestore: null, communication: true, explore: false, chapter: -1, last: performance.now(), dirty: true };
 const chapterButtons = CHAPTERS.map((chapter, i) => {
   const button = document.createElement('button');
   button.type = 'button';
@@ -331,61 +370,131 @@ const desiredCamera = new THREE.Vector3(...cameraPositions[0][0]);
 const desiredTarget = new THREE.Vector3(...cameraPositions[0][1]);
 camera.position.copy(desiredCamera);
 controls.target.copy(desiredTarget);
+let savedInspectionCamera = null;
+function inspectVehicle(agent) {
+  if (!state.inspection && agent) savedInspectionCamera = { position: camera.position.clone(), target: controls.target.clone() };
+  Object.assign(state, inspectionTransition(state, agent));
+  if (!state.inspection && savedInspectionCamera) {
+    camera.position.copy(savedInspectionCamera.position); controls.target.copy(savedInspectionCamera.target);
+    savedInspectionCamera = null;
+  }
+  controls.enabled = state.explore;
+  controls.enableDamping = !reducedMotion && state.explore;
+  $('explore').setAttribute('aria-pressed', String(state.explore));
+  $('explore').querySelector('.button-label').textContent = state.explore ? 'Return to story' : 'Explore scene';
+  $('return-view').hidden = !state.inspection;
+  $('label-a').setAttribute('aria-pressed', String(state.inspection === 'a'));
+  $('label-b').setAttribute('aria-pressed', String(state.inspection === 'b'));
+  $('announcement').textContent = state.inspection ? `Vehicle ${state.inspection.toUpperCase()} view. Story paused. Click again or press Escape to return.` : 'Back to the story at the same moment.';
+  panelKey = ''; state.dirty = true; state.last = performance.now();
+  updatePlayback();
+}
+function applyVehicleInspection(frame) {
+  const agent = state.inspection;
+  const shared = sharedPedestrianEstimate(frame, agent);
+  sharedPedestrian.visible = Boolean(shared);
+  $('label-shared').hidden = !shared;
+  inspectionUniforms.inspectionEnabled.value = agent ? 1 : 0;
+  $('inspection-hint').textContent = agent ? `${agent.toUpperCase()}’s view${shared ? ' + information from B' : ''} · click again to return` : 'Click a car to see what it sees';
+  $('label-a').hidden = false; $('label-b').hidden = false; $('label-pedestrian').hidden = false;
+  if (!agent) return;
+  const ego = frame[agent], range = frame.recorded ? recording.metadata.sensor_range : 18;
+  const blocker = frame.recorded ? recording.blocker : BLOCKER;
+  inspectionUniforms.inspectionEgo.value.set(ego.x, ego.z);
+  inspectionUniforms.inspectionBounds.value.set(blocker.x - blocker.halfX, blocker.z - blocker.halfZ, blocker.x + blocker.halfX, blocker.z + blocker.halfZ);
+  inspectionUniforms.inspectionRange.value = range;
+  desiredTarget.set(ego.x, 0, ego.z);
+  desiredCamera.set(ego.x - 10, 12, ego.z + 15);
+  if (innerWidth < 720) desiredCamera.set(ego.x - 13, 17, ego.z + 21);
+  // Fog is geometric local visibility, not the decoded predictive belief.
+  const actors = [[vehicleA, frame.a], [vehicleB, frame.b], [pedestrian, frame.pedestrian],
+    ...walkers.map((walker, j) => [walker, { x: walker.position.x, z: walker.position.z }]),
+    ...traffic.map(car => [car, { x: car.position.x, z: car.position.z }])];
+  actors.forEach(([object, point]) => { object.visible = object.visible && locallyVisible(frame, agent, point, range); });
+  $('label-pedestrian').hidden = !pedestrian.visible;
+  $('label-a').hidden = !vehicleA.visible; $('label-b').hidden = !vehicleB.visible;
+  sensorA.disc.visible = sensorA.ring.visible = agent === 'a';
+  sensorB.disc.visible = sensorB.ring.visible = agent === 'b';
+  for (const sensor of [sensorA, sensorB]) { sensor.disc.scale.setScalar(range / 12); sensor.ring.scale.setScalar(range / 12); }
+  sightA.visible = sightB.visible = futureTrack.visible = remoteRing.visible = plannedPath.visible = packet.visible = packetPath.visible = false;
+  $('label-message').hidden = true;
+  if (shared) {
+    sharedPedestrian.position.set(shared.x, 0, shared.z);
+    remoteRing.visible = true; remoteRing.position.set(shared.x, .17, shared.z);
+    $('label-shared').textContent = shared.label;
+  }
+  if (reducedMotion) { camera.position.copy(desiredCamera); controls.target.copy(desiredTarget); }
+}
 function seek(time, pause = false) {
+  if (state.inspection) inspectVehicle(null);
   state.time = clamp(time, 0, DURATION);
   if (pause) state.playing = false;
   state.explore = false;
-  controls.enabled = false;
+  controls.enabled = false; controls.enableDamping = false;
   $('explore').setAttribute('aria-pressed', 'false');
   $('explore').querySelector('.button-label').textContent = 'Explore scene';
   state.dirty = true;
   updatePlayback();
 }
 function updatePlayback() {
-  $('play').querySelector('.button-label').textContent = state.playing ? 'Pause' : 'Play';
+  $('play').querySelector('.button-label').textContent = state.inspection ? 'Return to story' : state.playing ? 'Pause' : 'Play';
   $('play').querySelector('use').setAttribute('href', `vendor/lucide/sprite.svg#${state.playing ? 'pause' : 'play'}`);
-  $('play').setAttribute('aria-label', state.playing ? 'Pause story' : 'Play story');
+  $('play').setAttribute('aria-label', state.inspection ? 'Return from vehicle view' : state.playing ? 'Pause story' : 'Play story');
 }
 function component(name, value, status = '', icon = 'scan-eye') {
   return `<div class="component"><span class="component-name"><span class="component-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="vendor/lucide/sprite.svg#${icon}"></use></svg></span>${name}</span><em class="${status}">${value}</em></div>`;
 }
 function recordedNarrative(frame) {
   if (!frame.recorded) return narrativeFor(frame);
-  const selected = frame.selectedObjectId + 1;
+  if (frame.illustratedEnding) return { ...CHAPTERS[frame.chapter], title: 'Room for the pedestrian.', copy: 'A stops as the pedestrian crosses in front. This ending is illustrated, not learned driving.' };
   const chapters = [
-    ['A recorded world. Two local histories.', `Held-out episode ${recording.metadata.episode_index}, seed ${recording.metadata.seed}. MPE2 supplies scripted particle motion; no driving controller is being evaluated.`],
-    ['A has only its own observation history.', `Pedestrian 1 is ${frame.visibleA ? 'visible' : 'occluded'} to A. A learned observation encoder and local GRU produce object predictive states.`],
-    ['B has a complementary local view.', `B ${frame.visibleB ? 'sees' : 'cannot see'} pedestrian 1 at this recorded tick. Its state is trained to forecast positions at 0.5, 1 and 2 seconds.`],
-    [`B selects object ${selected}.`, 'The trained selector and encoder use B’s predictive states and A’s delivered context. Eight learned values are not human-named state coordinates.'],
-    [frame.communication ? 'A real learned message. An accounted exchange.' : 'The incoming message is zeroed.', frame.communication ? '39 forward bytes + 71 receiver-context bytes = 110 bytes per tick. The animation is explanatory, not measured radio latency.' : 'Same B6 weights and recorded world; payload and selector are zeroed. This is an intervention, not a separately trained B0 baseline.'],
-    [frame.communication ? 'The learned predictive state changes.' : 'Message zeroed: the local prediction remains.', `Pedestrian 1 forecast ADE: ${frame.beforeADE.toFixed(2)} m with zero message → ${frame.afterADE.toFixed(2)} m with the recorded message. ${frame.afterADE < frame.beforeADE ? 'Lower error at this tick.' : 'No improvement at this tick.'} This episode is not the aggregate result.`],
+    ['Same street. Different views.', 'Each car sees only part of the street.'],
+    ['A misses the pedestrian.', 'The van blocks A’s view. Its picture of the street has a gap.'],
+    ['B can see them.', 'B has a clearer view of the pedestrian approaching the road.'],
+    ['B picks something to share.', `B selects information about pedestrian ${frame.selectedObjectId + 1}.`],
+    [frame.communication ? 'A heads-up from B.' : 'No heads-up this time.', frame.communication ? 'A receives B’s selected information.' : 'The message is off. A must rely on its own view.'],
+    [frame.communication ? 'A updates its picture.' : 'A keeps its own picture.', frame.communication ? 'The dashed line shows where A now expects the pedestrian to go.' : 'Without B’s message, A can only use its own information.'],
   ];
   const [title, copy] = chapters[frame.chapter];
   return { ...CHAPTERS[frame.chapter], title, copy };
 }
 function updatePanel(frame) {
   const i = frame.chapter;
-  const show = i === 1 || i === 2 || i === 3 || i === 4 || i === 5;
+  const show = Boolean(state.inspection) || (!frame.illustratedEnding && i > 0);
   $('representation').hidden = !show;
   document.querySelector('.legend').hidden = show;
-  $('world').setAttribute('aria-label', `Illustrative neighborhood. A ${frame.visibleA ? 'sees' : 'cannot see'} the pedestrian. B ${frame.visibleB ? 'sees' : 'cannot see'} the pedestrian. ${frame.recorded ? (frame.received ? 'A fuses B’s learned message into its predictive state.' : 'The incoming learned message is zeroed.') : (frame.received ? 'A has received B’s track.' : 'A has not received a track.')}`);
-  const key = `${i}:${frame.simulationTime}:${frame.received}:${frame.communication}:${frame.recorded}`;
+  $('world').setAttribute('aria-label', frame.illustratedEnding ? 'Scripted ending, not recorded driving. A slows and stops before the pedestrian crossing.' : `Illustrative neighborhood. A ${frame.visibleA ? 'sees' : 'cannot see'} the pedestrian. B ${frame.visibleB ? 'sees' : 'cannot see'} the pedestrian. ${frame.recorded ? (frame.received ? 'A fuses B’s learned message into its predictive state.' : 'The incoming learned message is zeroed.') : (frame.received ? 'A has received B’s track.' : 'A has not received a track.')}`);
+  const key = `${i}:${frame.recorded ? frame.tick : Math.floor(frame.simulationTime * 10)}:${frame.received}:${frame.communication}:${frame.recorded}:${state.inspection}`;
   if (!show || key === panelKey) return;
   panelKey = key;
-  const sender = i >= 2 && i <= 4;
+  const sender = state.inspection ? state.inspection === 'b' : i >= 2 && i <= 4;
   const fused = !sender && frame.received;
   const visible = sender ? frame.visibleB : frame.visibleA;
+  const shared = sharedPedestrianEstimate(frame, state.inspection);
+  $('embedding').hidden = Boolean(frame.illustratedEnding);
+  document.querySelector('.embedding-top').hidden = Boolean(frame.illustratedEnding);
+  if (frame.illustratedEnding) {
+    $('agent-tag').textContent = sender ? 'B' : 'A';
+    $('representation-title').textContent = `Through ${sender ? 'B' : 'A'}’s eyes`;
+    $('components').innerHTML = component('Pedestrian', visible ? 'in view' : 'out of sight', visible ? '' : 'missing', 'person-standing')
+      + component('Vehicle A', frame.a.vx > .05 ? 'slowing for the crossing' : 'stopped before the crossing', '', 'route');
+    $('representation-note').textContent = 'This ending is a scripted illustration. Recorded model summaries and forecasts stop at 15 seconds.';
+    $('embedding-caption').textContent = 'Clear areas are directly visible. Fog hides what this car cannot see.';
+    $('raw-values').textContent = 'Illustrated continuation, not recorded model output or driving control.';
+    return;
+  }
   $('agent-tag').textContent = sender ? 'B' : 'A';
   $('agent-tag').className = `agent-tag${sender ? ' sender' : ''}`;
-  $('representation-title').textContent = i === 3 || i === 4 ? 'What B chooses to send' : fused ? 'What A knows now' : `What ${sender ? 'B' : 'A'} knows`;
-  $('components').innerHTML = component(frame.recorded ? 'Route heading' : 'Road geometry', frame.recorded ? 'ego input' : 'local map', '', 'route')
-    + component('Traffic signal', frame.recorded && !(sender ? frame.observationB[4] : frame.observationA[4]) ? 'red · exogenous' : frame.recorded ? 'green · exogenous' : 'green', '', 'traffic-cone')
-    + component('Ego motion', sender ? 'northbound' : 'eastbound', '', 'navigation')
-    + component('Pedestrian', fused ? (frame.recorded ? 'prediction fused' : 'received from B') : visible ? 'directly observed' : 'not observed', fused ? 'shared' : visible ? '' : 'missing', 'person-standing')
-    + (frame.recorded ? component('Forecast horizon', '0.5 / 1 / 2 s', '', 'scan-eye') : component('Future crossing', fused || sender ? 'route overlap' : 'unknown', fused || sender ? 'shared' : 'missing', 'scan-eye'));
-  document.querySelector('.embedding-top span:first-child').textContent = frame.recorded ? 'Learned object state' : 'Illustrative embedding';
-  document.querySelector('.embedding-top span:last-child').textContent = frame.recorded ? 'GRU48 → token16' : '12 features → 16 values';
-  const values = sender ? frame.embeddingB : frame.embeddingA;
+  $('representation-title').textContent = state.inspection ? shared ? 'A’s view + B’s information' : `Through ${sender ? 'B' : 'A'}’s eyes` : i === 3 || i === 4 ? 'B’s message to A' : fused ? 'A’s updated picture' : `${sender ? 'B' : 'A'}’s view`;
+  $('components').innerHTML = component('Direction', sender ? 'toward the crossing' : 'along the street', '', 'route')
+    + component('Traffic light', frame.recorded && !(sender ? frame.observationB[4] : frame.observationA[4]) ? 'red' : 'green', '', 'traffic-cone')
+    + component('Pedestrian', visible ? 'in view' : shared ? 'shown using B’s information' : fused ? 'estimate updated · out of sight' : 'out of sight', fused ? 'shared' : visible ? '' : 'missing', 'person-standing')
+    + component('Looking ahead', frame.recorded ? 'the next 2 seconds' : fused || sender ? 'possible crossing' : 'incomplete picture', fused ? 'shared' : '', 'scan-eye');
+  document.querySelector('.embedding-top span:first-child').textContent = 'The car’s internal summary';
+  const summaryObject = frame.recorded && sender && (i === 3 || i === 4) ? frame.selectedObjectId : 0;
+  document.querySelector('.embedding-top span:last-child').textContent = `pedestrian ${summaryObject + 1}`;
+  $('embedding').setAttribute('aria-label', 'Sixteen numbers forming a combined summary; outlined cells changed after a message.');
+  const values = sender ? (frame.recorded ? frame.recordedFrame.statesB[summaryObject] : frame.embeddingB) : frame.embeddingA;
   const magnitude = frame.recorded ? Math.max(1, ...values.map(Math.abs)) : 1;
   if (!$('embedding').children.length) values.forEach(() => $('embedding').append(document.createElement('span')));
   values.forEach((value, j) => {
@@ -394,16 +503,12 @@ function updatePanel(frame) {
     cell.title = `${frame.recorded ? 'Learned state' : 'Fixed projection'} value ${j}: ${value.toFixed(3)}`;
     cell.className = fused && Math.abs(value - frame.embeddingALocal[j]) > .015 ? 'changed' : '';
   });
-  $('pipeline-end').textContent = i === 3 || i === 4 ? 'select → send' : fused ? 'fuse → predict' : 'predict';
-  $('representation-note').textContent = i === 3 || i === 4
-    ? `${frame.needsTrack ? 'Route overlap + missing observation' : 'No missing route-relevant track'} → ${frame.packet.length} float32 values (${frame.packet.length * 4} B). Rule-selected; no learned gate. Headers and receiver-context cost excluded.`
-    : 'Fixed projection, not a trained latent. Colors show values, not semantic dimensions.';
+  $('pipeline-end').textContent = i === 3 || i === 4 ? 'share' : fused ? 'update → look ahead' : 'look ahead';
+  $('representation-note').textContent = 'These colors are a combined number summary, not a picture. No square means “pedestrian” or “speed” by itself. Outlined squares changed after B’s message.';
+  $('embedding-caption').textContent = state.inspection ? shared ? `${shared.label}. Mint shows shared knowledge, not direct sight. Fog still hides unknown surroundings.` : 'Clear areas are directly visible. A message can add a labeled pedestrian estimate behind the fog.' : fused ? 'New information from B changes A’s summary.' : 'Seeing more can change this summary. Click a car to explore its view.';
   if (frame.recorded) {
-    $('representation-note').textContent = i === 3 || i === 4
-      ? `Learned object ${frame.selectedObjectId + 1} selection: 8 float32 values. 39 B forward + 71 B context. No per-dimension semantic claim.`
-      : 'Learned object predictive state, not an observation embedding. Fusion is per tick; it does not feed the next GRU update.';
     const messageVisible = i === 3 || i === 4 || frame.received;
-    $('raw-values').textContent = `Test episode ${recording.metadata.episode_index}, tick ${frame.tick}, seed ${recording.metadata.seed}\nObservation: [${(sender ? frame.observationB : frame.observationA).map(v => v.toFixed(3)).join(', ')}]\nObservation embedding24: [${(sender ? frame.rawEmbeddingB : frame.rawEmbeddingA).map(v => v.toFixed(3)).join(', ')}]\nObject state16: [${values.map(v => v.toFixed(3)).join(', ')}]\n${messageVisible ? `Message8: [${frame.packet.map(v => v.toFixed(3)).join(', ')}]\nSelected object: ${frame.selectedObjectId + 1}\nApplication bytes: 39 forward + 71 context` : 'No incoming message applied'}\nPedestrian 1 ADE zero/normal: ${frame.beforeADE.toFixed(3)} / ${frame.afterADE.toFixed(3)} m\nSources: ${JSON.stringify(recording.metadata.sources, null, 2)}\nSame B6 weights, zero-message intervention. Not B0. No trained driving or radio measurement.`;
+    $('raw-values').textContent = `Test episode ${recording.metadata.episode_index}, tick ${frame.tick}, seed ${recording.metadata.seed}\nObservation: [${(sender ? frame.observationB : frame.observationA).map(v => v.toFixed(3)).join(', ')}]\nObservation embedding24: [${(sender ? frame.rawEmbeddingB : frame.rawEmbeddingA).map(v => v.toFixed(3)).join(', ')}]\nPedestrian ${summaryObject + 1} state16: [${values.map(v => v.toFixed(3)).join(', ')}]\n${messageVisible ? `Message8: [${frame.packet.map(v => v.toFixed(3)).join(', ')}]\nSelected object: ${frame.selectedObjectId + 1}\nApplication bytes: 39 forward + 71 context` : 'No incoming message applied'}\nPedestrian 1 ADE zero/normal: ${frame.beforeADE.toFixed(3)} / ${frame.afterADE.toFixed(3)} m\nSources: ${JSON.stringify(recording.metadata.sources, null, 2)}\nSame B6 weights, zero-message intervention. Not B0. No trained driving or radio measurement.`;
     return;
   }
   const hasPacket = i === 3 || i === 4 || frame.received;
@@ -413,8 +518,8 @@ function updatePanel(frame) {
 function updateFrame() {
   const frame = state.useRecording ? recordedAt(recording, state.time, state.communication) : storyAt(state.time, state.communication);
   const i = frame.chapter;
-  if (`${i}:${frame.communication}:${frame.recorded}:${frame.recorded ? frame.tick : 0}` !== contentKey) {
-    contentKey = `${i}:${frame.communication}:${frame.recorded}:${frame.recorded ? frame.tick : 0}`;
+  if (`${i}:${frame.communication}:${frame.recorded}:${frame.illustratedEnding}:${frame.visibleA}:${frame.recorded ? frame.tick : 0}` !== contentKey) {
+    contentKey = `${i}:${frame.communication}:${frame.recorded}:${frame.illustratedEnding}:${frame.visibleA}:${frame.recorded ? frame.tick : 0}`;
     state.chapter = i;
     const chapter = recordedNarrative(frame);
     $('chapter-number').textContent = `${String(i + 1).padStart(2, '0')} / 06 — ${chapter.label}`;
@@ -429,9 +534,14 @@ function updateFrame() {
   desiredCamera.set(...cameraPositions[i][0]);
   desiredTarget.set(...cameraPositions[i][1]);
   if ((i === 1 || i === 2) && !reducedMotion) {
-    const retract = clamp((state.time - CHAPTERS[i + 1].start + 2.5) / 2.5, 0, 1);
+    const retract = clamp((state.time - CHAPTERS[i + 1].start + .4) / .4, 0, 1);
     desiredCamera.lerp(new THREE.Vector3(...cameraPositions[0][0]), retract);
     desiredTarget.lerp(new THREE.Vector3(...cameraPositions[0][1]), retract);
+  }
+  if (i === 5) {
+    const settle = clamp((state.time - (DURATION - .8)) / .8, 0, 1);
+    desiredCamera.lerp(new THREE.Vector3(...cameraPositions[3][0]), settle);
+    desiredTarget.lerp(new THREE.Vector3(...cameraPositions[3][1]), settle);
   }
   const mobile = innerWidth < 720;
   if (mobile && !state.explore) {
@@ -439,7 +549,7 @@ function updateFrame() {
     // Vertical composition leaves room for narrative above and inspection below.
     desiredTarget.y = -4;
   }
-  document.querySelector('.concept').textContent = frame.recorded ? 'RECORDED SYNTHETIC STUDY · NOT TRAINED DRIVING' : 'CONCEPT SCENE · NOT TRAINED DRIVING';
+  document.querySelector('.concept').textContent = frame.illustratedEnding ? 'ILLUSTRATED STOP · NOT MODEL CONTROL' : frame.recorded ? 'RECORDED MODEL · NOT TRAINED DRIVING' : 'CONCEPT SCENE · NOT TRAINED DRIVING';
   const blocker = frame.recorded ? recording.blocker : BLOCKER;
   van.position.set(blocker.x, 0, blocker.z);
   van.scale.set(blocker.halfX / 2.2, 1, blocker.halfZ / .925);
@@ -451,6 +561,7 @@ function updateFrame() {
       bulb.material = material(color, { emissive: color, emissiveIntensity: active ? 1.5 : 0 });
     });
   });
+  vehicleA.visible = vehicleB.visible = pedestrian.visible = true;
   vehicleA.position.set(frame.a.x, 0, frame.a.z);
   vehicleB.position.set(frame.b.x, 0, frame.b.z); vehicleB.rotation.y = -Math.PI / 2;
   pedestrian.position.set(frame.pedestrian.x, 0, frame.pedestrian.z);
@@ -473,7 +584,7 @@ function updateFrame() {
   sightB.visible = i >= 2 && i <= 4;
   updateLine(sightA, [[frame.a.x, .2, frame.a.z], [frame.pedestrian.x, .2, frame.pedestrian.z]]);
   updateLine(sightB, [[frame.b.x, .2, frame.b.z], [frame.pedestrian.x, .2, frame.pedestrian.z]]);
-  futureTrack.visible = (i >= 3 && i <= 4) || (i === 5 && (frame.recorded || frame.received));
+  futureTrack.visible = !frame.illustratedEnding && ((i >= 3 && i <= 4) || (i === 5 && (frame.recorded || frame.received)));
   updateLine(futureTrack, frame.recorded ? frame.activePredictions[0].map(([x, z]) => [x, .2, z]) : [[frame.pedestrian.x, .2, frame.pedestrian.z], [frame.future.x, .2, frame.future.z]]);
   remoteRing.visible = frame.received && !frame.recorded;
   remoteRing.position.set(frame.pedestrian.x, .17, frame.pedestrian.z);
@@ -485,12 +596,17 @@ function updateFrame() {
   const sending = i === 4 && frame.communication && frame.packet.length > 0;
   packet.visible = packetPath.visible = sending;
   updateLine(packetPath, packetCurve.getPoints(48));
-  const phase = clamp((state.time - 39) / 8, 0, 1);
+  const phase = clamp((state.time - CHAPTERS[4].start) / (MESSAGE_TIME - CHAPTERS[4].start), 0, 1);
   packet.position.copy(packetCurve.getPoint(phase));
   $('label-message').hidden = !sending;
-  $('pedestrian-state').textContent = frame.received ? (frame.recorded ? 'forecast fused' : 'shared with A') : frame.visibleA ? 'visible to A' : 'hidden from A';
+  $('pedestrian-state').textContent = frame.illustratedEnding ? 'illustrated crossing' : frame.visibleA ? 'visible to A' : frame.received ? (frame.recorded ? 'forecast updated' : 'known from B') : 'hidden from A';
   $('timeline').value = state.time;
   $('time').textContent = formatTime(state.time);
+  for (const [car, braking] of [[vehicleA, frame.brakingA], [vehicleB, frame.brakingB]]) {
+    car.userData.brakeLamps.forEach(lamp => { lamp.material.emissiveIntensity = braking ? 2.5 : .08; lamp.material.color.set(braking ? 0xff3020 : 0x681f20); });
+    car.userData.brakeGlow.intensity = braking ? 5 : 0;
+  }
+  applyVehicleInspection(frame);
   updatePanel(frame);
   state.dirty = false;
   return frame;
@@ -518,6 +634,7 @@ $('recorded').addEventListener('click', () => {
   $('announcement').textContent = state.useRecording ? 'Recorded learned model outputs. Synthetic held-out test, not driving control.' : 'Conceptual fixed-projection illustration.';
 });
 $('play').addEventListener('click', () => {
+  if (state.inspection) { inspectVehicle(null); return; }
   if (state.time >= DURATION) seek(0);
   state.playing = !state.playing;
   if (state.playing && state.explore) seek(state.time);
@@ -534,8 +651,9 @@ $('communication').addEventListener('click', () => {
   state.dirty = true;
 });
 $('explore').addEventListener('click', () => {
+  if (state.inspection) inspectVehicle(null);
   state.explore = !state.explore; state.playing = false;
-  controls.enabled = state.explore;
+  controls.enabled = state.explore; controls.enableDamping = !reducedMotion && state.explore;
   $('explore').setAttribute('aria-pressed', String(state.explore));
   $('explore').querySelector('.button-label').textContent = state.explore ? 'Return to story' : 'Explore scene';
   if (!state.explore) { desiredCamera.set(...cameraPositions[state.chapter][0]); desiredTarget.set(...cameraPositions[state.chapter][1]); }
@@ -557,11 +675,33 @@ document.addEventListener('fullscreenchange', () => {
   resize();
 });
 window.addEventListener('keydown', event => {
+  if (event.code === 'Escape' && state.inspection) { event.preventDefault(); inspectVehicle(null); return; }
   if (event.target.closest('button, input, select, summary, a, textarea') || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.code === 'Space') { event.preventDefault(); $('play').click(); }
   if (event.code === 'ArrowRight' || event.code === 'ArrowLeft') { event.preventDefault(); seek(state.time + (event.code === 'ArrowRight' ? 1 : -1), true); }
   if (event.code === 'Home') { event.preventDefault(); $('restart').click(); }
   if (event.code === 'KeyC') $('communication').click();
+});
+$('label-a').addEventListener('click', () => inspectVehicle('a'));
+$('label-b').addEventListener('click', () => inspectVehicle('b'));
+$('return-view').addEventListener('click', () => inspectVehicle(null));
+const picker = new THREE.Raycaster(), pointer = new THREE.Vector2();
+let pointerStart = null;
+renderer.domElement.addEventListener('pointerdown', event => { if (event.button === 0) pointerStart = [event.clientX, event.clientY]; });
+renderer.domElement.addEventListener('pointercancel', () => { pointerStart = null; });
+renderer.domElement.addEventListener('pointerup', event => {
+  if (!pointerStart || event.button !== 0) return;
+  const distance = Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]);
+  pointerStart = null;
+  if (distance > 6) return; // Orbit drags are not vehicle clicks.
+  const bounds = renderer.domElement.getBoundingClientRect();
+  pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -(event.clientY - bounds.top) / bounds.height * 2 + 1);
+  picker.setFromCamera(pointer, camera);
+  const hit = picker.intersectObjects([vehicleA, vehicleB, van].filter(car => car.visible), true)[0];
+  if (!hit) return;
+  let car = hit.object;
+  while (car.parent && car !== vehicleA && car !== vehicleB) car = car.parent;
+  if (car === vehicleA || car === vehicleB) inspectVehicle(car === vehicleA ? 'a' : 'b');
 });
 renderer.domElement.addEventListener('webglcontextlost', event => {
   event.preventDefault(); state.playing = false; updatePlayback();
@@ -571,14 +711,15 @@ renderer.domElement.addEventListener('webglcontextlost', event => {
 resize(); updatePlayback();
 let currentFrame = updateFrame();
 renderer.setAnimationLoop(now => {
-  const dt = Math.min((now - state.last) / 1000, .1); state.last = now;
+  const elapsed = Math.max(0, (now - state.last) / 1000);
+  const dt = Math.min(elapsed, .1); state.last = now;
   if (state.playing) {
-    state.time = Math.min(state.time + dt, DURATION); state.dirty = true;
+    state.time = Math.min(state.time + elapsed, DURATION); state.dirty = true;
     if (state.time >= DURATION) { state.playing = false; updatePlayback(); }
   }
   if (state.dirty) currentFrame = updateFrame();
   if (!state.explore) {
-    const alpha = reducedMotion ? 1 : 1 - Math.exp(-dt * 2.5);
+    const alpha = reducedMotion ? 1 : 1 - Math.exp(-dt * 6);
     camera.position.lerp(desiredCamera, alpha);
     controls.target.lerp(desiredTarget, alpha);
   }
@@ -586,6 +727,7 @@ renderer.setAnimationLoop(now => {
   positionLabel('label-a', currentFrame.a, 2.2);
   positionLabel('label-b', currentFrame.b, 2.2);
   positionLabel('label-pedestrian', currentFrame.pedestrian, 1.7);
+  positionLabel('label-shared', sharedPedestrian.position, 1.7);
   positionLabel('label-message', { x: packet.position.x, z: packet.position.z }, packet.position.y + .7);
   renderer.render(scene, camera);
 });

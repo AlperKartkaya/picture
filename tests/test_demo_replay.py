@@ -242,3 +242,28 @@ def test_demo_launcher_does_not_hide_other_bind_errors(
         launcher.main()
     assert error.value.errno == errno.EACCES
     assert bind.call_count == 1
+
+
+def test_short_story_has_accessible_local_view_controls() -> None:
+    index = (ROOT / "demo/index.html").read_text()
+    script = (ROOT / "demo/story.js").read_text()
+    assert 'max="18"' in index
+    assert '<span class="duration">00:18</span>' in index
+    for agent in ("a", "b"):
+        assert f'<button id="label-{agent}"' in index
+        assert f"inspectVehicle('{agent}')" in script
+    assert 'id="return-view"' in index
+    assert "event.code === 'Escape' && state.inspection" in script
+    assert "distance > 6" in script
+    assert "applyVehicleInspection(frame)" in script
+    assert "new THREE.MeshStandardMaterial({ color: 0x681f20" in script
+    assert "toneMapped: false" in script
+    assert "car.userData.brakeGlow.intensity = braking ? 5 : 0" in script
+    assert "ILLUSTRATED STOP · NOT MODEL CONTROL" in script
+    assert "!frame.illustratedEnding" in script
+    assert 'id="label-shared"' in index
+    assert "sharedPedestrianEstimate(frame, agent)" in script
+    assert "TRAFFIC_SIGNAL_YAW.a" in script
+    assert "TRAFFIC_SIGNAL_YAW.b" in script
+    assert "part.renderOrder = 20" in script
+    assert "Technical details & recorded values" in index

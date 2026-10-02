@@ -49,7 +49,7 @@ that A could not, what B selected, why the message traveled B → A, how A's
 representation changed, and why this scene is explanatory rather than trained
 autonomous-driving evidence.
 
-## First 20 seconds
+## Eighteen-second story
 
 1. Load directly into ordinary neighborhood traffic; no landing page.
 2. Keep the Three.js world as the dominant visual surface.
@@ -60,6 +60,75 @@ autonomous-driving evidence.
 6. Show the selected B → A message and A's fused prediction.
 7. Keep pause and timeline controls visible throughout.
 8. Offer “Compare without message” and “Recorded experiment” as distinct actions.
+
+### Deliberate pacing
+
+| Beat | Story seconds |
+|---|---|
+| Ordinary world | 0–2 |
+| A’s missing view | 2–4.5 |
+| B’s complementary view | 4.5–7 |
+| What to share | 7–9 |
+| Message travels / arrives | 9–11.5 (arrives at 10.8) |
+| A’s updated forecast | 11.5–15 |
+| Illustrated crossing and stop (same final chapter) | 15–18 |
+
+Chapter holds, camera pullbacks, packet progress and recorded-tick mapping are
+retimed together; this is not a playback-speed multiplier. Playback tracks wall
+seconds even at low frame rates. The observation is frozen during the two views
+and exchange; motion resumes for the final result. Display poses interpolate
+between recorded ticks, while observations, states, forecasts and scores retain
+the exact source tick. Direct-sight display visibility follows the interpolated
+geometry; recorded visibility flags remain unchanged in the source frame. A brief final camera pullback
+leaves a readable shared-world end state. Intro/body copy stays short; numerical
+schemas, model names and provenance belong in expandable technical details.
+
+### Inspect a vehicle’s local world
+
+Click a vehicle or its A/B label button to pause at the exact current story time.
+The camera gently frames it, and a range/van-occlusion shader leaves its directly
+visible world clear while unknown regions are fogged. Hidden actors and labels
+are removed, not merely dimmed. Recorded visibility uses the recording's sensor
+range and blocker. This is a geometric visibility explanation, **not an image
+decoded from the learned state**; static homes/trees are scene context, not learned
+map features. Once B→A delivery completes, A's inspection adds a mint pedestrian
+silhouette/ring visible through fog and the van. This is **shared predictive
+knowledge**, not a wider physical sensor field. Recorded mode uses A's first
+fused future point (+0.5 s), with the horizon explicitly labeled; concept mode
+uses the delivered structured track, advanced from the held observation. Never
+place a learned belief overlay using hidden simulator truth. Unknown surrounding
+geometry remains fogged. The overlay disappears before delivery, with message
+off, in B's inspection, once A has direct sight, and during the unrecorded ending.
+It is not B's whole visibility mask or a claim of improved forecast accuracy.
+
+Click the same vehicle/label again, press Escape, or use Back to story to restore
+the prior camera, story time, playing/paused and exploration state. Switching to
+another car retains the original return state. Keyboard-accessible label buttons
+provide the same action. Orbit drags do not count as clicks. Scrubbing/restarting
+explicitly leaves inspection and applies the requested playback action.
+
+The summary grid is explained as sixteen values working together. No cell is
+assigned an object/class meaning; outlines indicate changed values. Recorded
+receipt is described as a forecast update, not guaranteed improvement or proof
+that a selected message describes the displayed pedestrian.
+
+### Stable ground surfaces and brake lamps
+
+Villa paths sit above lawns with a physical depth gap; the top faces are no
+longer coplanar. Depth testing remains enabled. Each car owns its brake-light
+material so one car's deceleration cannot brighten another car's lamps.
+Concept mode has a scripted slowing/stopping illustration in the last beat,
+identical motion with communication enabled or disabled. During the recorded
+segment, lamps follow measured recorded deceleration; this artifact has constant
+vehicle speeds, so it has no recorded braking. The labeled 15–18 s illustrated
+ending smoothly continues the final poses, brings the pedestrian across A's lane,
+and stops A with clearance before the crossing. This is not a learned policy or
+recorded experiment result. Forecast lines and the learned-summary panel are
+hidden during this ending; vehicle inspection shows direct sight and an explicit
+illustration notice instead. Source tensors, scores and hashes are unchanged.
+Rear lamps have side wraps and a high-mounted strip with tone mapping disabled,
+plus a small local road light on each focal vehicle. Lights follow deceleration
+and remain on for the scripted stopped brake hold, independently per car.
 
 ## Six-stage story
 
@@ -297,3 +366,9 @@ Training controls; semantic latent bars without probes; uncertainty without a
 probabilistic model; acceleration; packet loss; latency; gating; variable-rate
 allocation; multi-recipient behavior; and human meanings for arbitrary learned
 dimensions.
+
+### Traffic-head direction
+
+The bulbs face local +z. Rotate A's head −π/2 so its normal faces −x toward
+A's +x approach; rotate B's head π so it faces −z toward B's +z approach.
+The signal state still comes from the original observation, not a new controller.

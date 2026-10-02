@@ -104,7 +104,9 @@ jobs:
           node --check demo/story-state.mjs
           node --check demo/vehicle-recording.mjs
           node tests/test_vehicle_story.mjs
+          node --check demo/vehicle-view.mjs
           node tests/test_vehicle_recording.mjs
+          node tests/test_vehicle_view.mjs
           node --input-type=module -e "import fs from 'node:fs'; import {validateRecording} from './demo/vehicle-recording.mjs'; validateRecording(JSON.parse(fs.readFileSync('demo/data/vehicle-evidence.json', 'utf8')))"
 
       - name: Check replay data and README media

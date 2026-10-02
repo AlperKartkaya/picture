@@ -61,7 +61,7 @@ function fixture() {
 test('validates the recorded tensor and wire schema', () => {
   const recording = fixture();
   assert.equal(validateRecording(recording), recording);
-  const frame = recordedAt(recording, 47, true);
+  const frame = recordedAt(recording, 10.8, true);
   assert.equal(frame.recorded, true);
   assert.equal(frame.packet.length, 8);
   assert.equal(frame.embeddingALocal.length, 16);
@@ -76,17 +76,17 @@ test('validates the recorded tensor and wire schema', () => {
 test('holds the focus observation during the camera tour and resumes afterward', () => {
   const recording = fixture();
   assert.equal(recordedAt(recording, 0).tick, 0);
+  assert.equal(recordedAt(recording, 2).tick, 1);
   assert.equal(recordedAt(recording, 8).tick, 1);
-  assert.equal(recordedAt(recording, 35).tick, 1);
-  assert.equal(recordedAt(recording, 49).tick, 1);
-  assert.equal(recordedAt(recording, 64).tick, 2);
-  assert.equal(recordedAt(recording, 64).simulationTime, .5);
+  assert.equal(recordedAt(recording, 11.5).tick, 1);
+  assert.equal(recordedAt(recording, 15).tick, 2);
+  assert.equal(recordedAt(recording, 15).simulationTime, .5);
 });
 
 test('communication toggle changes fusion but not the recorded world or truth', () => {
   const recording = fixture();
-  const withMessage = recordedAt(recording, 50, true);
-  const withoutMessage = recordedAt(recording, 50, false);
+  const withMessage = recordedAt(recording, 12, true);
+  const withoutMessage = recordedAt(recording, 12, false);
   assert.equal(withMessage.received, true);
   assert.equal(withoutMessage.received, false);
   assert.notDeepEqual(withMessage.embeddingA, withoutMessage.embeddingA);
@@ -116,4 +116,57 @@ test('rejects malformed and nonfinite recordings', () => {
   const badRange = fixture();
   badRange.metadata.sensor_range = Number.NaN;
   assert.throws(() => validateRecording(badRange), /sensor_range/);
+});
+
+test('interpolates display poses without changing recorded evidence', () => {
+  const recording = fixture();
+  const frame = recordedAt(recording, 1);
+  assert.equal(frame.a.x, -12.5);
+  assert.equal(frame.objects[0].x, .5);
+  assert.equal(frame.simulationTime, .125);
+  assert.equal(frame.recordedFrame, recording.frames[0]);
+  assert.equal(frame.observationA, recording.frames[0].observationA);
+  assert.equal(frame.predictionsBefore, recording.frames[0].predictionsBefore);
+  assert.equal(frame.rawEmbeddingA, recording.frames[0].embeddingA);
+  const nearBoundary = recordedAt(recording, 1.999);
+  const boundary = recordedAt(recording, 2);
+  assert(Math.abs(nearBoundary.a.x - boundary.a.x) < .001);
+});
+
+test('the last three seconds are an explicit scripted stop, not source evidence', () => {
+  const recording = fixture();
+  const end = recordedAt(recording, 18);
+  assert.equal(end.illustratedEnding, true);
+  assert.equal(end.recordedFrame, recording.frames.at(-1));
+  assert.equal(end.predictionsAfter, recording.frames.at(-1).predictionsAfter);
+  assert.equal(end.a.vx, 0);
+  assert.equal(end.brakingA, true);
+  assert(end.pedestrian.z > end.a.z);
+  assert(end.pedestrian.x - (end.a.x + 2.2) >= .59);
+  assert.deepEqual(end.a, recordedAt(recording, 18, false).a);
+  assert.deepEqual(end.pedestrian, recordedAt(recording, 18, false).pedestrian);
+});
+
+test('real artifact is continuous through tick boundaries and finishes with visible braking', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const recording = validateRecording(JSON.parse(await readFile(new URL('../demo/data/vehicle-evidence.json', import.meta.url), 'utf8')));
+  const original = JSON.stringify(recording);
+  for (const time of [0, .99, 1.999, 11.499, 12, 12.999, 14.999, 15, 16, 17.999]) {
+    const frame = recordedAt(recording, time);
+    const next = recordedAt(recording, time + .001);
+    for (const key of ['a', 'b', 'pedestrian']) {
+      assert(Math.hypot(next[key].x - frame[key].x, next[key].z - frame[key].z) < .005);
+    }
+    if (time > 15) {
+      assert(next.a.vx < frame.a.vx);
+      assert.equal(frame.brakingA, true);
+      assert.equal(frame.brakingB, false);
+    }
+  }
+  const final = recordedAt(recording, 18);
+  assert.equal(final.a.vx, 0);
+  assert.equal(final.visibleA, true);
+  assert(final.pedestrian.z > final.a.z);
+  assert(final.pedestrian.x - (final.a.x + 2.2) >= .59);
+  assert.equal(JSON.stringify(recording), original);
 });

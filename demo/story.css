@@ -311,3 +311,19 @@ button[aria-pressed="false"] .toggle-dot { background: var(--quiet); box-shadow:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Vehicle inspection controls remain keyboard/touch accessible. */
+#labels button { pointer-events: auto; min-height: 44px; cursor: pointer; text-align: left; }
+#labels button[aria-pressed="true"] { border-color: var(--focus); }
+.inspection-hint { position: absolute; z-index: 2; left: 32px; bottom: 235px; margin: 0; color: var(--muted); font-size: 11px; pointer-events: none; }
+.embedding-caption { color: #c1c9cc; font-size: 11px; line-height: 1.5; margin: 10px 0 0; }
+.panel-note { color: var(--muted); font-size: 11px; }
+.scene-tools { flex-wrap: wrap; max-width: calc(100% - 64px); }
+#return-view { border-color: var(--focus); }
+@media (max-width: 720px) {
+  .inspection-hint { position: relative; left: auto; bottom: auto; padding-top: 10px; }
+  .scene-tools { max-width: none; }
+  #return-view { grid-column: 1 / -1; }
+}
+
+.shared-label { border-color: #65cebc; color: #9be4d5; background: rgba(16, 38, 35, .95); }
