@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>2&nbsp; From the scene to a precise question – Predictive Communication Between Distributed World Models</title>
+<title>2&nbsp; What we research and what we build – Predictive Communication Between Distributed World Models</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -117,7 +117,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-project-question.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-project-question.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">What we research and what we build</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -145,13 +145,13 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Predictive communication: question, implementation and evidence</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">What we research and what we build</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -242,10 +242,22 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
 
   <ul>
-  <li><a href="#choose-the-prediction-target" id="toc-choose-the-prediction-target" class="nav-link active" data-scroll-target="#choose-the-prediction-target"><span class="header-section-number">2.1</span> Choose the prediction target</a></li>
-  <li><a href="#isolate-the-step-where-communication-matters" id="toc-isolate-the-step-where-communication-matters" class="nav-link" data-scroll-target="#isolate-the-step-where-communication-matters"><span class="header-section-number">2.2</span> Isolate the step where communication matters</a></li>
-  <li><a href="#add-communication-cost-without-assuming-a-bottleneck" id="toc-add-communication-cost-without-assuming-a-bottleneck" class="nav-link" data-scroll-target="#add-communication-cost-without-assuming-a-bottleneck"><span class="header-section-number">2.3</span> Add communication cost without assuming a bottleneck</a></li>
-  <li><a href="#the-question-we-can-actually-test" id="toc-the-question-we-can-actually-test" class="nav-link" data-scroll-target="#the-question-we-can-actually-test"><span class="header-section-number">2.4</span> The question we can actually test</a></li>
+  <li><a href="#the-research-question" id="toc-the-research-question" class="nav-link active" data-scroll-target="#the-research-question"><span class="header-section-number">2.1</span> The research question</a></li>
+  <li><a href="#three-surfaces-two-experiments" id="toc-three-surfaces-two-experiments" class="nav-link" data-scroll-target="#three-surfaces-two-experiments"><span class="header-section-number">2.2</span> Three surfaces, two experiments</a></li>
+  <li><a href="#current-vehicle-data-flow" id="toc-current-vehicle-data-flow" class="nav-link" data-scroll-target="#current-vehicle-data-flow"><span class="header-section-number">2.3</span> Current vehicle data flow</a></li>
+  <li><a href="#what-the-recorded-result-establishes" id="toc-what-the-recorded-result-establishes" class="nav-link" data-scroll-target="#what-the-recorded-result-establishes"><span class="header-section-number">2.4</span> What the recorded result establishes</a></li>
+  <li><a href="#the-next-bounded-milestone-explain-the-negative-result" id="toc-the-next-bounded-milestone-explain-the-negative-result" class="nav-link" data-scroll-target="#the-next-bounded-milestone-explain-the-negative-result"><span class="header-section-number">2.5</span> The next bounded milestone: explain the negative result</a>
+  <ul class="collapse">
+  <li><a href="#why-these-controls-rather-than-a-larger-model" id="toc-why-these-controls-rather-than-a-larger-model" class="nav-link" data-scroll-target="#why-these-controls-rather-than-a-larger-model"><span class="header-section-number">2.5.1</span> Why these controls, rather than a larger model?</a></li>
+  </ul></li>
+  <li><a href="#explicitly-outside-current-acceptance" id="toc-explicitly-outside-current-acceptance" class="nav-link" data-scroll-target="#explicitly-outside-current-acceptance"><span class="header-section-number">2.6</span> Explicitly outside current acceptance</a></li>
+  <li><a href="#worked-tracking-example-one-next-position-target" id="toc-worked-tracking-example-one-next-position-target" class="nav-link" data-scroll-target="#worked-tracking-example-one-next-position-target"><span class="header-section-number">2.7</span> Worked tracking example: one next-position target</a>
+  <ul class="collapse">
+  <li><a href="#choose-the-prediction-target" id="toc-choose-the-prediction-target" class="nav-link" data-scroll-target="#choose-the-prediction-target"><span class="header-section-number">2.7.1</span> Choose the prediction target</a></li>
+  <li><a href="#isolate-the-step-where-communication-matters" id="toc-isolate-the-step-where-communication-matters" class="nav-link" data-scroll-target="#isolate-the-step-where-communication-matters"><span class="header-section-number">2.7.2</span> Isolate the step where communication matters</a></li>
+  <li><a href="#add-communication-cost-without-assuming-a-bottleneck" id="toc-add-communication-cost-without-assuming-a-bottleneck" class="nav-link" data-scroll-target="#add-communication-cost-without-assuming-a-bottleneck"><span class="header-section-number">2.7.3</span> Add communication cost without assuming a bottleneck</a></li>
+  <li><a href="#the-question-this-teaching-fixture-tests" id="toc-the-question-this-teaching-fixture-tests" class="nav-link" data-scroll-target="#the-question-this-teaching-fixture-tests"><span class="header-section-number">2.7.4</span> The question this teaching fixture tests</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -254,7 +266,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></h1>
+<h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">What we research and what we build</span></h1>
 </div>
 
 
@@ -271,10 +283,167 @@ window.Quarto = {
 </header>
 
 
+<section id="the-research-question" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="the-research-question"><span class="header-section-number">2.1</span> The research question</h2>
+<blockquote class="blockquote">
+<p>Which causal message improves another agent’s future-position prediction, and does receiver-specific information justify its full communication cost?</p>
+</blockquote>
+<p>The independent variable is <strong>what is communicated</strong>: nothing, raw observations, structured tracks, a full predictive state, a fixed learned bottleneck, an innovation, or a receiver-conditioned message. Prediction error and delivered application bytes are separate outcomes. We do not assume that smaller vectors, learned messages or receiver conditioning are inherently better.</p>
+<p>The engineering artifact is a reproducible testbed: local observations become predictive states; messages update a receiver state; identical held-out worlds are scored under baselines and message interventions. The book and viewer make that data flow inspectable. Building the testbed is an engineering result; improving prediction requires experimental evidence.</p>
+</section>
+<section id="three-surfaces-two-experiments" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="three-surfaces-two-experiments"><span class="header-section-number">2.2</span> Three surfaces, two experiments</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface / lane</th>
+<th>What it actually does</th>
+<th>Evidence boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Vehicle study (current research lane)</td>
+<td>Two scripted MPE2 observers predict three identity-known pedestrians at 0.5, 1 and 2 s</td>
+<td>Synthetic vector detections, geometric occlusion, ideal synchronous transport</td>
+</tr>
+<tr class="even">
+<td>Tracking study (teaching and historical M0–M5)</td>
+<td>Two agents predict one moving target’s next position at 0.1 s</td>
+<td>Small deterministic project-owned fixture; M2 structured sharing is an oracle diagnostic</td>
+</tr>
+<tr class="odd">
+<td>Browser story</td>
+<td>Shows exported vehicle model outputs by default; concept mode uses fixed rules</td>
+<td>Presentation traffic is illustrative, not learned driving; zero-message view uses the same B6 weights, not separately trained B0</td>
+</tr>
+</tbody>
+</table>
+<p>The Streamlit workbench teaches and operates the <strong>tracking</strong> lane. Its views are <strong>Understand one step</strong>, <strong>Run the basics</strong>, and <strong>Recorded evidence</strong>. Advanced tracking reruns and the vehicle training/export workflow are CLI operations; a vehicle-study workbench runner is not implemented. The browser viewer is not a training interface.</p>
+</section>
+<section id="current-vehicle-data-flow" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="current-vehicle-data-flow"><span class="header-section-number">2.3</span> Current vehicle data flow</h2>
+<pre class="text"><code>local vector detections [16] + local actions [2]
+    -&gt; learned observation embedding [24]
+    -&gt; independent local GRU state [48]
+    -&gt; three learned object states [3,16]
+    -&gt; frozen forecast head: future x/y [3,3,2]
+
+sender B states + delivered receiver A context [16]
+    -&gt; B6 selects one object and encodes payload [8]
+    -&gt; packet: 7-byte header + 32-byte payload
+    -&gt; trained receiver fusion updates A's object states
+    -&gt; the same frozen forecast head</code></pre>
+<p>The local model is trained first using future positions as supervised targets. Its embedding, GRU, object projection and forecast head are then frozen. Only communication encoders/selectors and receiver fusion are trained in that stage. Observers share weights, <strong>not observations or recurrent memory</strong>. Fusion is per tick: the updated state does not feed the next GRU update. It is not JEPA.</p>
+<p>MPE2 owns particle integration; PyTorch owns GRU, gradients and optimization. Project code owns the scenario, visibility, causal histories, message protocol, loss, splits and evaluation. There are no images or pretrained visual encoders.</p>
+<p>Module paths below are relative to <code>src/predictive_comm/</code>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Responsibility</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Environment and visibility</td>
+<td><code>envs/neighborhood.py</code></td>
+</tr>
+<tr class="even">
+<td>Histories and future labels</td>
+<td><code>vehicle_data.py</code></td>
+</tr>
+<tr class="odd">
+<td>Local model and communication</td>
+<td><code>world_models/vehicle.py</code></td>
+</tr>
+<tr class="even">
+<td>Training, packets and metrics</td>
+<td><code>evaluation/vehicles.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>Reproduction uses <code>scripts/evaluate_vehicle_communication.py</code> and <code>vehicle_predictive.yaml</code> under <code>configs/communication/</code>. Hash-checked viewer export uses <code>scripts/export_vehicle_replay.py</code>.</p>
+</section>
+<section id="what-the-recorded-result-establishes" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="what-the-recorded-result-establishes"><span class="header-section-number">2.4</span> What the recorded result establishes</h2>
+<p>The tracked record is <code>experiments/vehicle_predictive/results.json</code>, recorded 2026-10-01, not newly trained by this documentation pass. Seeds 0, 1 and 2 each contain 96 episodes of 24 ticks: train <code>[0,57)</code>, validation <code>[57,76)</code> and test <code>[76,96)</code>. The complementary subset is an <strong>object-tick visible to B but hidden from A</strong>: 308, 328 and 316 samples respectively. ADE averages Euclidean position error over the three forecast horizons, in fixture metres, then over selected object-ticks. The table reports the arithmetic mean across seeds.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 36%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Complementary ADE (m), lower is better</th>
+<th style="text-align: right;">Forward + context bytes/tick</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B0 no communication</td>
+<td style="text-align: right;">1.411</td>
+<td style="text-align: right;">0 + 0</td>
+</tr>
+<tr class="even">
+<td>B2 causal structured tracks</td>
+<td style="text-align: right;">0.864</td>
+<td style="text-align: right;">79 + 0</td>
+</tr>
+<tr class="odd">
+<td>B4 fixed learned bottleneck</td>
+<td style="text-align: right;">1.361</td>
+<td style="text-align: right;">39 + 0</td>
+</tr>
+<tr class="even">
+<td>B5 causal innovation</td>
+<td style="text-align: right;">0.723</td>
+<td style="text-align: right;">31 + 71</td>
+</tr>
+<tr class="odd">
+<td>B6 receiver-conditioned message</td>
+<td style="text-align: right;">1.391</td>
+<td style="text-align: right;">39 + 71</td>
+</tr>
+</tbody>
+</table>
+<p>Full baselines, variability, horizon scores and intervention results are in the <a href="./10-results.html">results chapter</a> and paper at <code>docs/paper/paper.qmd</code>. Trajectories, checkpoints, predictions and per-seed metrics live under the Git-ignored <code>experiments/artifacts/vehicle_predictive/seed-{0,1,2}-*</code>; the tracked JSON preserves their paths/hashes. The viewer reads <code>demo/data/vehicle-evidence.json</code>. A missing local checkpoint is missing local evidence, not a failed experiment.</p>
+<p><strong>Current conclusion:</strong> simple tracks and innovation outperform the tested learned message on this subset. B6 is worse than B4 in all three seeds and selects one fixed slot per run (0, 0 and 1 respectively). Zero/shuffle interventions show that aligned message content matters to B6; they do <strong>not</strong> establish useful dynamic selection or an isolated benefit from conditioning.</p>
+<p>B4/B6 match forward packet size, not total cost or architecture. B6 uses a 71-byte receiver-context packet; adding a hypothetical 71-byte charge to B4 is not an executed matched-information model. These are application-schema bytes, not radio airtime, energy or measured wireless traffic.</p>
+</section>
+<section id="the-next-bounded-milestone-explain-the-negative-result" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="the-next-bounded-milestone-explain-the-negative-result"><span class="header-section-number">2.5</span> The next bounded milestone: explain the negative result</h2>
+<p>The following are <strong>proposed, not implemented or measured</strong>. Start with existing artifacts and simple controls, not another network or dataset.</p>
+<ol type="1">
+<li><strong>Selection and conditioning.</strong> Cross-tabulate selected slots against sender-visible/receiver-blind object slots. With frozen B6, force each fixed slot and the existing causal B5 choice: label these out-of-distribution diagnostic interventions, not trained competitors. If warranted, train matched B6 variants with aligned versus constant-zero <em>sender-side</em> context, holding selection treatment, topology, seeds, loss and payload width fixed; keep receiver-local fusion context aligned in both. Report paired ADE and forward/reverse costs. Claim conditioning benefit only for that controlled comparison; slot diversity alone is not success. A zero-context sender does not require a backchannel, so actual and counterfactual costs stay separate.</li>
+<li><strong>Temporal value.</strong> Report each existing horizon separately and stratify by receiver sighting age. Compare the same targets with causal last-position and constant-velocity extrapolation from local/received tracks. Horizon metrics already exist; age-stratified comparisons do not. If the GRU fails to improve over these references, report it before considering recurrent message memory.</li>
+<li><strong>Context freshness.</strong> Only after diagnosis, refresh sender-side context every 1, 2 or 4 ticks, retaining the last received value; keep the receiver’s own context current. Recompute forecasts and count packets, including the initial refresh. Report age, error and bytes together. Discounting a cost while leaving predictions unchanged is accounting, not a freshness result.</li>
+</ol>
+<p>Use the same episode/visibility masks within each comparison. The existing test set has already been inspected: these diagnoses are exploratory. Freeze a new protocol and fresh confirmatory episodes before making a subsequent confirmatory claim. Negative or null results are valid completion outcomes.</p>
+<section id="why-these-controls-rather-than-a-larger-model" class="level3" data-number="2.5.1">
+<h3 data-number="2.5.1" class="anchored" data-anchor-id="why-these-controls-rather-than-a-larger-model"><span class="header-section-number">2.5.1</span> Why these controls, rather than a larger model?</h3>
+<p><a href="https://arxiv.org/abs/1903.05168">Lowe et al., AAMAS 2019</a> show pitfalls in using apparent message statistics as evidence of effective communication; this supports interventions, not a diagnosis of our selector. <a href="https://proceedings.neurips.cc/paper_files/paper/2022/file/1f5c5cd01b864d53cc5fa0a3472e152e-Paper-Conference.pdf">Where2comm, NeurIPS 2022</a> separates requests from selected feature delivery; this motivates making the receiver-context protocol explicit here. <a href="https://arxiv.org/abs/2008.07519">V2VNet, ECCV 2020</a> addresses observation timing and evaluates forecasting at multiple horizons. Our proposed controls are <strong>inferences from these methodological examples</strong>, not reproduced results or claims that their sensor-scale systems transfer to our vector fixture.</p>
+<p>This focused primary-source check was made on 2026-10-03. It is not an exhaustive literature review. The maintained comparison map is <code>docs/research/related_work.md</code>.</p>
+</section>
+</section>
+<section id="explicitly-outside-current-acceptance" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="explicitly-outside-current-acceptance"><span class="header-section-number">2.6</span> Explicitly outside current acceptance</h2>
+<p>External sensor datasets, identity association, pose/noise robustness, calibrated uncertainty, recurrent communication feedback, latency/loss, heterogeneous encoders and real vehicles are unimplemented. JEPA, quantization, RL and larger agent populations are later hypotheses, not promised prerequisites. No current result establishes novelty, safety, physical deployment or broad generalization.</p>
+<p>The immediate stop condition is a clear, reproducible explanation of the tested message choices and their limits—not making a learned method win.</p>
+</section>
+<section id="worked-tracking-example-one-next-position-target" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="worked-tracking-example-one-next-position-target"><span class="header-section-number">2.7</span> Worked tracking example: one next-position target</h2>
 <p>The opening scene is easy to describe but still too vague to test. “Help the other aircraft” could mean improving detection, tracking, planning, collision avoidance, or task reward. A scientific experiment needs one output and one error measure.</p>
-<section id="choose-the-prediction-target" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="choose-the-prediction-target"><span class="header-section-number">2.1</span> Choose the prediction target</h2>
-<p>This repository asks the receiver to predict the vehicle’s next two-dimensional position:</p>
+<section id="choose-the-prediction-target" class="level3" data-number="2.7.1">
+<h3 data-number="2.7.1" class="anchored" data-anchor-id="choose-the-prediction-target"><span class="header-section-number">2.7.1</span> Choose the prediction target</h3>
+<p>The historical tracking fixture asks the receiver to predict the target’s next two-dimensional position:</p>
 <p><span class="math display">\[
 y_t = (x_{t+1}, y_{t+1}).
 \]</span></p>
@@ -292,15 +461,15 @@ absolute coordinate error: [ 0.14,  0.10]
 MAE:                         0.12 world units</code></pre>
 <p>Now “help” has an operational meaning: reduce this error.</p>
 </section>
-<section id="isolate-the-step-where-communication-matters" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="isolate-the-step-where-communication-matters"><span class="header-section-number">2.2</span> Isolate the step where communication matters</h2>
+<section id="isolate-the-step-where-communication-matters" class="level3" data-number="2.7.2">
+<h3 data-number="2.7.2" class="anchored" data-anchor-id="isolate-the-step-where-communication-matters"><span class="header-section-number">2.7.2</span> Isolate the step where communication matters</h3>
 <p>If both aircraft see the target, a message may be redundant. If neither sees it, the sender may have nothing useful to add. The most revealing case is:</p>
 <pre class="text"><code>sender sees target = true
 receiver sees target = false</code></pre>
 <p>The code calls this the sender-visible/receiver-blind subset. It isolates a real information asymmetry rather than averaging it away among easy steps.</p>
 </section>
-<section id="add-communication-cost-without-assuming-a-bottleneck" class="level2" data-number="2.3">
-<h2 data-number="2.3" class="anchored" data-anchor-id="add-communication-cost-without-assuming-a-bottleneck"><span class="header-section-number">2.3</span> Add communication cost without assuming a bottleneck</h2>
+<section id="add-communication-cost-without-assuming-a-bottleneck" class="level3" data-number="2.7.3">
+<h3 data-number="2.7.3" class="anchored" data-anchor-id="add-communication-cost-without-assuming-a-bottleneck"><span class="header-section-number">2.7.3</span> Add communication cost without assuming a bottleneck</h3>
 <p>A prediction improvement alone is incomplete. A message with 256 floating-point values should not be compared as if it cost the same as four values. The first cost measure is payload bytes:</p>
 <p><span class="math display">\[
 \text{payload bytes} =
@@ -309,8 +478,8 @@ receiver sees target = false</code></pre>
 \]</span></p>
 <p>Four <code>float32</code> values cost <span class="math inline">\(4 \times 4 = 16\)</span> bytes. This is only payload accounting; it excludes headers, airtime, delay, loss, and energy.</p>
 </section>
-<section id="the-question-we-can-actually-test" class="level2" data-number="2.4">
-<h2 data-number="2.4" class="anchored" data-anchor-id="the-question-we-can-actually-test"><span class="header-section-number">2.4</span> The question we can actually test</h2>
+<section id="the-question-this-teaching-fixture-tests" class="level3" data-number="2.7.4">
+<h3 data-number="2.7.4" class="anchored" data-anchor-id="the-question-this-teaching-fixture-tests"><span class="header-section-number">2.7.4</span> The question this teaching fixture tests</h3>
 <blockquote class="blockquote">
 <p>On steps where the sender sees the moving target and the receiver does not, how much does each message reduce next-position error, and how many measured payload bytes does it require?</p>
 </blockquote>
@@ -325,6 +494,7 @@ receiver sees target = false</code></pre>
 <p>The evaluation module is relative to <code>src/predictive_comm/</code>.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -730,8 +900,8 @@ receiver sees target = false</code></pre>
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./index.html" class="pagination-link" aria-label="Two simulated agents, one target outside a sensor radius">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span>
+      <a href="./index.html" class="pagination-link" aria-label="Predictive communication: question, implementation and evidence">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Predictive communication: question, implementation and evidence</span></span>
       </a>
   </div>
   <div class="nav-page nav-page-next">

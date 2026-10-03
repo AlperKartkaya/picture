@@ -94,3 +94,43 @@ def test_audit_serializes_to_json_without_custom_encoding() -> None:
     assert decoded["milestone"] == "M5"
     assert decoded["audit"] == "receiver_context_cost"
     assert decoded["rows"][1]["effective_bytes_per_step"] == 16.0
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "B0 no communication",
+        "B1 raw observation sharing",
+        "B2 sender structured state",
+        "B3 full world representation",
+        "B4 fixed learned bottleneck",
+    ],
+)
+def test_known_unconditioned_baselines_keep_measured_cost(name: str) -> None:
+    metrics = _m4_metrics()
+    metrics["baselines"] = [dict(metrics["baselines"][0], name=name)]
+    audit = audit_receiver_context_cost(metrics, source_metrics_path="m4_metrics.json")
+    assert audit.float_bytes == 4
+    assert audit.row(name).context_dimensions == 0
+    assert audit.row(name).effective_bytes_per_step == 0
+
+
+def test_unknown_baseline_cannot_silently_receive_free_context() -> None:
+    metrics = _m4_metrics()
+    metrics["baselines"][-1]["name"] += " TYPO"
+    with pytest.raises(ValueError, match="unknown M4 baseline"):
+        audit_receiver_context_cost(metrics, source_metrics_path="m4_metrics.json")
+
+
+def test_missing_float_width_requires_metadata_or_explicit_override() -> None:
+    metrics = _m4_metrics()
+    del metrics["float_bytes"]
+    with pytest.raises(ValueError, match="float_bytes"):
+        audit_receiver_context_cost(metrics, source_metrics_path="m4_metrics.json")
+    audit = audit_receiver_context_cost(
+        metrics, source_metrics_path="m4_metrics.json", float_bytes=4
+    )
+    assert (
+        audit.row("B6 receiver-conditioned learned message").effective_bytes_per_step
+        == 64
+    )

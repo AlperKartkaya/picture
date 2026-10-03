@@ -178,20 +178,6 @@ class M4RunSummary:
 
 
 @dataclass(frozen=True)
-class DocumentationBuild:
-    """Captured output from a fresh Quarto build."""
-
-    command: tuple[str, ...]
-    returncode: int
-    stdout: str
-    stderr: str
-
-    @property
-    def succeeded(self) -> bool:
-        return self.returncode == 0
-
-
-@dataclass(frozen=True)
 class CommandResult:
     """Captured result for a fixed, reproducible project command."""
 
@@ -835,9 +821,7 @@ def run_simulator_smoke(paths: WorkbenchPaths, *, timeout: int = 60) -> CommandR
     )
 
 
-def build_documentation(
-    paths: WorkbenchPaths, *, timeout: int = 300
-) -> DocumentationBuild:
+def build_documentation(paths: WorkbenchPaths, *, timeout: int = 300) -> CommandResult:
     """Freshly render the tracked HTML and PDF book outputs."""
     quarto = shutil.which("quarto")
     command = (
@@ -853,7 +837,7 @@ def build_documentation(
         timeout=timeout,
         check=False,
     )
-    return DocumentationBuild(
+    return CommandResult(
         command=tuple(command),
         returncode=completed.returncode,
         stdout=completed.stdout,

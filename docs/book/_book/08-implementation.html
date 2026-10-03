@@ -111,6 +111,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -151,13 +180,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Predictive communication: question, implementation and evidence</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">What we research and what we build</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -479,7 +508,7 @@ evaluation/vehicles.py
 <p><code>trafficPresentation</code> keeps the van’s display AABB and A’s stopping motion separate from the experiment. The van starts farther behind and stops before west line x=-7; A decelerates after the 11.5 s motion restart to center x=-9.3 by 17.2 s, then holds for the final pullback. The pedestrian finishes on the marked crosswalk at x=-5.3, about 1.8 scene units beyond A’s front. Concept display A holds at x=-12.5 during the tour to preserve the intended A-blind/B-visible view. Its front remains before the stop-line paint and the crosswalk beginning at x=-6.125. Both motions reuse the existing cubic stop helper; they do not introduce a trained controller. The recorded signal flip at tick 16 remains unchanged. Mesh pose, shader bounds and CPU visibility all use the displayed moving blocker. Original model observations, parked-blocker visibility flags, states, forecasts, scores and hashes remain unchanged.</p>
 <p>The final 15–18 s crossing ending hides learned summaries/forecasts rather than showing old model output as new driving evidence. All displayed motion remains identical with and without the message. Larger rear/side-wrap lamps, a high-mounted strip and a local red road light show A’s braking; the van uses its own brake materials. Tone mapping is disabled for emissive red lamps, and the stopped brake hold stays illuminated independently from B.</p>
 <p>Primary text says what each car sees and shares. The colored cells are explained as sixteen values working together, not individual named objects. Model tensors, packet accounting and source hashes remain available under technical details. Node tests cover timing, pause/restore, recorded visibility, depth separation, deceleration, automatic/manual view precedence, traffic bumper bounds, moving blocker continuity, immutable source evidence, shared-estimate source/toggle boundaries, traffic-head direction and shader patch structure. Actual GPU compilation and visual acceptance are not established by these tests; browser/emulator verification was explicitly excluded by the user.</p>
-<p>Traffic head rotations use the actual approach directions: bulbs have local +z normals, A approaches along +x and sees a head turned −π/2, while B approaches along +z and sees a head turned π. This changes only neighborhood presentation, not recorded signal observations or driving behavior.</p>
+<p>Traffic head rotations use the actual approach directions: bulbs have local +z normals, A approaches along +x and sees a head turned <span class="math inline">\(-\pi/2\)</span>, while B approaches along +z and sees a head turned <span class="math inline">\(\pi\)</span>. This changes only neighborhood presentation, not recorded signal observations or driving behavior.</p>
 
 
 </section>

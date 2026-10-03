@@ -96,8 +96,10 @@ def audit_receiver_context_cost(
     """
     if not 0.0 <= context_refresh_frequency <= 1.0:
         raise ValueError("context_refresh_frequency must be between 0 and 1")
+    if float_bytes is None and "float_bytes" not in metrics:
+        raise ValueError("M4 float_bytes metadata or an explicit override is required")
     resolved_float_bytes = int(
-        metrics.get("float_bytes", 4) if float_bytes is None else float_bytes
+        metrics["float_bytes"] if float_bytes is None else float_bytes
     )
     if resolved_float_bytes <= 0:
         raise ValueError("float_bytes must be positive")
@@ -110,10 +112,18 @@ def audit_receiver_context_cost(
         if not isinstance(baseline, Mapping):
             raise ValueError("each M4 baseline must be a mapping")
         name = str(baseline["name"])
-        context_dimensions = {
+        dimensions = {
+            "B0 no communication": 0,
+            "B1 raw observation sharing": 0,
+            "B2 sender structured state": 0,
+            "B3 full world representation": 0,
+            "B4 fixed learned bottleneck": 0,
             B5_NAME: B5_CONTEXT_DIM,
             B6_NAME: B6_CONTEXT_DIM,
-        }.get(name, 0)
+        }
+        if name not in dimensions:
+            raise ValueError(f"unknown M4 baseline: {name}")
+        context_dimensions = dimensions[name]
         context_bytes_per_refresh = context_dimensions * resolved_float_bytes
         context_bytes_per_step = context_bytes_per_refresh * context_refresh_frequency
         measured_payload = float(baseline["bytes_per_evaluated_step"])

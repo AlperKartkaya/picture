@@ -37,8 +37,9 @@ message.
 ## Small message dimension is not the same as low communication cost
 
 Frequency, numerical precision, headers, recipients, contention, airtime,
-latency, and energy can dominate dimension. The repository currently measures
-only explicit payload and expected context bytes.
+latency, and energy can dominate dimension. The tracking lane measures explicit payload and expected context bytes; the
+vehicle lane serializes application headers, payload and context. Neither
+measures radio airtime, contention or energy.
 
 ## Aggregate means can hide the only interesting steps
 

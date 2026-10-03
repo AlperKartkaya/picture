@@ -1,4 +1,16 @@
-# Two simulated agents, one target outside a sensor radius
+# Predictive communication: question, implementation and evidence
+
+We study which causal messages improve another agent's future-position
+prediction, and whether receiver-specific information justifies its full
+communication cost. We build the small testbed needed to compare those choices;
+we do not assume a learned message wins.
+
+**Start with [What we research and what we build](01-project-question.qmd).**
+It separates the current vehicle-oriented MPE2 experiment, historical tracking
+fixture and browser presentation, states the negative result, and ranks the
+remaining experiments. The results chapter preserves both evidence lanes.
+
+## A small tracking example for learning the concepts
 
 Imagine two aircraft-like points in a small two-dimensional simulation. Each
 agent detects the target only when the Euclidean distance to it is at most the
@@ -17,7 +29,7 @@ target's relative position. Agent B is outside its range, so those two
 coordinates are replaced by zeros and its visibility flag is zero. Both agents
 operate with a simulation time step of one tenth of a second.
 
-This creates the entire problem studied in this repository:
+This teaching fixture isolates the core problem:
 
 > What should A send so that B makes a better prediction, and when is the
 > improvement worth the communication cost?
@@ -85,8 +97,10 @@ reader to infer them from milestone names.
 
 ## Evidence boundary
 
-The repository uses a deterministic two-agent software fixture with vector
-observations and distance-threshold visibility. It does not contain physical
-aircraft, cameras, buildings or other occluding geometry, a radio channel,
-hardware-in-the-loop tests, or autonomous control learned through reinforcement
-learning.
+The example above uses the historical deterministic tracking fixture with
+distance-threshold visibility and next-position coordinate MAE. Most teaching
+chapters use that simpler contract. The separate current vehicle study uses
+MPE2 particles, geometric occlusion and multi-horizon ADE in fixture metres.
+Neither establishes cameras, physical aircraft/vehicles, real wireless links,
+hardware-in-the-loop behavior or learned driving control. The browser's
+neighborhood presentation is not the simulator's physics or sensor data.

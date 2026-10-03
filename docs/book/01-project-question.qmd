@@ -1,13 +1,179 @@
-# From the scene to a precise question
+# What we research and what we build
+
+## The research question
+
+> Which causal message improves another agent's future-position prediction,
+> and does receiver-specific information justify its full communication cost?
+
+The independent variable is **what is communicated**: nothing, raw observations,
+structured tracks, a full predictive state, a fixed learned bottleneck, an
+innovation, or a receiver-conditioned message. Prediction error and delivered
+application bytes are separate outcomes. We do not assume that smaller vectors,
+learned messages or receiver conditioning are inherently better.
+
+The engineering artifact is a reproducible testbed: local observations become
+predictive states; messages update a receiver state; identical held-out worlds
+are scored under baselines and message interventions. The book and viewer make
+that data flow inspectable. Building the testbed is an engineering result;
+improving prediction requires experimental evidence.
+
+## Three surfaces, two experiments
+
+| Surface / lane | What it actually does | Evidence boundary |
+|---|---|---|
+| Vehicle study (current research lane) | Two scripted MPE2 observers predict three identity-known pedestrians at 0.5, 1 and 2 s | Synthetic vector detections, geometric occlusion, ideal synchronous transport |
+| Tracking study (teaching and historical M0–M5) | Two agents predict one moving target's next position at 0.1 s | Small deterministic project-owned fixture; M2 structured sharing is an oracle diagnostic |
+| Browser story | Shows exported vehicle model outputs by default; concept mode uses fixed rules | Presentation traffic is illustrative, not learned driving; zero-message view uses the same B6 weights, not separately trained B0 |
+
+The Streamlit workbench teaches and operates the **tracking** lane. Its views are
+**Understand one step**, **Run the basics**, and **Recorded evidence**. Advanced
+tracking reruns and the vehicle training/export workflow are CLI operations;
+a vehicle-study workbench runner is not implemented. The browser viewer is not
+a training interface.
+
+## Current vehicle data flow
+
+```text
+local vector detections [16] + local actions [2]
+    -> learned observation embedding [24]
+    -> independent local GRU state [48]
+    -> three learned object states [3,16]
+    -> frozen forecast head: future x/y [3,3,2]
+
+sender B states + delivered receiver A context [16]
+    -> B6 selects one object and encodes payload [8]
+    -> packet: 7-byte header + 32-byte payload
+    -> trained receiver fusion updates A's object states
+    -> the same frozen forecast head
+```
+
+The local model is trained first using future positions as supervised targets.
+Its embedding, GRU, object projection and forecast head are then frozen. Only
+communication encoders/selectors and receiver fusion are trained in that stage.
+Observers share weights, **not observations or recurrent memory**. Fusion is
+per tick: the updated state does not feed the next GRU update. It is not JEPA.
+
+MPE2 owns particle integration; PyTorch owns GRU, gradients and optimization.
+Project code owns the scenario, visibility, causal histories, message protocol,
+loss, splits and evaluation. There are no images or pretrained visual encoders.
+
+Module paths below are relative to `src/predictive_comm/`.
+
+| Responsibility | Module |
+|---|---|
+| Environment and visibility | `envs/neighborhood.py` |
+| Histories and future labels | `vehicle_data.py` |
+| Local model and communication | `world_models/vehicle.py` |
+| Training, packets and metrics | `evaluation/vehicles.py` |
+
+Reproduction uses `scripts/evaluate_vehicle_communication.py` and
+`vehicle_predictive.yaml` under `configs/communication/`. Hash-checked viewer
+export uses `scripts/export_vehicle_replay.py`.
+
+## What the recorded result establishes
+
+The tracked record is `experiments/vehicle_predictive/results.json`, recorded
+2026-10-01, not newly trained by this documentation pass. Seeds 0, 1 and 2 each
+contain 96 episodes of 24 ticks: train `[0,57)`, validation `[57,76)` and test
+`[76,96)`. The complementary subset is an **object-tick visible to B but hidden
+from A**: 308, 328 and 316 samples respectively. ADE averages Euclidean position
+error over the three forecast horizons, in fixture metres, then over selected
+object-ticks. The table reports the arithmetic mean across seeds.
+
+| Method | Complementary ADE (m), lower is better | Forward + context bytes/tick |
+|---|---:|---:|
+| B0 no communication | 1.411 | 0 + 0 |
+| B2 causal structured tracks | 0.864 | 79 + 0 |
+| B4 fixed learned bottleneck | 1.361 | 39 + 0 |
+| B5 causal innovation | 0.723 | 31 + 71 |
+| B6 receiver-conditioned message | 1.391 | 39 + 71 |
+
+Full baselines, variability, horizon scores and intervention results are in the
+[results chapter](10-results.qmd) and paper at `docs/paper/paper.qmd`.
+Trajectories, checkpoints, predictions and per-seed metrics live under the
+Git-ignored `experiments/artifacts/vehicle_predictive/seed-{0,1,2}-*`; the tracked
+JSON preserves their paths/hashes. The viewer reads `demo/data/vehicle-evidence.json`.
+A missing local checkpoint is missing local evidence, not a failed experiment.
+
+**Current conclusion:** simple tracks and innovation outperform the tested
+learned message on this subset. B6 is worse than B4 in all three seeds and selects
+one fixed slot per run (0, 0 and 1 respectively). Zero/shuffle interventions show
+that aligned message content matters to B6; they do **not** establish useful
+dynamic selection or an isolated benefit from conditioning.
+
+B4/B6 match forward packet size, not total cost or architecture. B6 uses a
+71-byte receiver-context packet; adding a hypothetical 71-byte charge to B4
+is not an executed matched-information model. These are application-schema
+bytes, not radio airtime, energy or measured wireless traffic.
+
+## The next bounded milestone: explain the negative result
+
+The following are **proposed, not implemented or measured**. Start with existing
+artifacts and simple controls, not another network or dataset.
+
+1. **Selection and conditioning.** Cross-tabulate selected slots against
+   sender-visible/receiver-blind object slots. With frozen B6, force each fixed
+   slot and the existing causal B5 choice: label these out-of-distribution
+   diagnostic interventions, not trained competitors. If warranted, train
+   matched B6 variants with aligned versus constant-zero *sender-side* context,
+   holding selection treatment, topology, seeds, loss and payload width fixed;
+   keep receiver-local fusion context aligned in both. Report paired ADE and
+   forward/reverse costs. Claim conditioning benefit only for that controlled
+   comparison; slot diversity alone is not success. A zero-context sender does
+   not require a backchannel, so actual and counterfactual costs stay separate.
+2. **Temporal value.** Report each existing horizon separately and stratify by
+   receiver sighting age. Compare the same targets with causal last-position and
+   constant-velocity extrapolation from local/received tracks. Horizon metrics
+   already exist; age-stratified comparisons do not. If the GRU fails to improve
+   over these references, report it before considering recurrent message memory.
+3. **Context freshness.** Only after diagnosis, refresh sender-side context
+   every 1, 2 or 4 ticks, retaining the last received value; keep the receiver's
+   own context current. Recompute forecasts and count packets, including the
+   initial refresh. Report age, error and bytes together. Discounting a cost
+   while leaving predictions unchanged is accounting, not a freshness result.
+
+Use the same episode/visibility masks within each comparison. The existing test
+set has already been inspected: these diagnoses are exploratory. Freeze a new
+protocol and fresh confirmatory episodes before making a subsequent confirmatory
+claim. Negative or null results are valid completion outcomes.
+
+### Why these controls, rather than a larger model?
+
+[Lowe et al., AAMAS 2019](https://arxiv.org/abs/1903.05168) show pitfalls in using
+apparent message statistics as evidence of effective communication; this supports
+interventions, not a diagnosis of our selector.
+[Where2comm, NeurIPS 2022](https://proceedings.neurips.cc/paper_files/paper/2022/file/1f5c5cd01b864d53cc5fa0a3472e152e-Paper-Conference.pdf)
+separates requests from selected feature delivery; this motivates making the
+receiver-context protocol explicit here.
+[V2VNet, ECCV 2020](https://arxiv.org/abs/2008.07519) addresses observation timing
+and evaluates forecasting at multiple horizons. Our proposed controls are
+**inferences from these methodological examples**, not reproduced results or
+claims that their sensor-scale systems transfer to our vector fixture.
+
+This focused primary-source check was made on 2026-10-03. It is not an exhaustive
+literature review. The maintained comparison map is `docs/research/related_work.md`.
+
+## Explicitly outside current acceptance
+
+External sensor datasets, identity association, pose/noise robustness, calibrated
+uncertainty, recurrent communication feedback, latency/loss, heterogeneous
+encoders and real vehicles are unimplemented. JEPA, quantization, RL and larger
+agent populations are later hypotheses, not promised prerequisites. No current
+result establishes novelty, safety, physical deployment or broad generalization.
+
+The immediate stop condition is a clear, reproducible explanation of the tested
+message choices and their limits—not making a learned method win.
+
+## Worked tracking example: one next-position target
 
 The opening scene is easy to describe but still too vague to test. “Help the
 other aircraft” could mean improving detection, tracking, planning, collision
 avoidance, or task reward. A scientific experiment needs one output and one
 error measure.
 
-## Choose the prediction target
+### Choose the prediction target
 
-This repository asks the receiver to predict the vehicle's next two-dimensional
+The historical tracking fixture asks the receiver to predict the target's next two-dimensional
 position:
 
 $$
@@ -36,7 +202,7 @@ MAE:                         0.12 world units
 
 Now “help” has an operational meaning: reduce this error.
 
-## Isolate the step where communication matters
+### Isolate the step where communication matters
 
 If both aircraft see the target, a message may be redundant. If neither sees
 it, the sender may have nothing useful to add. The most revealing case is:
@@ -49,7 +215,7 @@ receiver sees target = false
 The code calls this the sender-visible/receiver-blind subset. It isolates a real
 information asymmetry rather than averaging it away among easy steps.
 
-## Add communication cost without assuming a bottleneck
+### Add communication cost without assuming a bottleneck
 
 A prediction improvement alone is incomplete. A message with 256 floating-point
 values should not be compared as if it cost the same as four values. The first
@@ -64,7 +230,7 @@ $$
 Four `float32` values cost $4 \times 4 = 16$ bytes. This is only payload
 accounting; it excludes headers, airtime, delay, loss, and energy.
 
-## The question we can actually test
+### The question this teaching fixture tests
 
 > On steps where the sender sees the moving target and the receiver does not,
 > how much does each message reduce next-position error, and how many measured

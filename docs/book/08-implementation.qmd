@@ -400,6 +400,6 @@ acceptance are not established by these tests; browser/emulator verification
 was explicitly excluded by the user.
 
 Traffic head rotations use the actual approach directions: bulbs have local +z
-normals, A approaches along +x and sees a head turned −π/2, while B approaches
-along +z and sees a head turned π. This changes only neighborhood presentation,
+normals, A approaches along +x and sees a head turned $-\pi/2$, while B approaches
+along +z and sees a head turned $\pi$. This changes only neighborhood presentation,
 not recorded signal observations or driving behavior.

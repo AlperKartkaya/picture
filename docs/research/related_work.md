@@ -53,3 +53,31 @@ OpenCOOD is relevant prior infrastructure for cooperative perception, but its re
 ## Claims this map does not support
 
 The sources above do not establish that this project is first, novel, state of the art, safe for driving, robust to real networks, or superior to sensor-scale cooperative-perception systems. Those claims are outside the present evidence.
+
+## Focused next-experiment check (2026-10-03)
+
+This is a bounded primary-source check, not an exhaustive updated survey.
+[The research contract](../book/01-project-question.qmd) ranks the proposed
+experiments and distinguishes them from implemented/recorded behavior.
+
+- Lowe et al., *On the Pitfalls of Measuring Emergent Communication* (AAMAS 2019):
+  [primary paper](https://arxiv.org/abs/1903.05168). Studies how apparent message
+  statistics can mislead when assessing communication; interventions assess
+  effects rather than correlation alone. This supports our zero/shuffle tests,
+  not a claim that our selector's failure has been explained. No upstream code
+  is adopted; neither a world-model architecture nor a radio budget is its
+  contribution to this fixture.
+- [Where2comm §4.3](https://proceedings.neurips.cc/paper_files/paper/2022/file/1f5c5cd01b864d53cc5fa0a3472e152e-Paper-Conference.pdf)
+  explicitly separates request maps and selected feature delivery. Its spatial
+  collaborative-perception selection is not our object-token selector. **Our
+  inference:** test aligned sender-context versus matched zero-context training,
+  and subsequently recompute forecasts under causal context-refresh schedules.
+- [V2VNet §3.2 and evaluation](https://arxiv.org/abs/2008.07519) handles observation
+  timing and evaluates motion forecasting at multiple horizons. **Our inference:**
+  stratify existing horizon errors by observation age and compare causal
+  last-position/constant-velocity tracks before adding recurrent message memory.
+
+No source establishes that these proposals improve our negative result. They
+motivate falsifiable controls. The already-inspected held-out episodes may be
+used for exploratory diagnosis, not relabeled as a fresh confirmatory study.
+No model, dataset, dependency or source-code reuse is introduced by this check.

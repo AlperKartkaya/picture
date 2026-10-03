@@ -49,8 +49,8 @@ message with equal-cost and zero/shuffle evidence on the small vector fixture.
 M5 now audits the receiver-context resource over the recorded M4 metrics
 without retraining, then repeats the unchanged protocol over five seeds with
 descriptive paired summaries. The default browser demo now uses autonomous road
-vehicles to explain the motivating use case, while the recorded evidence remains
-the smaller cooperative-tracking fixture. The default vehicle viewer now consumes learned held-out outputs from a separate
+vehicles to explain the motivating use case; historical tracking evidence remains
+separate. The default vehicle viewer consumes learned held-out outputs from a
 vehicle-oriented MPE2 particle fixture. Concept mode retains fixed browser-side
 rules. Neither mode establishes trained driving, physical vehicles, live wireless
 links, or broad generalization. The vehicle study trains local predictive states

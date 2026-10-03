@@ -118,7 +118,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Predictive communication: question, implementation and evidence</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -146,13 +146,13 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Two simulated agents, one target outside a sensor radius</span></span></a>
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Predictive communication: question, implementation and evidence</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container">
   <a href="./01-project-question.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">What we research and what we build</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -243,12 +243,13 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
 
   <ul>
-  <li><a href="#two-simulated-agents-one-target-outside-a-sensor-radius" id="toc-two-simulated-agents-one-target-outside-a-sensor-radius" class="nav-link active" data-scroll-target="#two-simulated-agents-one-target-outside-a-sensor-radius"><span class="header-section-number">1</span> Two simulated agents, one target outside a sensor radius</a>
+  <li><a href="#predictive-communication-question-implementation-and-evidence" id="toc-predictive-communication-question-implementation-and-evidence" class="nav-link active" data-scroll-target="#predictive-communication-question-implementation-and-evidence"><span class="header-section-number">1</span> Predictive communication: question, implementation and evidence</a>
   <ul class="collapse">
-  <li><a href="#a-tiny-numerical-version" id="toc-a-tiny-numerical-version" class="nav-link" data-scroll-target="#a-tiny-numerical-version"><span class="header-section-number">1.1</span> A tiny numerical version</a></li>
-  <li><a href="#how-to-read-the-book" id="toc-how-to-read-the-book" class="nav-link" data-scroll-target="#how-to-read-the-book"><span class="header-section-number">1.2</span> How to read the book</a></li>
-  <li><a href="#how-to-read-an-evidence-claim" id="toc-how-to-read-an-evidence-claim" class="nav-link" data-scroll-target="#how-to-read-an-evidence-claim"><span class="header-section-number">1.3</span> How to read an evidence claim</a></li>
-  <li><a href="#evidence-boundary" id="toc-evidence-boundary" class="nav-link" data-scroll-target="#evidence-boundary"><span class="header-section-number">1.4</span> Evidence boundary</a></li>
+  <li><a href="#a-small-tracking-example-for-learning-the-concepts" id="toc-a-small-tracking-example-for-learning-the-concepts" class="nav-link" data-scroll-target="#a-small-tracking-example-for-learning-the-concepts"><span class="header-section-number">1.1</span> A small tracking example for learning the concepts</a></li>
+  <li><a href="#a-tiny-numerical-version" id="toc-a-tiny-numerical-version" class="nav-link" data-scroll-target="#a-tiny-numerical-version"><span class="header-section-number">1.2</span> A tiny numerical version</a></li>
+  <li><a href="#how-to-read-the-book" id="toc-how-to-read-the-book" class="nav-link" data-scroll-target="#how-to-read-the-book"><span class="header-section-number">1.3</span> How to read the book</a></li>
+  <li><a href="#how-to-read-an-evidence-claim" id="toc-how-to-read-an-evidence-claim" class="nav-link" data-scroll-target="#how-to-read-an-evidence-claim"><span class="header-section-number">1.4</span> How to read an evidence claim</a></li>
+  <li><a href="#evidence-boundary" id="toc-evidence-boundary" class="nav-link" data-scroll-target="#evidence-boundary"><span class="header-section-number">1.5</span> Evidence boundary</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -287,8 +288,12 @@ window.Quarto = {
 </header>
 
 
-<section id="two-simulated-agents-one-target-outside-a-sensor-radius" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Two simulated agents, one target outside a sensor radius</h1>
+<section id="predictive-communication-question-implementation-and-evidence" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Predictive communication: question, implementation and evidence</h1>
+<p>We study which causal messages improve another agent’s future-position prediction, and whether receiver-specific information justifies its full communication cost. We build the small testbed needed to compare those choices; we do not assume a learned message wins.</p>
+<p><strong>Start with <a href="./01-project-question.html">What we research and what we build</a>.</strong> It separates the current vehicle-oriented MPE2 experiment, historical tracking fixture and browser presentation, states the negative result, and ranks the remaining experiments. The results chapter preserves both evidence lanes.</p>
+<section id="a-small-tracking-example-for-learning-the-concepts" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="a-small-tracking-example-for-learning-the-concepts"><span class="header-section-number">1.1</span> A small tracking example for learning the concepts</h2>
 <p>Imagine two aircraft-like points in a small two-dimensional simulation. Each agent detects the target only when the Euclidean distance to it is at most the configured sensor range.</p>
 <pre class="text"><code>                 target O  ---&gt;
                         |
@@ -296,7 +301,7 @@ window.Quarto = {
                         |
                   agent A                  agent B</code></pre>
 <p>Agent A is currently within range, so its seven-value observation contains the target’s relative position. Agent B is outside its range, so those two coordinates are replaced by zeros and its visibility flag is zero. Both agents operate with a simulation time step of one tenth of a second.</p>
-<p>This creates the entire problem studied in this repository:</p>
+<p>This teaching fixture isolates the core problem:</p>
 <blockquote class="blockquote">
 <p>What should A send so that B makes a better prediction, and when is the improvement worth the communication cost?</p>
 </blockquote>
@@ -307,16 +312,17 @@ window.Quarto = {
 <li>the agents must predict something concrete;</li>
 <li>a message may improve that prediction, but sending has a cost.</li>
 </ol>
-<section id="a-tiny-numerical-version" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="a-tiny-numerical-version"><span class="header-section-number">1.1</span> A tiny numerical version</h2>
+</section>
+<section id="a-tiny-numerical-version" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="a-tiny-numerical-version"><span class="header-section-number">1.2</span> A tiny numerical version</h2>
 <p>Suppose the vehicle is at <span class="math inline">\(p_t = (-0.62, -0.39)\)</span> and moves with velocity <span class="math inline">\(v_t = (0.35, -0.20)\)</span>. With a time step of <span class="math inline">\(\Delta t = 0.1\)</span>,</p>
 <p><span class="math display">\[
 p_{t+1} = p_t + v_t\Delta t = (-0.585, -0.410).
 \]</span></p>
 <p>If B has no recent sighting, its estimate may be poor. If A sends current position and velocity, B can compute the next position. Later chapters ask whether four explicit numbers are the best message, whether a learned message can do better at equal measured payload, and what “better” means in a fair experiment.</p>
 </section>
-<section id="how-to-read-the-book" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="how-to-read-the-book"><span class="header-section-number">1.2</span> How to read the book</h2>
+<section id="how-to-read-the-book" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="how-to-read-the-book"><span class="header-section-number">1.3</span> How to read the book</h2>
 <p>The chapters follow conceptual prerequisites rather than repository history:</p>
 <pre class="text"><code>simulated scene
     -&gt; local observations
@@ -330,8 +336,8 @@ p_{t+1} = p_t + v_t\Delta t = (-0.585, -0.410).
     -&gt; representation prediction and JEPA</code></pre>
 <p>When a concept appears, the text gives its problem, intuition, minimal formalism, a small example, and the exact repository code that realizes it. Historical development notes belong in <code>docs/research/lab-notebook/</code> and design decisions belong in <code>docs/adr/</code>; they are not the organizing principle here.</p>
 </section>
-<section id="how-to-read-an-evidence-claim" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="how-to-read-an-evidence-claim"><span class="header-section-number">1.3</span> How to read an evidence claim</h2>
+<section id="how-to-read-an-evidence-claim" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="how-to-read-an-evidence-claim"><span class="header-section-number">1.4</span> How to read an evidence claim</h2>
 <p>Every result in this book should answer the same six questions:</p>
 <ol type="1">
 <li><strong>Data:</strong> which <code>.npz</code> trajectory file supplied the transitions?</li>
@@ -343,9 +349,9 @@ p_{t+1} = p_t + v_t\Delta t = (-0.585, -0.410).
 </ol>
 <p>The results chapter supplies those fields directly instead of requiring the reader to infer them from milestone names.</p>
 </section>
-<section id="evidence-boundary" class="level2" data-number="1.4">
-<h2 data-number="1.4" class="anchored" data-anchor-id="evidence-boundary"><span class="header-section-number">1.4</span> Evidence boundary</h2>
-<p>The repository uses a deterministic two-agent software fixture with vector observations and distance-threshold visibility. It does not contain physical aircraft, cameras, buildings or other occluding geometry, a radio channel, hardware-in-the-loop tests, or autonomous control learned through reinforcement learning.</p>
+<section id="evidence-boundary" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="evidence-boundary"><span class="header-section-number">1.5</span> Evidence boundary</h2>
+<p>The example above uses the historical deterministic tracking fixture with distance-threshold visibility and next-position coordinate MAE. Most teaching chapters use that simpler contract. The separate current vehicle study uses MPE2 particles, geometric occlusion and multi-horizon ADE in fixture metres. Neither establishes cameras, physical aircraft/vehicles, real wireless links, hardware-in-the-loop behavior or learned driving control. The browser’s neighborhood presentation is not the simulator’s physics or sensor data.</p>
 
 
 </section>
@@ -756,8 +762,8 @@ p_{t+1} = p_t + v_t\Delta t = (-0.585, -0.410).
   <div class="nav-page nav-page-previous">
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./01-project-question.html" class="pagination-link" aria-label="From the scene to a precise question">
-        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">From the scene to a precise question</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./01-project-question.html" class="pagination-link" aria-label="What we research and what we build">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">What we research and what we build</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

@@ -1,7 +1,9 @@
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from predictive_comm.ui.services import (
     WorkbenchPaths,
@@ -257,3 +259,39 @@ def test_workbench_persists_repeated_seed_replication(tmp_path) -> None:
     assert metrics is not None
     assert metrics["study"] == "repeated_seed_replication"
     assert metrics["output_path"] == str(paths.m5_seed_replication_metrics_path)
+
+
+@pytest.mark.parametrize("quarto", [None, "/usr/local/bin/quarto"])
+@pytest.mark.parametrize("returncode", [0, 1])
+def test_book_build_preserves_command_and_failure_evidence(
+    tmp_path, monkeypatch, quarto, returncode
+) -> None:
+    from predictive_comm.ui import services
+
+    command = (
+        [quarto, "render", "docs/book"]
+        if quarto
+        else ["uvx", "--from", "quarto-cli==1.10.18", "quarto", "render", "docs/book"]
+    )
+    monkeypatch.setattr(services.shutil, "which", lambda name: quarto)
+
+    def run(actual_command, **kwargs):
+        assert actual_command == command
+        assert kwargs == {
+            "cwd": tmp_path,
+            "capture_output": True,
+            "text": True,
+            "timeout": 17,
+            "check": False,
+        }
+        return subprocess.CompletedProcess(
+            command, returncode, "render output", "detail"
+        )
+
+    monkeypatch.setattr(services.subprocess, "run", run)
+    result = services.build_documentation(WorkbenchPaths(tmp_path), timeout=17)
+    assert result.command == tuple(command)
+    assert result.succeeded is (returncode == 0)
+    assert result.returncode == returncode
+    assert result.stdout == "render output"
+    assert result.stderr == "detail"
